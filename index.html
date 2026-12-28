@@ -725,8 +725,9 @@
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> React + TypeScript, FastAPI e PostgreSQL, com checagens reais TLS/DNS/HTTP</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Docker Compose, CI/CD com rollback, Prometheus/Grafana e alertas antecipados</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Observabilidade com /health, /ready, /metrics, logs JSON e 5 runbooks operacionais</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Camadas sênior de plataforma: Terraform (Hetzner), Kubernetes/Helm, GitOps com Argo CD, SLOs com burn rate, supply chain (SBOM/Cosign) e backup/game day — código validado, sem alegar produção real</li>
           </ul>
-          <div class="pf-tags"><span>React</span><span>FastAPI</span><span>PostgreSQL</span><span>Docker</span><span>Prometheus</span><span>Grafana</span></div>
+          <div class="pf-tags"><span>React</span><span>FastAPI</span><span>PostgreSQL</span><span>Docker</span><span>Terraform</span><span>Kubernetes</span><span>Helm</span><span>Argo CD</span><span>SLO</span></div>
           <a class="repo-link" href="https://carlloscabrall.github.io/assetwatch/" target="_blank" rel="noopener noreferrer" aria-label="Ver demo ao vivo do AssetWatch">Demo ao vivo <span aria-hidden="true">↗</span></a>
           <a class="repo-link" href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener noreferrer" aria-label="Ver AssetWatch no GitHub">Ver no GitHub <span aria-hidden="true">↗</span></a>
         </article>
@@ -1225,7 +1226,7 @@
       {b:"pulse-api-helm-chart - production Helm chart for Kubernetes (probes, HPA, PDB, NetworkPolicy, securityContext) · 27 tests · github.com/CarllosCabrall/pulse-api-helm-chart-projeto"},
       {b:"lgtm-observability-lab - Prometheus, Grafana, Loki and Alertmanager via Docker Compose, RED dashboard and a runbook per alert · 20 tests · github.com/CarllosCabrall/lgtm-observability-lab-projeto-Run"},
       {b:"backup-guardian - backup and disaster recovery in Python and Bash, hash-proven restore in an automated drill; Terraform module for the target (AWS S3 example designed, validation pending, never applied) · 36 tests · github.com/CarllosCabrall/backup-guardian-projeto-Protect"},
-      {b:"AssetWatch - full-stack expiry monitoring for TLS certificates, domains, URLs and licenses (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks) · 47 backend tests · github.com/CarllosCabrall/AssetWatch"},
+      {b:"AssetWatch - full-stack expiry monitoring for TLS certificates, domains, URLs and licenses (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, Argo CD GitOps, SLO burn-rate alerts, supply chain) · 47 backend tests · github.com/CarllosCabrall/AssetWatch"},
       {b:"Method: 111/111 local tests (Level 1) passed independent review; Level 2 validation (Docker/Helm/Terraform) is still to be run on my machine; no production deployment is claimed."},
       {h:"Product - Nexo"},
       {p:"Mobile-first personal finance system (my own product, in development and testing): fast entry, vault with savings pots, recurring bills, limits, credit card, due-date alerts, bank statement import, invite-only login with per-user data isolation, export to spreadsheet and PDF. Architecture: installable web app (PWA), API/server, SQLite database."},
@@ -1257,7 +1258,7 @@
       {b:"pulse-api-helm-chart - chart Helm de produção para Kubernetes (probes, HPA, PDB, NetworkPolicy, securityContext) · 27 testes · github.com/CarllosCabrall/pulse-api-helm-chart-projeto"},
       {b:"lgtm-observability-lab - Prometheus, Grafana, Loki e Alertmanager via Docker Compose, dashboard RED e runbook por alerta · 20 testes · github.com/CarllosCabrall/lgtm-observability-lab-projeto-Run"},
       {b:"backup-guardian - backup e disaster recovery em Python e Bash, restore provado por hash em drill automatizado; módulo Terraform para o destino (exemplo AWS S3 desenhado, validação pendente, nunca aplicado) · 36 testes · github.com/CarllosCabrall/backup-guardian-projeto-Protect"},
-      {b:"AssetWatch - monitoramento full stack de vencimentos de certificados TLS, domínios, URLs e licenças (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks) · 47 testes backend · github.com/CarllosCabrall/AssetWatch"},
+      {b:"AssetWatch - monitoramento full stack de vencimentos de certificados TLS, domínios, URLs e licenças (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, GitOps Argo CD, SLO/burn rate, supply chain) · 47 testes backend · github.com/CarllosCabrall/AssetWatch"},
       {b:"Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado."},
       {h:"Produto - Nexo"},
       {p:"Sistema de controle financeiro pessoal mobile-first (produto próprio, em desenvolvimento e teste): lançamento rápido, cofre com caixinhas, contas recorrentes, limites, cartão, avisos de vencimento, importação de extrato bancário, login por convite com dados isolados por usuário, exportação para planilha e PDF. Arquitetura: aplicação web instalável (PWA), API/servidor, banco de dados SQLite."},
@@ -1571,6 +1572,7 @@
     "React + TypeScript, FastAPI e PostgreSQL, com checagens reais TLS/DNS/HTTP":"React + TypeScript, FastAPI and PostgreSQL, with real TLS/DNS/HTTP checks",
     "Docker Compose, CI/CD com rollback, Prometheus/Grafana e alertas antecipados":"Docker Compose, CI/CD with rollback, Prometheus/Grafana and early alerts",
     "Observabilidade com /health, /ready, /metrics, logs JSON e 5 runbooks operacionais":"Observability with /health, /ready, /metrics, JSON logs and 5 operational runbooks",
+    "Camadas sênior de plataforma: Terraform (Hetzner), Kubernetes/Helm, GitOps com Argo CD, SLOs com burn rate, supply chain (SBOM/Cosign) e backup/game day — código validado, sem alegar produção real":"Senior platform layers: Terraform (Hetzner), Kubernetes/Helm, GitOps with Argo CD, SLOs with burn-rate alerts, supply chain (SBOM/Cosign) and backup/game days — validated code, no real-production claim",
     "Ver AssetWatch no GitHub":"View AssetWatch on GitHub",
     "Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.":
       "Pulse API flow: Build with pulse-api-cicd, Ship with pulse-api-helm-chart, Run with lgtm-observability-lab and Protect with backup-guardian."
