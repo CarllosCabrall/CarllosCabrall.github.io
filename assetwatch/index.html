@@ -262,7 +262,7 @@ footer nav a{min-height:44px}
         <path d="M10 21 L14 11 M18 11 L23 19 M12 24 L21 23" stroke="#58a6ff" stroke-width="2" fill="none"/>
         <circle cx="8" cy="24" r="4" fill="#58a6ff"/><circle cx="16" cy="8" r="4" fill="#3fb950"/><circle cx="25" cy="22" r="4" fill="#58a6ff"/>
       </svg>
-      <span>Ativo<span class="watch">Watch</span></span>
+      <span>Asset<span class="watch">Watch</span></span>
     </a>
     <span class="status-pill" role="status"><span class="dot" aria-hidden="true"></span>SISTEMA ONLINE</span>
     <span class="clock" aria-hidden="true">UTC <b id="clock">--:--:--</b> · sinal do worker <b>ok</b></span>
@@ -621,7 +621,7 @@ function setLang(lang){
   const map = lang==="en" ? STATIC_I18N : rev;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(map[t]) n.nodeValue=n.nodeValue.replace(t,map[t]); });
+  nodes.forEach(n=>{ if(n.parentElement && n.parentElement.closest(".logo")) return; const t=n.nodeValue.trim(); if(map[t]) n.nodeValue=n.nodeValue.replace(t,map[t]); });
   document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{
     ["placeholder","aria-label","title"].forEach(at=>{ const v=el.getAttribute(at); if(v && map[v.trim()]) el.setAttribute(at,map[v.trim()]); });
   });
