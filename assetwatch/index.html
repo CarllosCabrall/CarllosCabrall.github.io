@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AssetWatch — Live Demo · Know what expires before your users do</title>
-<meta name="description" content="Static demo of AssetWatch: IT inventory that monitors TLS certificates, domains, URLs and licenses, with alerts 30/15/7/1 days before expiry. Fictional data.">
+<title>AssetWatch — Demo ao vivo · Saiba o que vence antes dos seus usuários</title>
+<meta name="description" content="Demo estática do AssetWatch: inventário de TI que monitora certificados TLS, domínios, URLs e licenças, com alertas 30/15/7/1 dias antes do vencimento. Dados fictícios.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='8' cy='24' r='4' fill='%2358A6FF'/%3E%3Ccircle cx='16' cy='8' r='4' fill='%233FB950'/%3E%3Ccircle cx='25' cy='22' r='4' fill='%2358A6FF'/%3E%3Cpath d='M10 21 L14 11 M18 11 L23 19 M12 24 L21 23' stroke='%2358A6FF' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -65,6 +65,10 @@ nav a{display:inline-flex; align-items:center; min-height:44px; padding:.5rem .9
 nav a:hover{color:var(--text); background:rgba(88,166,255,.12)}
 nav a.cta{color:#04140a; background:linear-gradient(92deg,var(--green2),var(--blue)); }
 nav a.cta:hover{filter:brightness(1.1)}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.lang-toggle button{min-height:38px;min-width:44px;padding:.35rem .7rem;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.lang-toggle button[aria-pressed="true"]{color:#04140a;background:linear-gradient(92deg,var(--green2),var(--blue))}
+.lang-toggle button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 /* ---------- demo banner ---------- */
 .banner{margin-top:1.1rem; display:flex; gap:.8rem; align-items:flex-start; flex-wrap:wrap;
@@ -249,23 +253,23 @@ footer nav a{min-height:44px}
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
-<a class="skip" href="#inventory">Skip to inventory</a>
+<a class="skip" href="#inventory">Pular para o inventário</a>
 
 <header>
   <div class="wrap bar">
-    <a class="logo" href="#top" aria-label="AssetWatch — back to top">
+    <a class="logo" href="#top" aria-label="AssetWatch — voltar ao topo">
       <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <path d="M10 21 L14 11 M18 11 L23 19 M12 24 L21 23" stroke="#58a6ff" stroke-width="2" fill="none"/>
         <circle cx="8" cy="24" r="4" fill="#58a6ff"/><circle cx="16" cy="8" r="4" fill="#3fb950"/><circle cx="25" cy="22" r="4" fill="#58a6ff"/>
       </svg>
-      <span>Asset<span class="watch">Watch</span></span>
+      <span>Ativo<span class="watch">Watch</span></span>
     </a>
-    <span class="status-pill" role="status"><span class="dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
-    <span class="clock" aria-hidden="true">UTC <b id="clock">--:--:--</b> · worker heartbeat <b>ok</b></span>
-    <nav aria-label="Main">
-      <a href="#inventory">Inventory</a>
-      <a href="#how">How it works</a>
-      <a href="https://carlloscabrall.github.io/">← Portfolio</a>
+    <span class="status-pill" role="status"><span class="dot" aria-hidden="true"></span>SISTEMA ONLINE</span>
+    <span class="clock" aria-hidden="true">UTC <b id="clock">--:--:--</b> · sinal do worker <b>ok</b></span>
+    <nav aria-label="Principal">
+      <a href="#inventory">Inventário</a>
+      <a href="#how">Como funciona</a>
+      <a href="https://carlloscabrall.github.io/">← Portfólio</a>
       <a class="cta" href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
@@ -274,27 +278,27 @@ footer nav a{min-height:44px}
 <main class="wrap" id="top">
   <div class="banner" role="note">
     <strong>DEMO</strong>
-    <p><b>Static demo with fictional data</b> — no backend, no login, nothing is monitored for real here.
-    The full project (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) lives on
+    <p><b>Demo estática com dados fictícios</b> — sem backend, sem login, nada é monitorado de verdade aqui.
+    O projeto completo (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) está no
     <a href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">GitHub</a>.</p>
   </div>
 
   <div class="hero">
     <div>
-      <p class="eyebrow">// IT expiry operations console</p>
-      <h1>Know what expires <span class="grad">before your users do.</span></h1>
-      <p class="lead">AssetWatch keeps an inventory of TLS certificates, domains, URLs and licenses,
-      checks them on a schedule, and alerts the team long before anything lapses —
-      no more discovering an expired certificate from a customer call.</p>
-      <div class="thresholds" aria-label="Alert thresholds: 30, 15, 7 and 1 days before expiry">
-        <span class="lbl" aria-hidden="true">Alerts at</span>
+      <p class="eyebrow">// console de operações de vencimentos de TI</p>
+      <h1>Saiba o que vence <span class="grad">antes dos seus usuários.</span></h1>
+      <p class="lead">O AssetWatch mantém um inventário de certificados TLS, domínios, URLs e licenças,
+      verifica tudo periodicamente e alerta a equipe muito antes de qualquer vencimento —
+      chega de descobrir certificado vencido pela ligação de um cliente.</p>
+      <div class="thresholds" aria-label="Alertas: 30, 15, 7 e 1 dia antes do vencimento">
+        <span class="lbl" aria-hidden="true">Alertas em</span>
         <span class="t-pill" aria-hidden="true">30d</span><span class="t-pill" aria-hidden="true">15d</span>
         <span class="t-pill hot" aria-hidden="true">7d</span><span class="t-pill hot" aria-hidden="true">1d</span>
-        <span class="lbl" aria-hidden="true">+ on expiry / check failure</span>
+        <span class="lbl" aria-hidden="true">+ no vencimento / falha de checagem</span>
       </div>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#inventory">Explore the inventory ↓</a>
-        <a class="btn btn-ghost" href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">View source on GitHub ↗</a>
+        <a class="btn btn-primary" href="#inventory">Explorar o inventário ↓</a>
+        <a class="btn btn-ghost" href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">Ver código no GitHub ↗</a>
       </div>
     </div>
 
@@ -313,79 +317,79 @@ footer nav a{min-height:44px}
         <circle class="node g" cx="365" cy="230" r="13"/><circle class="node-core g" cx="365" cy="230" r="4.5"/>
         <text x="220" y="188" text-anchor="middle">WORKER</text>
         <text x="90" y="45" text-anchor="middle">TLS</text>
-        <text x="350" y="35" text-anchor="middle">DOMAINS</text>
+        <text x="350" y="35" text-anchor="middle">DOMÍNIOS</text>
         <text x="70" y="258" text-anchor="middle">URLS</text>
-        <text x="365" y="263" text-anchor="middle">LICENSES</text>
+        <text x="365" y="263" text-anchor="middle">LICENÇAS</text>
       </svg>
-      <div class="cap"><span>probe mesh · tls / dns / http</span><b>● heartbeat ok</b></div>
+      <div class="cap"><span>rede de sondas · tls / dns / http</span><b>● sinal ok</b></div>
     </div>
   </div>
 
-  <section class="kpis reveal" aria-label="Key indicators">
+  <section class="kpis reveal" aria-label="Indicadores principais">
     <article class="panel kpi"><div class="num c-blue"><span data-count id="kpi-total">0</span></div>
-      <div class="lbl">Total active assets</div><div class="sub">certificates · domains · URLs · licenses</div></article>
+      <div class="lbl">Total de ativos ativos</div><div class="sub">certificados · domínios · URLs · licenças</div></article>
     <article class="panel kpi alert"><div class="num c-red"><span data-count id="kpi-critical">0</span></div>
-      <div class="lbl">Critical or expired</div><div class="sub">≤ 7 days left, or already lapsed</div></article>
+      <div class="lbl">Críticos ou vencidos</div><div class="sub">≤ 7 dias restantes, ou já vencidos</div></article>
     <article class="panel kpi alert"><div class="num c-red"><span data-count id="kpi-down">0</span></div>
-      <div class="lbl">Down (check failed)</div><div class="sub">last probe did not pass</div></article>
+      <div class="lbl">Fora do ar (checagem falhou)</div><div class="sub">a última sonda não passou</div></article>
     <article class="panel kpi warn"><div class="num c-amber"><span data-count id="kpi-30">0</span></div>
-      <div class="lbl">Expiring in 30 days</div><div class="sub">inside the warning window</div></article>
+      <div class="lbl">Vencendo em 30 dias</div><div class="sub">dentro da janela de aviso</div></article>
   </section>
 
   <div class="grid2">
     <section class="panel block reveal" id="windows" aria-labelledby="windows-h">
-      <h2 id="windows-h">Expiry windows</h2>
-      <p class="hint">How many assets lapse in each horizon — the same 7 / 30 / 90-day windows as the real dashboard.</p>
+      <h2 id="windows-h">Janelas de vencimento</h2>
+      <p class="hint">Quantos ativos vencem em cada horizonte — as mesmas janelas de 7 / 30 / 90 dias do painel real.</p>
       <div id="window-rows"></div>
     </section>
   </div>
 
   <section class="panel block reveal" id="inventory" aria-labelledby="inv-h">
-    <h2 id="inv-h">Expiring soon — full inventory</h2>
-    <p class="hint">Search and filter the fictional inventory. Status is derived exactly like the backend:
-    <b>warning ≤ 30d · critical ≤ 7d · expired · down</b>.</p>
+    <h2 id="inv-h">Vencendo em breve — inventário completo</h2>
+    <p class="hint">Busque e filtre o inventário fictício. O status é calculado exatamente como no backend:
+    <b>aviso ≤ 30d · crítico ≤ 7d · vencido · fora do ar</b>.</p>
 
     <div class="controls">
       <div class="field search">
-        <label for="q">Search</label>
-        <input type="search" id="q" placeholder="Name, host, owner… e.g. checkout" autocomplete="off">
+        <label for="q">Busca</label>
+        <input type="search" id="q" placeholder="Nome, host, responsável… ex.: checkout" autocomplete="off">
       </div>
       <div class="field">
-        <label id="type-lbl">Type</label>
+        <label id="type-lbl">Tipo</label>
         <div class="chips" role="group" aria-labelledby="type-lbl" id="type-chips">
-          <button type="button" class="chip" data-type="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-type="all" aria-pressed="true">Todos</button>
           <button type="button" class="chip" data-type="tls" aria-pressed="false">TLS</button>
-          <button type="button" class="chip" data-type="domain" aria-pressed="false">Domains</button>
+          <button type="button" class="chip" data-type="domain" aria-pressed="false">Domínios</button>
           <button type="button" class="chip" data-type="url" aria-pressed="false">URLs</button>
-          <button type="button" class="chip" data-type="license" aria-pressed="false">Licenses</button>
+          <button type="button" class="chip" data-type="license" aria-pressed="false">Licenças</button>
         </div>
       </div>
       <div class="field">
         <label for="status-sel">Status</label>
         <select id="status-sel">
-          <option value="all">All statuses</option>
-          <option value="expired">Expired</option>
-          <option value="critical">Critical (≤ 7d)</option>
-          <option value="warning">Warning (≤ 30d)</option>
-          <option value="down">Down</option>
+          <option value="all">Todos os status</option>
+          <option value="expired">Vencido</option>
+          <option value="critical">Crítico (≤ 7d)</option>
+          <option value="warning">Aviso (≤ 30d)</option>
+          <option value="down">Fora do ar</option>
           <option value="ok">OK</option>
         </select>
       </div>
       <div class="field">
-        <label for="window-sel">Window</label>
+        <label for="window-sel">Janela</label>
         <select id="window-sel">
-          <option value="all">Any horizon</option>
-          <option value="7">Next 7 days</option>
-          <option value="30">Next 30 days</option>
-          <option value="90">Next 90 days</option>
+          <option value="all">Qualquer horizonte</option>
+          <option value="7">Próximos 7 dias</option>
+          <option value="30">Próximos 30 dias</option>
+          <option value="90">Próximos 90 dias</option>
         </select>
       </div>
       <div class="field">
-        <label for="sort-sel">Sort</label>
+        <label for="sort-sel">Ordenar</label>
         <select id="sort-sel">
-          <option value="days">Soonest expiry</option>
-          <option value="name">Name A–Z</option>
-          <option value="type">Type</option>
+          <option value="days">Vencimento mais próximo</option>
+          <option value="name">Nome A–Z</option>
+          <option value="type">Tipo</option>
         </select>
       </div>
     </div>
@@ -394,42 +398,42 @@ footer nav a{min-height:44px}
 
     <div class="table-wrap">
       <table>
-        <caption>Fictional assets, soonest expiry first. Dates are generated relative to today so the demo never goes stale.</caption>
+        <caption>Ativos fictícios, vencimento mais próximo primeiro. As datas são geradas a partir de hoje para a demo nunca ficar desatualizada.</caption>
         <thead><tr>
-          <th scope="col">Asset</th><th scope="col">Type</th><th scope="col">Environment</th>
-          <th scope="col">Status</th><th scope="col">Expires</th><th scope="col">Days left</th>
+          <th scope="col">Ativo</th><th scope="col">Tipo</th><th scope="col">Ambiente</th>
+          <th scope="col">Status</th><th scope="col">Vence em</th><th scope="col">Dias restantes</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <div class="empty" id="empty" hidden>
-        <strong>No assets match those filters.</strong>
-        Try a different search term, or clear everything and start over.
-        <br><button type="button" class="btn btn-ghost" id="clear-btn">Clear filters</button>
+        <strong>Nenhum ativo corresponde a esses filtros.</strong>
+        Tente outro termo de busca, ou limpe tudo e comece de novo.
+        <br><button type="button" class="btn btn-ghost" id="clear-btn">Limpar filtros</button>
       </div>
     </div>
   </section>
 
   <section id="how" aria-labelledby="how-h" style="margin-top:2.2rem">
-    <p class="eyebrow">// under the hood</p>
-    <h2 id="how-h" style="font-size:1.6rem">How the real system works</h2>
+    <p class="eyebrow">// por dentro</p>
+    <h2 id="how-h" style="font-size:1.6rem">Como o sistema real funciona</h2>
     <div class="how">
       <article class="panel reveal">
         <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
-        <h3>Real probes, on a schedule</h3>
-        <p>A worker runs TLS, DNS and HTTP checks every hour, records every result, and writes a heartbeat —
-        if the checker itself dies, readiness fails (dead man's switch).</p>
+        <h3>Sondas reais, periodicamente</h3>
+        <p>Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida —
+        se o próprio verificador parar, a prontidão falha (interruptor de segurança).</p>
       </article>
       <article class="panel reveal">
         <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div>
-        <h3>Early alerts, no spam</h3>
-        <p>Webhook alerts at 30 / 15 / 7 / 1 days before expiry, on expiry, and when a check fails —
-        at most one alert per asset, threshold and day.</p>
+        <h3>Alertas antecipados, sem spam</h3>
+        <p>Alertas por webhook 30 / 15 / 7 / 1 dia antes do vencimento, no vencimento e quando uma checagem falha —
+        no máximo um alerta por ativo, marco e dia.</p>
       </article>
       <article class="panel reveal">
         <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <h3>Operated like production</h3>
-        <p>Docker Compose, CI with tests and image scanning, deploy with backup and automatic rollback,
-        Prometheus metrics, Grafana dashboard and runbooks.</p>
+        <h3>Operado como produção</h3>
+        <p>Docker Compose, CI com testes e scan de imagens, deploy com backup e rollback automático,
+        métricas Prometheus, dashboard Grafana e runbooks.</p>
       </article>
     </div>
   </section>
@@ -437,10 +441,10 @@ footer nav a{min-height:44px}
 
 <footer>
   <div class="wrap">
-    <span>AssetWatch — static demo, fictional data. Built by Carlos.</span>
-    <nav aria-label="Footer">
-      <a href="https://carlloscabrall.github.io/">← Back to portfolio</a>
-      <a href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">GitHub repository ↗</a>
+    <span>AssetWatch — demo estática, dados fictícios. Feito por Carlos.</span>
+    <nav aria-label="Rodapé">
+      <a href="https://carlloscabrall.github.io/">← Voltar ao portfólio</a>
+      <a href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">Repositório no GitHub ↗</a>
     </nav>
   </div>
 </footer>
@@ -471,7 +475,23 @@ const ASSETS = [
   {name:"Identity provider certificate", target:"auth.acme.example", type:"tls", env:"Prod", owner:"Security", days:200},
   {name:"Docs site URL", target:"https://docs.acme.example/", type:"url", env:"Prod", owner:"Product", days:null}
 ];
-const TYPE_LABEL = {tls:"TLS certificate", domain:"Domain", url:"URL", license:"License"};
+
+/* ---------- i18n PT (padrão) | EN ---------- */
+let LANG = "pt";
+const I18N = {
+  type:{pt:{tls:"Certificado TLS",domain:"Domínio",url:"URL",license:"Licença"},en:{tls:"TLS certificate",domain:"Domain",url:"URL",license:"License"}},
+  status:{pt:{expired:"VENCIDO",critical:"CRÍTICO",warning:"AVISO",down:"FORA DO AR",ok:"OK"},en:{expired:"EXPIRED",critical:"CRITICAL",warning:"WARNING",down:"DOWN",ok:"OK"}},
+  col:{pt:{asset:"Ativo",type:"Tipo",env:"Ambiente",status:"Status",expires:"Vence em",days:"Dias restantes"},en:{asset:"Asset",type:"Type",env:"Environment",status:"Status",expires:"Expires",days:"Days left"}},
+  win:{pt:["Próximos 7 dias","Próximos 30 dias","Próximos 90 dias"],en:["Next 7 days","Next 30 days","Next 90 days"]},
+  name:{pt:{"Database support contract":"Contrato de suporte do banco de dados","Checkout TLS certificate":"Certificado TLS do checkout","ERP application license":"Licença da aplicação ERP","ERP production domain":"Domínio de produção do ERP","VPN gateway certificate":"Certificado do gateway VPN","Status page":"Página de status","Customer portal domain":"Domínio do portal do cliente","API gateway certificate":"Certificado do gateway de API","Marketing site domain":"Domínio do site de marketing","Intranet portal":"Portal da intranet","Backup software license":"Licença do software de backup","Mail server certificate":"Certificado do servidor de e-mail","Antivirus fleet license":"Licença do antivírus da frota","Staging environment URL":"URL do ambiente de homologação","Legacy reports domain":"Domínio de relatórios legado","Monitoring license":"Licença de monitoramento","Identity provider certificate":"Certificado do provedor de identidade","Docs site URL":"URL do site de documentação"},en:{}},
+  owner:{pt:{"Platform":"Plataforma","Payments":"Pagamentos","Business Systems":"Sistemas de negócio","Network":"Rede","Product":"Produto","Marketing":"Marketing","IT":"TI","Security":"Segurança","Data":"Dados"},en:{}},
+  env:{pt:{"Prod":"Produção","Infra":"Infra","Internal":"Interno","Staging":"Homologação"},en:{}}
+};
+const trName=a=>LANG==="pt"?(I18N.name.pt[a.name]||a.name):a.name;
+const trOwner=a=>LANG==="pt"?(I18N.owner.pt[a.owner]||a.owner):a.owner;
+const trEnv=a=>LANG==="pt"?(I18N.env.pt[a.env]||a.env):a.env;
+const trTarget=a=>a.target==="manual expiry"?(LANG==="pt"?"vencimento manual":"manual expiry"):a.target;
+const TYPE_LABEL = I18N.type.pt;
 
 function statusOf(a){
   if (a.days !== null && a.days < 0) return "expired";
@@ -485,15 +505,15 @@ ASSETS.forEach(a => a.status = statusOf(a));
 const fmtDate = days => {
   if (days === null) return "—";
   const d = new Date(); d.setDate(d.getDate() + days);
-  return d.toLocaleDateString("en-GB", {day:"2-digit", month:"2-digit", year:"numeric"});
+  return d.toLocaleDateString(LANG==="pt"?"pt-BR":"en-GB", {day:"2-digit", month:"2-digit", year:"numeric"});
 };
 const daysLabel = a => {
-  if (a.days === null) return a.down ? ["check failed","d-red"] : ["no expiry","d-muted"];
-  if (a.days < 0) return [`${-a.days}d overdue`,"d-red"];
-  if (a.days === 0) return ["expires today","d-red"];
-  if (a.days === 1) return ["1 day left","d-red"];
+  if (a.days === null) return a.down ? [LANG==="pt"?"checagem falhou":"check failed","d-red"] : [LANG==="pt"?"sem vencimento":"no expiry","d-muted"];
+  if (a.days < 0) return [LANG==="pt"?`vencido há ${-a.days}d`:`${-a.days}d overdue`,"d-red"];
+  if (a.days === 0) return [LANG==="pt"?"vence hoje":"expires today","d-red"];
+  if (a.days === 1) return [LANG==="pt"?"resta 1 dia":"1 day left","d-red"];
   const cls = a.days <= 7 ? "d-red" : a.days <= 30 ? "d-amber" : "d-green";
-  return [`${a.days} days left`, cls];
+  return [LANG==="pt"?`restam ${a.days} dias`:`${a.days} days left`, cls];
 };
 
 /* ---------- KPIs + windows (computed from the same data) ---------- */
@@ -514,20 +534,18 @@ function animateCount(el, target){
   })(t0);
 }
 
-const windows = [
-  {label:"Next 7 days", value:inWindow(7), cls:"r"},
-  {label:"Next 30 days", value:inWindow(30), cls:"a"},
-  {label:"Next 90 days", value:inWindow(90), cls:"b"}
-];
-const maxWin = Math.max(windows[2].value, 1);
-document.getElementById("window-rows").innerHTML = windows.map(w => `
+function renderWindows(){
+  const vals=[inWindow(7),inWindow(30),inWindow(90)], maxWin=Math.max(vals[2],1), clss=["r","a","b"];
+  document.getElementById("window-rows").innerHTML = vals.map((v,i) => `
   <div class="win">
-    <span class="w-lbl">${w.label}</span>
-    <div class="track" role="img" aria-label="${w.value} assets expire in the ${w.label.toLowerCase()}">
-      <div class="fill ${w.cls}" style="--w:${(w.value / maxWin).toFixed(3)}"></div>
+    <span class="w-lbl">${I18N.win[LANG][i]}</span>
+    <div class="track" role="img" aria-label="${v} ${LANG==="pt"?"ativos vencem em":"assets expire in the"} ${I18N.win[LANG][i].toLowerCase()}">
+      <div class="fill ${clss[i]}" style="--w:${(v / maxWin).toFixed(3)}"></div>
     </div>
-    <span class="w-num">${w.value}</span>
+    <span class="w-num">${v}</span>
   </div>`).join("");
+}
+renderWindows();
 
 /* ---------- table + filters ---------- */
 const state = {q:"", type:"all", status:"all", window:"all", sort:"days"};
@@ -542,10 +560,10 @@ function visible(){
     (state.type === "all" || a.type === state.type) &&
     (state.status === "all" || a.status === state.status) &&
     (state.window === "all" || (a.days !== null && a.days >= 0 && a.days <= +state.window)) &&
-    (!q || `${a.name} ${a.target} ${a.owner} ${TYPE_LABEL[a.type]} ${a.env}`.toLowerCase().includes(q))
+    (!q || `${a.name} ${trName(a)} ${a.target} ${trTarget(a)} ${a.owner} ${trOwner(a)} ${I18N.type.pt[a.type]} ${I18N.type.en[a.type]} ${a.env} ${trEnv(a)}`.toLowerCase().includes(q))
   );
-  if (state.sort === "name") list.sort((x,y) => x.name.localeCompare(y.name));
-  else if (state.sort === "type") list.sort((x,y) => TYPE_LABEL[x.type].localeCompare(TYPE_LABEL[y.type]) || (x.days ?? 1e9) - (y.days ?? 1e9));
+  if (state.sort === "name") list.sort((x,y) => trName(x).localeCompare(trName(y)));
+  else if (state.sort === "type") list.sort((x,y) => I18N.type[LANG][x.type].localeCompare(I18N.type[LANG][y.type]) || (x.days ?? 1e9) - (y.days ?? 1e9));
   else list.sort((x,y) => (x.days ?? 1e9) - (y.days ?? 1e9));
   return list;
 }
@@ -554,20 +572,21 @@ function render(){
   rowsEl.innerHTML = list.map(a => {
     const [dl, dc] = daysLabel(a);
     return `<tr class="sev-${a.status}">
-      <td class="cell-asset" data-label="Asset">
-        <span class="asset-name">${esc(a.name)}</span><br>
-        <span class="asset-target">${esc(a.target)}</span>
+      <td class="cell-asset" data-label="${I18N.col[LANG].asset}">
+        <span class="asset-name">${esc(trName(a))}</span><br>
+        <span class="asset-target">${esc(trTarget(a))}</span>
       </td>
-      <td data-label="Type"><span class="type-tag t-${a.type}"><i aria-hidden="true"></i>${TYPE_LABEL[a.type]}</span></td>
-      <td data-label="Environment"><span class="env">${esc(a.env)}</span><br><span class="owner">${esc(a.owner)}</span></td>
-      <td data-label="Status"><span class="badge b-${a.status}">${a.status.toUpperCase()}</span></td>
-      <td data-label="Expires">${fmtDate(a.days)}</td>
-      <td data-label="Days left"><span class="days ${dc}">${dl}</span></td>
+      <td data-label="${I18N.col[LANG].type}"><span class="type-tag t-${a.type}"><i aria-hidden="true"></i>${I18N.type[LANG][a.type]}</span></td>
+      <td data-label="${I18N.col[LANG].env}"><span class="env">${esc(trEnv(a))}</span><br><span class="owner">${esc(trOwner(a))}</span></td>
+      <td data-label="${I18N.col[LANG].status}"><span class="badge b-${a.status}">${I18N.status[LANG][a.status]}</span></td>
+      <td data-label="${I18N.col[LANG].expires}">${fmtDate(a.days)}</td>
+      <td data-label="${I18N.col[LANG].days}"><span class="days ${dc}">${dl}</span></td>
     </tr>`;
   }).join("");
   emptyEl.hidden = list.length > 0;
-  lineEl.innerHTML = `Showing <b>${list.length}</b> of <b>${ASSETS.length}</b> assets` +
-    (list.length !== ASSETS.length ? " — filters active." : ".");
+  lineEl.innerHTML = LANG==="pt"
+    ? `Mostrando <b>${list.length}</b> de <b>${ASSETS.length}</b> ativos` + (list.length !== ASSETS.length ? " — filtros ativos." : ".")
+    : `Showing <b>${list.length}</b> of <b>${ASSETS.length}</b> assets` + (list.length !== ASSETS.length ? " — filters active." : ".");
 }
 document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
 document.getElementById("type-chips").addEventListener("click", e => {
@@ -590,6 +609,27 @@ document.getElementById("clear-btn").addEventListener("click", () => {
   document.getElementById("q").focus();
 });
 render();
+
+
+const STATIC_I18N = {"Demo estática com dados fictícios":"Static demo with fictional data","— sem backend, sem login, nada é monitorado de verdade aqui.":"— no backend, no login, nothing is monitored for real here.","AssetWatch — Demo ao vivo · Saiba o que vence antes dos seus usuários": "AssetWatch — Live Demo · Know what expires before your users do", "Demo estática com dados fictícios — sem backend, sem login, nada é monitorado de verdade aqui.": "Static demo with fictional data — no backend, no login, nothing is monitored for real here.", "Demo estática do AssetWatch: inventário de TI que monitora certificados TLS, domínios, URLs e licenças, com alertas 30/15/7/1 dias antes do vencimento. Dados fictícios.": "Static demo of AssetWatch: IT inventory that monitors TLS certificates, domains, URLs and licenses, with alerts 30/15/7/1 days before expiry. Fictional data.", "Pular para o inventário": "Skip to inventory", "AssetWatch — voltar ao topo": "AssetWatch — back to top", "SISTEMA ONLINE": "SYSTEM ONLINE", "sinal do worker": "worker heartbeat", "Inventário": "Inventory", "Como funciona": "How it works", "← Portfólio": "← Portfolio", "Principal": "Main", "O projeto completo (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) está no": "The full project (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) lives on", "// console de operações de vencimentos de TI": "// IT expiry operations console", "Saiba o que vence": "Know what expires", "antes dos seus usuários.": "before your users do.", "O AssetWatch mantém um inventário de certificados TLS, domínios, URLs e licenças,": "AssetWatch keeps an inventory of TLS certificates, domains, URLs and licenses,", "verifica tudo periodicamente e alerta a equipe muito antes de qualquer vencimento —": "checks them on a schedule, and alerts the team long before anything lapses —", "chega de descobrir certificado vencido pela ligação de um cliente.": "no more discovering an expired certificate from a customer call.", "Alertas: 30, 15, 7 e 1 dia antes do vencimento": "Alert thresholds: 30, 15, 7 and 1 days before expiry", "Alertas em": "Alerts at", "+ no vencimento / falha de checagem": "+ on expiry / check failure", "Explorar o inventário ↓": "Explore the inventory ↓", "Ver código no GitHub ↗": "View source on GitHub ↗", "DOMÍNIOS": "DOMAINS", "LICENÇAS": "LICENSES", "rede de sondas · tls / dns / http": "probe mesh · tls / dns / http", "● sinal ok": "● heartbeat ok", "Indicadores principais": "Key indicators", "Total de ativos ativos": "Total active assets", "certificados · domínios · URLs · licenças": "certificates · domains · URLs · licenses", "Críticos ou vencidos": "Critical or expired", "≤ 7 dias restantes, ou já vencidos": "≤ 7 days left, or already lapsed", "Fora do ar (checagem falhou)": "Down (check failed)", "a última sonda não passou": "last probe did not pass", "Vencendo em 30 dias": "Expiring in 30 days", "dentro da janela de aviso": "inside the warning window", "Janelas de vencimento": "Expiry windows", "Quantos ativos vencem em cada horizonte — as mesmas janelas de 7 / 30 / 90 dias do painel real.": "How many assets lapse in each horizon — the same 7 / 30 / 90-day windows as the real dashboard.", "Vencendo em breve — inventário completo": "Expiring soon — full inventory", "Busque e filtre o inventário fictício. O status é calculado exatamente como no backend:": "Search and filter the fictional inventory. Status is derived exactly like the backend:", "aviso ≤ 30d · crítico ≤ 7d · vencido · fora do ar": "warning ≤ 30d · critical ≤ 7d · expired · down", "Busca": "Search", "Nome, host, responsável… ex.: checkout": "Name, host, owner… e.g. checkout", "Tipo": "Type", "Todos": "All", "Domínios": "Domains", "Licenças": "Licenses", "Status": "Status", "Todos os status": "All statuses", "Vencido": "Expired", "Crítico (≤ 7d)": "Critical (≤ 7d)", "Aviso (≤ 30d)": "Warning (≤ 30d)", "Fora do ar": "Down", "Janela": "Window", "Qualquer horizonte": "Any horizon", "Próximos 7 dias": "Next 7 days", "Próximos 30 dias": "Next 30 days", "Próximos 90 dias": "Next 90 days", "Ordenar": "Sort", "Vencimento mais próximo": "Soonest expiry", "Nome A–Z": "Name A–Z", "Ativos fictícios, vencimento mais próximo primeiro. As datas são geradas a partir de hoje para a demo nunca ficar desatualizada.": "Fictional assets, soonest expiry first. Dates are generated relative to today so the demo never goes stale.", "Ativo": "Asset", "Ambiente": "Environment", "Vence em": "Expires", "Dias restantes": "Days left", "Nenhum ativo corresponde a esses filtros.": "No assets match those filters.", "Tente outro termo de busca, ou limpe tudo e comece de novo.": "Try a different search term, or clear everything and start over.", "Limpar filtros": "Clear filters", "// por dentro": "// under the hood", "Como o sistema real funciona": "How the real system works", "Sondas reais, periodicamente": "Real probes, on a schedule", "Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida —": "A worker runs TLS, DNS and HTTP checks every hour, records every result, and writes a heartbeat —", "se o próprio verificador parar, a prontidão falha (interruptor de segurança).": "if the checker itself dies, readiness fails (dead man's switch).", "Alertas antecipados, sem spam": "Early alerts, no spam", "Alertas por webhook 30 / 15 / 7 / 1 dia antes do vencimento, no vencimento e quando uma checagem falha —": "Webhook alerts at 30 / 15 / 7 / 1 days before expiry, on expiry, and when a check fails —", "no máximo um alerta por ativo, marco e dia.": "at most one alert per asset, threshold and day.", "Operado como produção": "Operated like production", "Docker Compose, CI com testes e scan de imagens, deploy com backup e rollback automático,": "Docker Compose, CI with tests and image scanning, deploy with backup and automatic rollback,", "métricas Prometheus, dashboard Grafana e runbooks.": "Prometheus metrics, Grafana dashboard and runbooks.", "AssetWatch — demo estática, dados fictícios. Feito por Carlos.": "AssetWatch — static demo, fictional data. Built by Carlos.", "← Voltar ao portfólio": "← Back to portfolio", "Repositório no GitHub ↗": "GitHub repository ↗", "Rodapé": "Footer"};
+function setLang(lang){
+  LANG = lang;
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+  document.getElementById("lang-pt").setAttribute("aria-pressed", String(lang==="pt"));
+  document.getElementById("lang-en").setAttribute("aria-pressed", String(lang==="en"));
+  const rev = {}; Object.entries(STATIC_I18N).forEach(([pt,en]) => rev[en]=pt);
+  const map = lang==="en" ? STATIC_I18N : rev;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(map[t]) n.nodeValue=n.nodeValue.replace(t,map[t]); });
+  document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{
+    ["placeholder","aria-label","title"].forEach(at=>{ const v=el.getAttribute(at); if(v && map[v.trim()]) el.setAttribute(at,map[v.trim()]); });
+  });
+  document.title = map[document.title.trim()] || document.title;
+  renderWindows(); render();
+}
+document.getElementById("lang-pt").addEventListener("click",()=>{ if(LANG!=="pt") setLang("pt"); });
+document.getElementById("lang-en").addEventListener("click",()=>{ if(LANG!=="en") setLang("en"); });
 
 /* ---------- clock, counters, reveal ---------- */
 const clockEl = document.getElementById("clock");
