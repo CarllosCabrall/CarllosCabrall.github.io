@@ -65,7 +65,7 @@ nav a{display:inline-flex; align-items:center; min-height:44px; padding:.5rem .9
 nav a:hover{color:var(--text); background:rgba(88,166,255,.12)}
 nav a.cta{color:#04140a; background:linear-gradient(92deg,var(--green2),var(--blue)); }
 nav a.cta:hover{filter:brightness(1.1)}
-.lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:3px;flex:none;background:rgba(88,166,255,.06)}
 .lang-toggle button{min-height:38px;min-width:44px;padding:.35rem .7rem;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 .lang-toggle button[aria-pressed="true"]{color:#04140a;background:linear-gradient(92deg,var(--green2),var(--blue))}
 .lang-toggle button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -213,9 +213,11 @@ footer{border-top:1px solid var(--line); padding:1.6rem 0 2.4rem; color:var(--fa
 footer .wrap{display:flex; gap:1rem; flex-wrap:wrap; align-items:center; justify-content:space-between}
 footer nav a{min-height:44px}
 
-/* reveal on scroll */
-.reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
-.reveal.in{opacity:1; transform:none}
+/* reveal on scroll — fail-safe: content is visible by default and only
+   hidden when JS is running (html.js, set by the inline head script);
+   a safety timeout also adds .in to everything (see scripts below) */
+html.js .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+html.js .reveal.in{opacity:1; transform:none}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
@@ -246,11 +248,19 @@ footer nav a{min-height:44px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none !important; transition:none !important}
-  .reveal{opacity:1; transform:none}
+  html.js .reveal,.reveal{opacity:1; transform:none}
   .fill{transform:scaleX(var(--w,0))}
 }
 </style>
-<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
+<script>
+/* Fail-safe (runs before body renders): enable reveal animation only with JS,
+   and guarantee every section becomes visible even if the main script fails. */
+document.documentElement.classList.add("js");
+window.__awRevealFailsafe = setTimeout(function(){
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+}, 2500);
+</script>
 </head>
 <body>
 <a class="skip" href="#inventory">Pular para o inventário</a>
@@ -272,6 +282,10 @@ footer nav a{min-height:44px}
       <a href="https://carlloscabrall.github.io/">← Portfólio</a>
       <a class="cta" href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
+    <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+      <button type="button" id="lang-pt" aria-pressed="true" lang="pt-BR">PT</button>
+      <button type="button" id="lang-en" aria-pressed="false" lang="en">EN</button>
+    </div>
   </div>
 </header>
 
@@ -615,8 +629,10 @@ const STATIC_I18N = {"Demo estática com dados fictícios":"Static demo with fic
 function setLang(lang){
   LANG = lang;
   document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-  document.getElementById("lang-pt").setAttribute("aria-pressed", String(lang==="pt"));
-  document.getElementById("lang-en").setAttribute("aria-pressed", String(lang==="en"));
+  const btnPt = document.getElementById("lang-pt");
+  const btnEn = document.getElementById("lang-en");
+  if (btnPt) btnPt.setAttribute("aria-pressed", String(lang==="pt"));
+  if (btnEn) btnEn.setAttribute("aria-pressed", String(lang==="en"));
   const rev = {}; Object.entries(STATIC_I18N).forEach(([pt,en]) => rev[en]=pt);
   const map = lang==="en" ? STATIC_I18N : rev;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -628,12 +644,14 @@ function setLang(lang){
   document.title = map[document.title.trim()] || document.title;
   renderWindows(); render();
 }
-document.getElementById("lang-pt").addEventListener("click",()=>{ if(LANG!=="pt") setLang("pt"); });
-document.getElementById("lang-en").addEventListener("click",()=>{ if(LANG!=="en") setLang("en"); });
+const langPtBtn = document.getElementById("lang-pt");
+const langEnBtn = document.getElementById("lang-en");
+if (langPtBtn) langPtBtn.addEventListener("click",()=>{ if(LANG!=="pt") setLang("pt"); });
+if (langEnBtn) langEnBtn.addEventListener("click",()=>{ if(LANG!=="en") setLang("en"); });
 
 /* ---------- clock, counters, reveal ---------- */
 const clockEl = document.getElementById("clock");
-const tickClock = () => clockEl.textContent = new Date().toISOString().slice(11, 19);
+const tickClock = () => { if (clockEl) clockEl.textContent = new Date().toISOString().slice(11, 19); };
 tickClock(); setInterval(tickClock, 1000);
 
 let counted = false;
@@ -643,7 +661,7 @@ const io = new IntersectionObserver(entries => {
     en.target.classList.add("in");
     if (!counted && en.target.querySelector("[data-count]")) {
       counted = true;
-      Object.entries(kpis).forEach(([id, v]) => animateCount(document.getElementById(id), v));
+      Object.entries(kpis).forEach(([id, v]) => { const el = document.getElementById(id); if (el) animateCount(el, v); });
     }
     io.unobserve(en.target);
   });
@@ -651,7 +669,19 @@ const io = new IntersectionObserver(entries => {
    so a ratio threshold could never be reached there and it would stay invisible */
 }, {threshold:0, rootMargin:"0px 0px -40px 0px"});
 document.querySelectorAll(".reveal, #windows").forEach(el => io.observe(el));
-if (reduced) Object.entries(kpis).forEach(([id, v]) => document.getElementById(id).textContent = v);
+if (reduced) Object.entries(kpis).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.textContent = v; });
+
+/* Fail-safe: whatever happens above/below, nothing stays invisible and
+   KPIs never stay stuck at 0. Also covers browsers without IntersectionObserver. */
+function revealAll(){
+  document.querySelectorAll(".reveal, #windows").forEach(el => el.classList.add("in"));
+  if (!counted) {
+    counted = true;
+    Object.entries(kpis).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.textContent = v; });
+  }
+}
+if (!("IntersectionObserver" in window)) revealAll();
+setTimeout(revealAll, 2500);
 </script>
 </body>
 </html>
