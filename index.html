@@ -623,7 +623,7 @@
       <ul class="proof-grid">
         <li><b>2 anos e 5 meses</b><span>cloud na TOTVS</span></li>
         <li><b>Linux pleno</b><span>operação em produção</span></li>
-        <li><b>4 projetos</b><span>um ciclo de vida</span></li>
+        <li><b>6 projetos</b><span>ciclo DevOps + ferramentas</span></li>
         <li><b>111/111</b><span>testes locais aprovados</span></li>
         <li><b>4 runbooks</b><span>um por alerta</span></li>
       </ul>
@@ -634,7 +634,7 @@
       <dl>
         <div><dt>Alvo</dt><dd>Cloud/DevOps<span>vagas remotas na LatAm</span></dd></div>
         <div><dt>Experiência</dt><dd>TOTVS · 2 anos e 5 meses<span>serviço cloud · Linux pleno</span></dd></div>
-        <div><dt>Prova</dt><dd>4 projetos DevOps<span>111/111 testes locais · Nexo em teste</span></dd></div>
+        <div><dt>Prova</dt><dd>6 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
         <div><dt>Base</dt><dd>Brasil · UTC−3<span>pipeline, Kubernetes, observabilidade, backup</span></dd></div>
       </dl>
     </div>
@@ -646,7 +646,7 @@
       <div class="sec-head reveal">
         <p class="sec-tag">01 · projetos devops</p>
         <h2>DevOps: Build → Ship → Run → Protect</h2>
-        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos.</p>
+        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch e o PFX Pronto nasceram de dores reais da operação cloud.</p>
       </div>
 
       <div class="devops-flow reveal" role="img" aria-label="Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.">
@@ -730,6 +730,19 @@
           <div class="pf-tags"><span>React</span><span>FastAPI</span><span>PostgreSQL</span><span>Docker</span><span>Terraform</span><span>Kubernetes</span><span>Helm</span><span>Argo CD</span><span>SLO</span></div>
           <a class="repo-link" href="https://carlloscabrall.github.io/assetwatch/" target="_blank" rel="noopener noreferrer" aria-label="Ver demo ao vivo do AssetWatch">Demo ao vivo <span aria-hidden="true">↗</span></a>
           <a class="repo-link" href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener noreferrer" aria-label="Ver AssetWatch no GitHub">Ver no GitHub <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card devops-card reveal d1">
+          <div class="devops-top"><span class="stage-pill">Ferramenta local</span><span class="test-badge">100% local</span></div>
+          <h3>PFX Pronto — certificado sem enviar a chave</h3>
+          <p class="repo mono">pfx-pronto</p>
+          <p class="result">Extrai os 2 blocos prontos de um certificado .pfx com senha — fullchain e chave privada — para atualizar o servidor de um cliente com domínio próprio.</p>
+          <ul class="judge">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Extração 100% no navegador: o arquivo e a senha nunca saem da máquina, sem servidor e sem cadastro</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Console futurista corporativo com resumo do certificado: domínio, emissor, validade e cobertura do domínio esperado</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Blocos prontos para copiar ou baixar (fullchain.pem + key.pem), com validações antes de ir ao servidor; funciona offline em um único HTML</li>
+          </ul>
+          <div class="pf-tags"><span>Certificados TLS</span><span>.pfx / PKCS#12</span><span>fullchain</span><span>privacidade</span><span>offline</span></div>
+          <a class="repo-link" href="https://carlloscabrall.github.io/pfx-pronto/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o PFX Pronto (extração 100% local no navegador)">Abrir o PFX Pronto <span aria-hidden="true">↗</span></a>
         </article>
       </div>
 
@@ -1000,7 +1013,8 @@
       <li><strong><a href="https://github.com/CarllosCabrall/pulse-api-helm-chart-projeto" target="_blank" rel="noopener noreferrer">pulse-api-helm-chart</a></strong> — chart Helm de produção para Kubernetes (probes, HPA, PDB, NetworkPolicy, securityContext) · 27 testes</li>
       <li><strong><a href="https://github.com/CarllosCabrall/lgtm-observability-lab-projeto-Run" target="_blank" rel="noopener noreferrer">lgtm-observability-lab</a></strong> — Prometheus, Grafana, Loki e Alertmanager via Docker Compose, dashboard RED e runbook por alerta · 20 testes</li>
       <li><strong><a href="https://github.com/CarllosCabrall/backup-guardian-projeto-Protect" target="_blank" rel="noopener noreferrer">backup-guardian</a></strong> — backup e disaster recovery em Python e Bash, restore provado por hash em drill automatizado; módulo Terraform para o destino (exemplo AWS S3 desenhado, validação pendente, nunca aplicado) · 36 testes</li>
-      <li>Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado.</li>
+      <li><strong><a href="https://carlloscabrall.github.io/pfx-pronto/" target="_blank" rel="noopener noreferrer">PFX Pronto</a></strong> — ferramenta 100% local no navegador que extrai fullchain + chave privada de certificado .pfx com senha, sem enviar arquivo nem senha para a internet</li>
+        <li>Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado.</li>
     </ul>
 
     <h3>Produto — Nexo</h3>
@@ -1394,12 +1408,12 @@
     "Ver projetos DevOps":"View DevOps projects","Baixar currículo":"Download résumé",
     "2 anos e 5 meses":"2 years 5 months","cloud na TOTVS":"cloud at TOTVS",
     "Linux pleno":"Linux, mid-level","operação em produção":"production operations",
-    "4 projetos":"4 projects","um ciclo de vida":"one lifecycle",
+    "6 projetos":"6 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
     "testes locais aprovados":"local tests passing",
     "4 runbooks":"4 runbooks","um por alerta":"one per alert",
     "01 · projetos devops":"01 · devops projects",
-    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos.":
-      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials.",
+    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch e o PFX Pronto nasceram de dores reais da operação cloud.":
+      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch and PFX Pronto came from real cloud-operations pain points.",
     "CI/CD e imagem":"CI/CD and image","Kubernetes com Helm":"Kubernetes with Helm",
     "Métricas, logs e alertas":"Metrics, logs and alerts","Backup e recuperação":"Backup and recovery",
     "28 testes":"28 tests","27 testes":"27 tests","20 testes":"20 tests","36 testes":"36 tests",
@@ -1440,6 +1454,32 @@
       "Drill: backup → verify → destroy → restore → hash proof",
     "Ver no GitHub":"View on GitHub",
     "Demo ao vivo":"Live demo",
+    "Ferramenta local":"Local tool","100% local":"100% local",
+    "PFX Pronto — certificado sem enviar a chave":"PFX Pronto — certificates without sending the key",
+    "Extrai os 2 blocos prontos de um certificado .pfx com senha — fullchain e chave privada — para atualizar o servidor de um cliente com domínio próprio.":
+      "Extracts the 2 ready blocks from a password-protected .pfx certificate — fullchain and private key — to update a client's server with its own domain.",
+    "Extração 100% no navegador: o arquivo e a senha nunca saem da máquina, sem servidor e sem cadastro":
+      "100% in-browser extraction: the file and password never leave the machine, no server and no sign-up",
+    "Console futurista corporativo com resumo do certificado: domínio, emissor, validade e cobertura do domínio esperado":
+      "Corporate futuristic console with a certificate summary: domain, issuer, validity and expected-domain coverage",
+    "Blocos prontos para copiar ou baixar (fullchain.pem + key.pem), com validações antes de ir ao servidor; funciona offline em um único HTML":
+      "Ready blocks to copy or download (fullchain.pem + key.pem), validated before going to the server; works offline as a single HTML file",
+    "Certificados TLS":"TLS certificates","privacidade":"privacy",
+    "Abrir o PFX Pronto":"Open PFX Pronto",
+    "— ferramenta 100% local no navegador que extrai fullchain + chave privada de certificado .pfx com senha, sem enviar arquivo nem senha para a internet":
+      "— a 100% local in-browser tool that extracts fullchain + private key from a password-protected .pfx certificate, without sending the file or password to the internet",
+    "47 testes backend":"47 backend tests",
+    "AssetWatch — vencimentos sob controle":"AssetWatch — expiries under control",
+    "Inventário de TI que alerta certificados TLS, domínios, URLs e licenças antes que virem incidente.":
+      "IT inventory that alerts on TLS certificates, domains, URLs and licenses before they become incidents.",
+    "React + TypeScript, FastAPI e PostgreSQL, com checagens reais TLS/DNS/HTTP":
+      "React + TypeScript, FastAPI and PostgreSQL, with real TLS/DNS/HTTP checks",
+    "Docker Compose, CI/CD com rollback, Prometheus/Grafana e alertas antecipados":
+      "Docker Compose, CI/CD with rollback, Prometheus/Grafana and early alerts",
+    "Observabilidade com /health, /ready, /metrics, logs JSON e 5 runbooks operacionais":
+      "Observability with /health, /ready, /metrics, JSON logs and 5 operational runbooks",
+    "Camadas sênior de plataforma: Terraform (Hetzner), Kubernetes/Helm, GitOps com Argo CD, SLOs com burn rate, supply chain (SBOM/Cosign) e backup/game day — código validado, sem alegar produção real":
+      "Senior platform layers: Terraform (Hetzner), Kubernetes/Helm, GitOps with Argo CD, SLOs with burn-rate alerts, supply chain (SBOM/Cosign) and backup/game days — validated code, no real-production claim",
     "Método:":"Method:",
     "111/111 testes locais (Nível 1) aprovados em revisão independente. Validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina — nenhum deploy em produção é alegado.":
       "111/111 local tests (Level 1) passed independent review. Level 2 validation (Docker/Helm/Terraform) is still to be run on my machine — no production deployment is claimed.",
@@ -1552,7 +1592,7 @@
     "Resumo em 30 segundos":"30-second summary","Alvo":"Target","Prova":"Proof","Base":"Based in",
     "vagas remotas na LatAm":"remote roles across LatAm",
     "serviço cloud · Linux pleno":"cloud service · mid-level Linux",
-    "4 projetos DevOps":"4 DevOps projects",
+    "6 projetos publicados":"6 published projects",
     "111/111 testes locais · Nexo em teste":"111/111 local tests · Nexo in testing",
     "pipeline, Kubernetes, observabilidade, backup":"pipelines, Kubernetes, observability, backups",
     "Projetos":"Projects","Currículo":"Résumé","TOTVS · 2 anos e 5 meses":"TOTVS · 2 years 5 months","Brasil · UTC−3":"Brazil · UTC−3"
@@ -1574,6 +1614,8 @@
     "Observabilidade com /health, /ready, /metrics, logs JSON e 5 runbooks operacionais":"Observability with /health, /ready, /metrics, JSON logs and 5 operational runbooks",
     "Camadas sênior de plataforma: Terraform (Hetzner), Kubernetes/Helm, GitOps com Argo CD, SLOs com burn rate, supply chain (SBOM/Cosign) e backup/game day — código validado, sem alegar produção real":"Senior platform layers: Terraform (Hetzner), Kubernetes/Helm, GitOps with Argo CD, SLOs with burn-rate alerts, supply chain (SBOM/Cosign) and backup/game days — validated code, no real-production claim",
     "Ver AssetWatch no GitHub":"View AssetWatch on GitHub",
+    "Ver demo ao vivo do AssetWatch":"View the AssetWatch live demo",
+    "Abrir o PFX Pronto (extração 100% local no navegador)":"Open PFX Pronto (100% local in-browser extraction)",
     "Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.":
       "Pulse API flow: Build with pulse-api-cicd, Ship with pulse-api-helm-chart, Run with lgtm-observability-lab and Protect with backup-guardian."
   };
