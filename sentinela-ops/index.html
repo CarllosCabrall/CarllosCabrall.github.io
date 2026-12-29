@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinela Ops — demonstração | monitoramento de disponibilidade</title>
+<meta name="description" content="Demonstração visual somente leitura do Sentinela Ops: monitoramento externo de disponibilidade com dados fictícios.">
+<style>
+:root{--bg:#050914;--panel:#0b1428;--panel2:#0e1a33;--line:#1d335c;--text:#e8f1ff;--muted:#9db4d6;
+--ok:#2ee6a8;--warn:#ffb84d;--bad:#ff5d73;--paused:#8fa3c0;--accent:#38bdf8}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);
+background:radial-gradient(1000px 500px at 80% -10%,#123a6e55,transparent),radial-gradient(800px 400px at 0 110%,#0b3b4a55,transparent),var(--bg);min-height:100vh}
+header{padding:20px clamp(14px,4vw,40px) 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;max-width:1280px;margin:auto}
+h1{margin:0;font-size:clamp(24px,4vw,38px);letter-spacing:.04em}h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin-top:4px;max-width:720px;line-height:1.5}.clock{color:var(--muted);font-variant-numeric:tabular-nums}
+main{padding:12px clamp(14px,4vw,40px) 30px;max-width:1280px;margin:auto}
+.banner{border:1px solid var(--warn);color:#ffe1b0;background:#3a2a0d;border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600;line-height:1.5}
+.summary{font-size:clamp(17px,2.6vw,23px);font-weight:700;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;
+padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%;font:inherit}
+.card:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card h2{margin:0 0 4px;font-size:18px}.url{color:var(--muted);font-size:13px;word-break:break-all}
+.state{display:inline-block;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;margin:10px 0;border:1px solid}
+.up{color:var(--ok);border-color:var(--ok)}.degraded{color:var(--warn);border-color:var(--warn)}
+.down{color:var(--bad);border-color:var(--bad)}.paused{color:var(--paused);border-color:var(--paused)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--muted);font-size:14px}
+.meta b{color:var(--text);font-variant-numeric:tabular-nums}
+.cert-warn{color:var(--warn)!important}
+canvas.spark{width:100%;height:42px;margin-top:10px;display:block}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px;line-height:1.55}
+section.panel h2{margin-top:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2)}
+.step b{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tablewrap{overflow-x:auto}
+.timeline{border-left:3px solid var(--line);margin:12px 0 12px 8px;padding-left:18px}
+.timeline li{margin:10px 0}.timeline time{color:var(--muted);display:block;font-size:13px}
+footer{color:var(--muted);padding:0 clamp(14px,4vw,40px) 34px;max-width:1280px;margin:auto;font-size:14px;line-height:1.55}
+a{color:var(--accent)}
+.hint{color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s,border-color .15s}.card:hover{transform:translateY(-2px);border-color:var(--accent)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🛰️ Sentinela <span>Ops</span></h1>
+  <div class="sub">Monitoramento externo de disponibilidade — o que está no ar, instável ou fora do ar, em segundos. Projeto em estudo de DevOps e desenvolvimento; sugestões são bem-vindas.</div></div>
+  <div class="clock" id="clock" aria-label="Relógio"></div>
+</header>
+<main>
+  <div class="banner">🧪 Demonstração visual, somente leitura — todos os monitores abaixo são fictícios (*.exemplo.invalid nunca resolve de verdade), o histórico é semeado para ilustrar a tela e nenhuma URL real é monitorada aqui. O sistema real roda localmente (Python, só biblioteca padrão) e checa as URLs cadastradas periodicamente.</div>
+  <div class="summary" role="status">1 no ar · 1 instável · 1 fora do ar · 1 pausado · 1 incidente aberto</div>
+  <p class="hint">Clique em um cartão para ver o detalhe, o histórico de checagens e a linha do tempo do incidente (dados fictícios).</p>
+  <div class="grid" id="grid"></div>
+
+  <section class="panel" id="detailPanel" aria-live="polite"></section>
+
+  <section class="panel">
+    <h2>Como funciona</h2>
+    <div class="steps">
+      <div class="step"><b>1. Cadastra a URL</b><br>Nome, intervalo de checagem, timeout, faixa de status HTTP esperado e limiar de lentidão. Dá para pausar e retomar.</div>
+      <div class="step"><b>2. Checa periodicamente</b><br>Status HTTP (404, 502…), timeout, tempo de resposta, erro de DNS/conexão/TLS e dias restantes do certificado, com aviso quando está vencendo.</div>
+      <div class="step"><b>3. Incidente sem alarme falso</b><br>Abre só após 3 falhas seguidas e fecha após 2 sucessos seguidos. A linha do tempo registra abertura, notas e recuperação com duração.</div>
+      <div class="step"><b>4. Tela simples de status</b><br>Estado em cor e texto (OPERACIONAL / INSTÁVEL / FORA DO AR / PAUSADO), latência, uptime de 24 h, certificado e histórico — funciona no celular.</div>
+    </div>
+    <p><strong>Segurança:</strong> checagens com proteção anti-SSRF (bloqueia IP privado/loopback e revalida redirects), TLS sempre verificado e zero dependências externas no MVP.</p>
+  </section>
+</main>
+<footer>
+  <p><strong>Limite honesto:</strong> monitoramento externo de disponibilidade. Responder HTTP não garante que o sistema interno (processo, banco, fila, licença, regra de negócio) esteja saudável; e um erro aqui abre investigação, não prova a causa. Um único ponto de checagem também não distingue “o site caiu” de “a internet daqui caiu”. Não substitui monitoramento interno nem APM.</p>
+  <p><a href="https://carlloscabrall.github.io/">← Voltar ao portfólio de Carlos Cabral</a></p>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const STATE={up:["● OPERACIONAL","up"],degraded:["◐ INSTÁVEL","degraded"],down:["✖ FORA DO AR","down"],paused:["❚❚ PAUSADO","paused"]};
+/* Dados 100% fictícios, semeados só para esta demonstração visual. */
+const MONITORS=[
+ {id:1,name:"Cliente Demo A (fictício)",url:"https://portal-a.exemplo.invalid/",state:"up",latency:420,http:200,cert:64,uptime:"99,9%",result:"OK",checked:"há 32 s",series:[380,410,395,430,405,420,398,415,420],failures:0,successes:18,
+  checks:[["há 32 s","OK","200","420 ms","64 dias",""],["há 1 min","OK","200","398 ms","64 dias",""],["há 2 min","OK","200","415 ms","64 dias",""]],incidents:[]},
+ {id:2,name:"Cliente Demo B (fictício)",url:"https://portal-b.exemplo.invalid/",state:"degraded",latency:4100,http:200,cert:12,uptime:"97,4%",result:"Lento",checked:"há 45 s",series:[900,1200,2600,1800,3400,4100,3900,4100],failures:0,successes:4,
+  checks:[["há 45 s","Lento","200","4.100 ms","12 dias","acima do limiar de 3.000 ms"],["há 2 min","Lento","200","3.900 ms","12 dias","acima do limiar de 3.000 ms"],["há 3 min","OK","200","1.800 ms","12 dias",""]],incidents:[]},
+ {id:3,name:"Cliente Demo C (fictício)",url:"https://portal-c.exemplo.invalid/",state:"down",latency:180,http:502,cert:90,uptime:"91,2%",result:"Erro HTTP",checked:"há 20 s",series:[350,370,360,180,175,182,180],failures:5,successes:0,
+  checks:[["há 20 s","Erro HTTP","502","180 ms","90 dias","gateway respondeu erro"],["há 1 min","Erro HTTP","502","175 ms","90 dias","gateway respondeu erro"],["há 2 min","Erro HTTP","502","182 ms","90 dias","gateway respondeu erro"]],
+  incidents:[{title:"Incidente #1 — ABERTO (erro HTTP 502)",events:[["há 3 min","1ª falha seguida detectada (HTTP 502)"],["há 2 min","2ª falha seguida — aguardando confirmação (debounce)"],["há 1 min","3ª falha seguida — incidente aberto automaticamente"],["agora","Aguardando recuperação: fecha após 2 sucessos seguidos"]]}]},
+ {id:4,name:"Serviço Demo D (fictício)",url:"https://api-d.exemplo.invalid/health",state:"paused",latency:null,http:null,cert:null,uptime:"—",result:"—",checked:"pausado",series:[],failures:0,successes:0,checks:[],incidents:[]}
+];
+function spark(canvas,series){const ctx=canvas.getContext("2d");const w=canvas.width=Math.max(2,canvas.clientWidth*2),h=canvas.height=84;
+ ctx.clearRect(0,0,w,h);if(series.length<2){ctx.fillStyle="#8fa3c0";ctx.font="24px system-ui";ctx.fillText("sem série (pausado)",8,48);return}
+ const max=Math.max(...series)*1.15||1;ctx.beginPath();ctx.strokeStyle="#38bdf8";ctx.lineWidth=3;
+ series.forEach((v,i)=>{const x=i/(series.length-1)*w,y=h-(v/max)*(h-8)-4;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.stroke()}
+function card(m){const[label,cls]=STATE[m.state];const el=document.createElement("button");
+ el.className="card";el.type="button";el.setAttribute("aria-label",m.name+": "+label);
+ el.innerHTML=`<h2>${m.name}</h2><div class="url">${m.url}</div>
+ <span class="state ${cls}">${label}</span>
+ <div class="meta">
+  <span>Latência<br><b>${m.latency!=null?m.latency.toLocaleString("pt-BR")+" ms":"—"}</b></span>
+  <span>Status HTTP<br><b>${m.http??"—"}</b></span>
+  <span>Última checagem<br><b>${m.checked}</b></span>
+  <span>Uptime 24 h<br><b>${m.uptime}</b></span>
+  <span>Certificado<br><b class="${m.cert!=null&&m.cert<=21?"cert-warn":""}">${m.cert!=null?m.cert+" dias":"—"}</b></span>
+  <span>Resultado<br><b>${m.result}</b></span>
+ </div><canvas class="spark" aria-hidden="true"></canvas>`;
+ el.onclick=()=>showDetail(m.id,true);
+ requestAnimationFrame(()=>spark(el.querySelector("canvas"),m.series));return el}
+function showDetail(id,scroll){const m=MONITORS.find(x=>x.id===id);const[label,cls]=STATE[m.state];
+ const checks=m.checks.length?m.checks.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td>${c[5]}</td></tr>`).join(""):`<tr><td colspan="6">Monitor pausado — sem checagens recentes nesta demonstração.</td></tr>`;
+ const incidents=m.incidents.length?m.incidents.map(i=>`<h3>${i.title}</h3><ul class="timeline">${i.events.map(e=>`<li><time>${e[0]} (fictício)</time>${e[1]}</li>`).join("")}</ul>`).join(""):"<p>Nenhum incidente registrado para este monitor (fictício).</p>";
+ $("detailPanel").innerHTML=`<h2>${m.name} <span class="state ${cls}">${label}</span></h2>
+ <div class="url">${m.url} · checa a cada 60 s · incidente após 3 falhas seguidas · recupera após 2 sucessos</div>
+ <p>Falhas seguidas: <b>${m.failures}</b> · Sucessos seguidos: <b>${m.successes}</b> · Uptime 24 h: <b>${m.uptime}</b></p>
+ <h3>Incidentes e linha do tempo</h3>${incidents}
+ <h3>Últimas checagens</h3><div class="tablewrap"><table><thead><tr><th>Quando</th><th>Resultado</th><th>HTTP</th><th>Latência</th><th>Certificado</th><th>Detalhe</th></tr></thead><tbody>${checks}</tbody></table></div>`;
+ if(scroll)$("detailPanel").scrollIntoView({behavior:"smooth",block:"start"})}
+$("grid").replaceChildren(...MONITORS.map(card));
+showDetail(3,false);
+setInterval(()=>{$("clock").textContent=new Date().toLocaleString("pt-BR")},1000);
+$("clock").textContent=new Date().toLocaleString("pt-BR");
+</script>
+</body>
+</html>
