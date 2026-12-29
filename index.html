@@ -623,7 +623,7 @@
       <ul class="proof-grid">
         <li><b>2 anos e 5 meses</b><span>cloud na TOTVS</span></li>
         <li><b>Linux pleno</b><span>operação em produção</span></li>
-        <li><b>6 projetos</b><span>ciclo DevOps + ferramentas</span></li>
+        <li><b>7 projetos</b><span>ciclo DevOps + ferramentas</span></li>
         <li><b>111/111</b><span>testes locais aprovados</span></li>
         <li><b>4 runbooks</b><span>um por alerta</span></li>
       </ul>
@@ -634,7 +634,7 @@
       <dl>
         <div><dt>Alvo</dt><dd>Cloud/DevOps<span>vagas remotas na LatAm</span></dd></div>
         <div><dt>Experiência</dt><dd>TOTVS · 2 anos e 5 meses<span>serviço cloud · Linux pleno</span></dd></div>
-        <div><dt>Prova</dt><dd>6 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
+        <div><dt>Prova</dt><dd>7 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
         <div><dt>Base</dt><dd>Brasil · UTC−3<span>pipeline, Kubernetes, observabilidade, backup</span></dd></div>
       </dl>
     </div>
@@ -646,7 +646,7 @@
       <div class="sec-head reveal">
         <p class="sec-tag">01 · projetos devops</p>
         <h2>DevOps: Build → Ship → Run → Protect</h2>
-        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch e o PFX Pronto nasceram de dores reais da operação cloud.</p>
+        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto e o Sentinela Ops nasceram de dores reais da operação cloud.</p>
       </div>
 
       <div class="devops-flow reveal" role="img" aria-label="Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.">
@@ -743,6 +743,20 @@
           </ul>
           <div class="pf-tags"><span>Certificados TLS</span><span>.pfx / PKCS#12</span><span>fullchain</span><span>privacidade</span><span>offline</span></div>
           <a class="repo-link" href="https://carlloscabrall.github.io/pfx-pronto/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o PFX Pronto (extração 100% local no navegador)">Abrir o PFX Pronto <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card devops-card reveal">
+          <div class="devops-top"><span class="stage-pill">Monitoramento</span><span class="test-badge">66+23 testes</span></div>
+          <h3>Sentinela Ops — disponibilidade sem ruído</h3>
+          <p class="repo mono">sentinela-ops</p>
+          <p class="result">Monitoramento externo de URLs que mostra em segundos o que está no ar, fora do ar ou instável — e abre incidente com linha do tempo quando algo cai de verdade.</p>
+          <ul class="judge">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Checagem periódica de status HTTP, latência por fase (DNS, conexão, TLS, primeiro byte) e dias restantes do certificado</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Incidente com debounce: abre após 3 falhas seguidas e fecha após 2 sucessos, sem alarme falso por um soluço isolado</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Proteção anti-SSRF no cadastro e nos redirects, API /api/v1 e /metrics em formato Prometheus</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Demonstração pública somente leitura, com dados 100% fictícios e limites honestos escritos na própria tela</li>
+          </ul>
+          <div class="pf-tags"><span>Python</span><span>monitoramento</span><span>incidentes</span><span>anti-SSRF</span><span>Prometheus</span></div>
+          <a class="repo-link" href="https://carlloscabrall.github.io/sentinela-ops/" target="_blank" rel="noopener noreferrer" aria-label="Ver demonstração do Sentinela Ops (dados fictícios, somente leitura)">Ver demonstração <span aria-hidden="true">↗</span></a>
         </article>
       </div>
 
@@ -1014,6 +1028,7 @@
       <li><strong><a href="https://github.com/CarllosCabrall/lgtm-observability-lab-projeto-Run" target="_blank" rel="noopener noreferrer">lgtm-observability-lab</a></strong> — Prometheus, Grafana, Loki e Alertmanager via Docker Compose, dashboard RED e runbook por alerta · 20 testes</li>
       <li><strong><a href="https://github.com/CarllosCabrall/backup-guardian-projeto-Protect" target="_blank" rel="noopener noreferrer">backup-guardian</a></strong> — backup e disaster recovery em Python e Bash, restore provado por hash em drill automatizado; módulo Terraform para o destino (exemplo AWS S3 desenhado, validação pendente, nunca aplicado) · 36 testes</li>
       <li><strong><a href="https://carlloscabrall.github.io/pfx-pronto/" target="_blank" rel="noopener noreferrer">PFX Pronto</a></strong> — ferramenta 100% local no navegador que extrai fullchain + chave privada de certificado .pfx com senha, sem enviar arquivo nem senha para a internet</li>
+      <li><strong><a href="https://carlloscabrall.github.io/sentinela-ops/" target="_blank" rel="noopener noreferrer">Sentinela Ops</a></strong> — monitoramento externo de disponibilidade de URLs (status HTTP, latência por fase, certificado, incidentes com linha do tempo e proteção anti-SSRF); demonstração pública somente leitura com dados fictícios</li>
         <li>Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado.</li>
     </ul>
 
@@ -1408,12 +1423,12 @@
     "Ver projetos DevOps":"View DevOps projects","Baixar currículo":"Download résumé",
     "2 anos e 5 meses":"2 years 5 months","cloud na TOTVS":"cloud at TOTVS",
     "Linux pleno":"Linux, mid-level","operação em produção":"production operations",
-    "6 projetos":"6 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
+    "7 projetos":"7 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
     "testes locais aprovados":"local tests passing",
     "4 runbooks":"4 runbooks","um por alerta":"one per alert",
     "01 · projetos devops":"01 · devops projects",
-    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch e o PFX Pronto nasceram de dores reais da operação cloud.":
-      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch and PFX Pronto came from real cloud-operations pain points.",
+    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto e o Sentinela Ops nasceram de dores reais da operação cloud.":
+      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto and Sentinela Ops came from real cloud-operations pain points.",
     "CI/CD e imagem":"CI/CD and image","Kubernetes com Helm":"Kubernetes with Helm",
     "Métricas, logs e alertas":"Metrics, logs and alerts","Backup e recuperação":"Backup and recovery",
     "28 testes":"28 tests","27 testes":"27 tests","20 testes":"20 tests","36 testes":"36 tests",
@@ -1592,9 +1607,25 @@
     "Resumo em 30 segundos":"30-second summary","Alvo":"Target","Prova":"Proof","Base":"Based in",
     "vagas remotas na LatAm":"remote roles across LatAm",
     "serviço cloud · Linux pleno":"cloud service · mid-level Linux",
-    "6 projetos publicados":"6 published projects",
+    "7 projetos publicados":"7 published projects",
     "111/111 testes locais · Nexo em teste":"111/111 local tests · Nexo in testing",
     "pipeline, Kubernetes, observabilidade, backup":"pipelines, Kubernetes, observability, backups",
+    "Monitoramento":"Monitoring","66+23 testes":"66+23 tests",
+    "Sentinela Ops — disponibilidade sem ruído":"Sentinela Ops — uptime without the noise",
+    "Monitoramento externo de URLs que mostra em segundos o que está no ar, fora do ar ou instável — e abre incidente com linha do tempo quando algo cai de verdade.":
+      "External URL monitoring that shows in seconds what is up, down or unstable — and opens an incident with a timeline when something really goes down.",
+    "Checagem periódica de status HTTP, latência por fase (DNS, conexão, TLS, primeiro byte) e dias restantes do certificado":
+      "Periodic checks of HTTP status, per-phase latency (DNS, connection, TLS, first byte) and certificate days remaining",
+    "Incidente com debounce: abre após 3 falhas seguidas e fecha após 2 sucessos, sem alarme falso por um soluço isolado":
+      "Debounced incidents: opens after 3 consecutive failures and closes after 2 successes, no false alarm from a single hiccup",
+    "Proteção anti-SSRF no cadastro e nos redirects, API /api/v1 e /metrics em formato Prometheus":
+      "Anti-SSRF protection on registration and redirects, /api/v1 API and Prometheus-format /metrics",
+    "Demonstração pública somente leitura, com dados 100% fictícios e limites honestos escritos na própria tela":
+      "Public read-only demo with 100% fictional data and honest limits written on the screen itself",
+    "monitoramento":"monitoring","incidentes":"incidents",
+    "Ver demonstração":"View demo",
+    "— monitoramento externo de disponibilidade de URLs (status HTTP, latência por fase, certificado, incidentes com linha do tempo e proteção anti-SSRF); demonstração pública somente leitura com dados fictícios":
+      "— external URL uptime monitoring (HTTP status, per-phase latency, certificates, incidents with timeline and anti-SSRF protection); public read-only demo with fictional data",
     "Projetos":"Projects","Currículo":"Résumé","TOTVS · 2 anos e 5 meses":"TOTVS · 2 years 5 months","Brasil · UTC−3":"Brazil · UTC−3"
   };
   var ATTRS = {
@@ -1616,6 +1647,7 @@
     "Ver AssetWatch no GitHub":"View AssetWatch on GitHub",
     "Ver demo ao vivo do AssetWatch":"View the AssetWatch live demo",
     "Abrir o PFX Pronto (extração 100% local no navegador)":"Open PFX Pronto (100% local in-browser extraction)",
+    "Ver demonstração do Sentinela Ops (dados fictícios, somente leitura)":"View the Sentinela Ops demo (fictional data, read-only)",
     "Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.":
       "Pulse API flow: Build with pulse-api-cicd, Ship with pulse-api-helm-chart, Run with lgtm-observability-lab and Protect with backup-guardian."
   };
