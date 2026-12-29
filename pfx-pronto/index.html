@@ -5,492 +5,363 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-937/4y7Q8jpsZt27fadGIdEFI0Owa55DGMOKPJAOGMo='; style-src 'sha256-YjhFIJ9aUX4Inu6tfbOQ83Cc/ECrlc3NSRkNUfF9O+0='; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nVLgpEpHSSnbnAsaUdPnLat8hfVMaH7S0f0ot/P3ArQ='; style-src 'sha256-rzwz9gdCIL1zOujqVBSAeUSfW/V4AAJ7F2zdDVeBXZg='; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'">
 <title>PFX Pronto — extrator local de certificado .pfx</title>
 <meta name="description" content="Extraia os blocos do certificado .pfx sem enviar nada para a internet. Tudo acontece neste computador.">
-<style>/* PFX Pronto — identidade dark futurista azul/verde (padrão AssetWatch/portfólio):
-   fundo profundo, glassmorphism, glows e nós conectados. Sem fontes nem imagens
-   externas (CSP sem rede): só gradientes, SVG embutido e fontes do sistema. */
+<style>/* PFX Pronto — identidade "papel e lacre": documento quente e confiável.
+   Fundo creme, cartão branco, tinta marrom-escura, terracota como cor de
+   ação. Sem glass, sem glow, sem fontes nem imagens externas (CSP sem
+   rede): só fontes do sistema, SVG embutido e manchas radiais em CSS. */
 :root {
-  --fundo: #04070f;
-  --vidro: rgba(13, 29, 51, .55);
-  --vidro-forte: rgba(10, 22, 38, .78);
-  --borda: rgba(56, 189, 248, .28);
-  --borda-suave: rgba(56, 189, 248, .16);
-  --texto: #e8f4ff;
-  --texto-2: #a8c4de;
-  --azul: #38bdf8;
-  --verde: #2ee6a8;
-  --amarelo: #fbbf24;
-  --vermelho: #f87171;
-  --raio: 18px;
-  --sombra: 0 18px 50px rgba(0, 0, 0, .45);
-  --glow-azul: 0 0 24px rgba(56, 189, 248, .35);
-  --glow-verde: 0 0 24px rgba(46, 230, 168, .35);
+  --papel: #FBF6EE;
+  --cartao: #FFFFFF;
+  --superficie: #FFFDF9;
+  --tinta: #2B2118;
+  --tinta-2: #5C4A3A;
+  --terracota: #B44A1F;
+  --terracota-escura: #9A3B16;
+  --terracota-suave: #FBE9DC;
+  --terracota-texto: #7A2E0E;
+  --borda: #E3D5C3;
+  --borda-forte: #8A735E;
+  --placeholder: #7A6A5A;
+  --ok-fundo: #E6F2E8;
+  --ok-texto: #1F5C3D;
+  --aviso-fundo: #FFF3D6;
+  --aviso-texto: #6B4E00;
+  --aviso-borda: #E3C26B;
+  --erro-fundo: #FBE7E7;
+  --erro-texto: #8A1F1F;
+  --erro-borda: #E5A3A3;
+  --raio: 24px;
+  --sombra: 0 20px 45px rgba(90, 55, 25, .14), 0 2px 8px rgba(90, 55, 25, .08);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 body {
-  margin: 0;
-  background:
-    radial-gradient(1000px 560px at 12% -10%, rgba(56, 189, 248, .20), transparent 62%),
-    radial-gradient(900px 560px at 92% -4%, rgba(46, 230, 168, .15), transparent 62%),
-    radial-gradient(760px 620px at 50% 115%, rgba(56, 189, 248, .10), transparent 65%),
-    var(--fundo);
-  color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
-  line-height: 1.55;
-  min-height: 100vh;
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--sans); line-height: 1.55; min-height: 100vh;
 }
-/* Grade técnica + nós conectados ao fundo (decorativo) */
-.fundo {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  background:
-    linear-gradient(rgba(56, 189, 248, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, .045) 1px, transparent 1px);
-  background-size: 44px 44px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 78%);
-}
-.fundo .nos { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 1200px; max-width: none; opacity: .8; }
-.pagina { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 30px 18px 52px; }
+[hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--verde); }
-:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
+code { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--terracota); outline-offset: 2px; border-radius: 6px; }
 
-/* ---------------------------------------------------------- topo */
-.topo {
-  display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap;
-  padding: 24px 26px; margin-bottom: 20px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, .10), rgba(46, 230, 168, .06) 55%, var(--vidro));
-  border: 1px solid var(--borda); border-radius: calc(var(--raio) + 4px);
-  box-shadow: var(--sombra), inset 0 1px 0 rgba(232, 244, 255, .08);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.marca { display: flex; gap: 16px; align-items: center; flex: 1 1 340px; min-width: 0; }
+/* Fundo animado leve: 3 manchas suaves, só transform (GPU), sem blur */
+.fundo { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.mancha { position: absolute; border-radius: 50%; will-change: transform; }
+.m1 { width: 560px; height: 560px; top: -220px; left: -140px; background: radial-gradient(circle, rgba(214, 120, 64, .34), transparent 65%); animation: deriva1 26s ease-in-out infinite alternate; }
+.m2 { width: 520px; height: 520px; top: -160px; right: -160px; background: radial-gradient(circle, rgba(140, 90, 200, .22), transparent 65%); animation: deriva2 32s ease-in-out infinite alternate; }
+.m3 { width: 640px; height: 640px; bottom: -340px; left: 38%; background: radial-gradient(circle, rgba(110, 160, 110, .20), transparent 65%); animation: deriva1 38s ease-in-out infinite alternate-reverse; }
+@keyframes deriva1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(70px, 45px) scale(1.08); } }
+@keyframes deriva2 { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(-60px, 60px) scale(.96); } }
+
+.pagina { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 28px 18px 56px; }
+
+/* ---------------------------------------------------------- topo mínimo */
+.topo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .logo {
-  flex: 0 0 auto; display: grid; place-items: center; width: 72px; height: 72px;
-  border-radius: 20px; border: 1px solid var(--borda);
-  background: radial-gradient(circle at 35% 30%, rgba(56, 189, 248, .25), rgba(46, 230, 168, .08) 70%);
-  box-shadow: var(--glow-azul), inset 0 1px 0 rgba(232, 244, 255, .12);
+  width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 14px; background: var(--terracota);
+  box-shadow: 0 8px 20px rgba(180, 74, 31, .35);
 }
-.topo h1 { margin: 0; font-size: 2.3rem; line-height: 1.05; letter-spacing: .5px; }
-.topo h1 span {
-  background: linear-gradient(90deg, var(--azul), var(--verde));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.subtitulo { margin: 6px 0 0; color: var(--texto-2); max-width: 560px; }
-.topo-acoes { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin-left: auto; }
+.marca { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; letter-spacing: .2px; }
+.marca span { color: var(--terracota); }
 .selo-local {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0;
-  padding: 7px 14px; border: 1px solid rgba(46, 230, 168, .45); border-radius: 999px;
-  color: var(--verde); font-size: .86rem; font-weight: 600; white-space: nowrap;
-  background: rgba(46, 230, 168, .08); box-shadow: var(--glow-verde);
+  margin: 0 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: 999px; background: var(--ok-fundo);
+  color: var(--ok-texto); font-size: .85rem; font-weight: 700; white-space: nowrap;
 }
-.selo-local .ponto {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--verde);
-  box-shadow: 0 0 10px var(--verde); animation: pulso 2.4s ease-in-out infinite;
-}
-@keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.idioma {
-  display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px;
-  border: 1px solid var(--borda); background: rgba(4, 10, 20, .55);
-}
-.idioma button {
-  border: 0; border-radius: 999px; padding: 5px 16px; font: inherit; font-weight: 700;
-  font-size: .85rem; letter-spacing: .06em; cursor: pointer;
-  background: transparent; color: var(--texto-2);
-}
-.idioma button[aria-pressed="true"] {
-  background: linear-gradient(90deg, var(--azul), var(--verde)); color: #03202e;
-  box-shadow: var(--glow-azul);
-}
-.idioma button:hover { color: var(--texto); }
-.idioma button[aria-pressed="true"]:hover { color: #03202e; }
 
-/* ---------------------------------------------------------- etapas */
-.etapas {
-  list-style: none; display: flex; gap: 0; margin: 0 0 20px; padding: 16px 22px;
-  background: var(--vidro); border: 1px solid var(--borda-suave); border-radius: var(--raio);
-  box-shadow: var(--sombra); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.etapa { position: relative; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-.etapa:not(:last-child)::after {
-  content: ""; flex: 1; height: 2px; margin: 0 16px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--borda), var(--borda-suave));
-}
-.etapa.concluida:not(:last-child)::after { background: linear-gradient(90deg, var(--verde), rgba(46, 230, 168, .35)); }
-.etapa-no {
-  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; font-weight: 800; font-size: 1rem;
-  border: 2px solid var(--borda); color: var(--texto-2); background: rgba(4, 10, 20, .6);
-}
-.etapa.ativa .etapa-no {
-  border-color: var(--azul); color: #03202e;
-  background: linear-gradient(135deg, var(--azul), var(--verde)); box-shadow: var(--glow-azul);
-}
-.etapa.concluida .etapa-no {
-  border-color: var(--verde); color: #052e22; background: var(--verde); box-shadow: var(--glow-verde);
-}
-.etapa-texto { display: flex; flex-direction: column; min-width: 0; }
-.etapa-texto strong { font-size: .98rem; white-space: nowrap; }
-.etapa-texto small { color: var(--texto-2); font-size: .8rem; white-space: nowrap; }
-.etapa:not(.ativa):not(.concluida) .etapa-texto strong { color: var(--texto-2); }
-
-/* ---------------------------------------------------------- cartões */
+/* ---------------------------------------------------------- cartão único */
 .cartao {
-  position: relative; padding: 24px 26px; margin-bottom: 18px;
-  background: linear-gradient(180deg, rgba(56, 189, 248, .06), transparent 42%), var(--vidro);
-  border: 1px solid var(--borda-suave); border-radius: var(--raio);
-  box-shadow: var(--sombra), inset 0 1px 0 rgba(232, 244, 255, .06);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: var(--raio); box-shadow: var(--sombra); padding: 34px 34px 30px;
 }
-.cartao::before {
-  content: ""; position: absolute; top: -1px; left: 26px; right: 26px; height: 2px;
-  border-radius: 2px; background: linear-gradient(90deg, transparent, var(--azul), var(--verde), transparent);
-  opacity: .75;
-}
-.cartao-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
-.cartao-topo h2 { margin: 0; font-size: 1.22rem; }
-.chip-etapa {
-  padding: 4px 12px; border-radius: 999px; font-size: .74rem; font-weight: 800;
-  letter-spacing: .14em; color: var(--azul);
-  border: 1px solid var(--borda); background: rgba(56, 189, 248, .10);
-  font-family: ui-monospace, Consolas, monospace;
-}
-.rotulo { display: block; font-weight: 600; margin: 0 0 8px; }
-.opcional { color: var(--texto-2); font-weight: 400; }
-.dica { color: var(--texto-2); font-size: .88rem; margin: 7px 0 0; }
+.progresso { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; color: var(--tinta-2); font-size: .9rem; font-weight: 600; }
+.trilha { flex: 1; height: 6px; border-radius: 99px; background: var(--terracota-suave); overflow: hidden; }
+.trilha i { display: block; height: 100%; border-radius: 99px; background: var(--terracota); transition: width .35s ease; }
+.trilha-50 { width: 50%; }
+.trilha-100 { width: 100%; }
+h1 { font-family: var(--serif); font-size: 2rem; line-height: 1.18; margin: 0 0 10px; font-weight: 700; }
+.sub { margin: 0 0 26px; color: var(--tinta-2); font-size: 1.05rem; max-width: 34em; }
 
-/* ---------------------------------------------------------- zona do arquivo */
+/* ---------------------------------------------------------- passo 1 */
 .zona {
-  border: 2px dashed var(--borda); border-radius: var(--raio);
-  padding: 34px 20px 30px; text-align: center; cursor: pointer;
-  background: radial-gradient(420px 200px at 50% 0%, rgba(56, 189, 248, .10), transparent 70%), rgba(4, 10, 20, .45);
-  transition: border-color .18s, background .18s, box-shadow .18s;
+  display: block; width: 100%; text-align: center; cursor: pointer;
+  border: 2px dashed var(--borda-forte); border-radius: 18px;
+  background: var(--superficie); padding: 44px 22px 38px;
+  font: inherit; color: var(--tinta);
+  transition: border-color .15s, background .15s;
 }
-.zona:hover { border-color: var(--azul); box-shadow: var(--glow-azul); }
-.zona:focus-visible { border-color: var(--azul); outline: 3px solid var(--azul); outline-offset: 3px; }
-.zona.arrastando {
-  border-color: var(--verde); background: rgba(46, 230, 168, .10); box-shadow: var(--glow-verde);
-}
-.zona-icone { margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(56, 189, 248, .55)); }
-.zona-titulo { margin: 0; font-size: 1.12rem; font-weight: 700; }
-.zona-dica { margin: 7px 0 0; color: var(--texto-2); font-size: .92rem; }
-.arquivo-info[hidden] { display: none; }
-.arquivo-info {
-  display: inline-block; margin: 16px 0 0; padding: 8px 16px; border-radius: 999px;
-  color: var(--verde); border: 1px solid rgba(46, 230, 168, .5); background: rgba(46, 230, 168, .09);
-  font-family: ui-monospace, Consolas, monospace; font-size: .9rem; word-break: break-all;
-}
+.zona:hover, .zona.arrastando { border-color: var(--terracota); background: var(--terracota-suave); }
+.zona .icone { margin-bottom: 12px; }
+.zona-titulo { display: block; font-size: 1.15rem; font-weight: 700; }
+.zona-dica { display: block; margin-top: 6px; color: var(--tinta-2); font-size: .95rem; }
+.nota-local { display: flex; gap: 9px; align-items: flex-start; margin: 20px 2px 0; color: var(--tinta-2); font-size: .94rem; }
+.nota-local svg { flex: 0 0 auto; margin-top: 2px; }
 
-/* ---------------------------------------------------------- campos e botões */
-.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+/* ---------------------------------------------------------- passo 2 */
+.arquivo-resumo {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 16px; border: 1px solid var(--borda); border-radius: 14px;
+  background: var(--superficie); margin-bottom: 26px;
+}
+.arquivo-texto { min-width: 0; }
+.arquivo-resumo .nome { display: block; font-family: var(--mono); font-size: .95rem; word-break: break-all; }
+.arquivo-resumo .tam { display: block; color: var(--tinta-2); font-size: .88rem; }
+.trocar { margin-left: auto; flex: 0 0 auto; }
+label.rotulo { display: block; font-weight: 700; margin: 0 0 8px; }
+.opcional { color: var(--tinta-2); font-weight: 400; }
 input[type="password"], input[type="text"], select {
-  width: 100%; padding: 12px 14px; border-radius: 12px;
-  border: 1px solid var(--borda-suave); background: rgba(4, 10, 20, .65); color: var(--texto);
-  font: inherit; font-size: 1rem; transition: border-color .15s, box-shadow .15s;
+  width: 100%; min-height: 52px; padding: 12px 15px;
+  border: 1.5px solid var(--borda-forte); border-radius: 12px;
+  font: inherit; font-size: 1.05rem; background: #fff; color: var(--tinta);
 }
-input::placeholder { color: #8fb0cf; }
-input:focus, select:focus {
-  border-color: var(--azul); box-shadow: 0 0 0 3px rgba(56, 189, 248, .25), var(--glow-azul);
-  outline: none;
-}
+input::placeholder { color: var(--placeholder); }
+input:focus, select:focus { border-color: var(--terracota); outline: 3px solid rgba(180, 74, 31, .28); outline-offset: 0; }
+input:disabled, select:disabled { opacity: .65; }
 .campo-senha { display: flex; gap: 8px; }
 .campo-senha input { flex: 1; min-width: 0; }
+.dica { color: var(--tinta-2); font-size: .9rem; margin: 8px 0 0; }
+#campo-dominio { margin-top: 6px; }
+.link-botao {
+  background: none; border: 0; padding: 10px 2px; min-height: 44px;
+  font: inherit; font-weight: 600; color: var(--terracota-texto);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.link-botao:disabled { opacity: .65; cursor: wait; }
 
-.acoes { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; align-items: center; }
-button { font: inherit; cursor: pointer; border-radius: 12px; }
+/* ---------------------------------------------------------- botões */
+.acoes { margin-top: 26px; display: grid; gap: 8px; }
 .botao-principal {
-  border: 0; padding: 13px 30px; font-weight: 800; color: #03202e;
-  background: linear-gradient(90deg, var(--azul), var(--verde));
-  box-shadow: 0 8px 28px rgba(46, 230, 168, .30), var(--glow-azul);
-  transition: filter .15s, transform .15s, box-shadow .15s;
+  min-height: 54px; padding: 14px 28px; border: 0; border-radius: 14px;
+  background: var(--terracota); color: #fff; font: inherit;
+  font-size: 1.08rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(180, 74, 31, .30); transition: background .15s;
 }
-.botao-principal:hover { filter: brightness(1.12); transform: translateY(-1px); }
-.botao-principal:active { transform: translateY(0); }
-.botao-principal:disabled { opacity: .55; cursor: wait; transform: none; }
-.botao-fantasma {
-  padding: 12px 20px; background: rgba(4, 10, 20, .45); color: var(--texto);
-  border: 1px solid var(--borda-suave); transition: border-color .15s, box-shadow .15s;
+.botao-principal:hover { background: var(--terracota-escura); }
+.botao-principal:disabled { opacity: .65; cursor: wait; }
+.botao-secundario {
+  min-height: 48px; padding: 11px 22px; border-radius: 12px;
+  border: 1.5px solid var(--borda-forte); background: #fff; color: var(--tinta);
+  font: inherit; font-weight: 600; cursor: pointer;
 }
-.botao-fantasma:hover { border-color: var(--azul); box-shadow: var(--glow-azul); }
+.botao-secundario:disabled { opacity: .65; cursor: wait; }
+.botao-texto {
+  justify-self: center; background: none; border: 0; min-height: 44px;
+  padding: 10px 14px; font: inherit; font-weight: 600; color: var(--tinta-2);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.botao-texto:disabled { opacity: .65; cursor: wait; }
+.spinner {
+  display: inline-block; width: 18px; height: 18px; margin-right: 10px;
+  vertical-align: -3px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .4); border-top-color: #fff;
+  animation: gira .8s linear infinite;
+}
+@keyframes gira { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------- erro simples */
 .erro {
-  margin: 18px 0 0; padding: 13px 16px; border-radius: 12px;
-  border: 1px solid var(--vermelho); color: #fecaca; background: rgba(248, 113, 113, .12);
-  box-shadow: 0 0 22px rgba(248, 113, 113, .25);
+  margin-top: 22px; padding: 16px 18px; border-radius: 14px;
+  background: var(--erro-fundo); color: var(--erro-texto);
+  border: 1px solid var(--erro-borda);
 }
+.erro strong { display: block; font-size: 1.02rem; margin-bottom: 2px; }
+.erro p { margin: 0; overflow-wrap: anywhere; }
+.erro details { margin-top: 10px; }
+.erro summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.erro code { font-size: .85rem; word-break: break-all; }
 
-/* ---------------------------------------------------------- resultado */
-.selo {
-  margin: 0 0 0 auto; padding: 7px 16px; border-radius: 999px; font-weight: 800; font-size: .9rem;
+/* ---------------------------------------------------------- sucesso */
+.sucesso-topo { text-align: center; margin-bottom: 8px; }
+.selo-ok {
+  width: 64px; height: 64px; margin: 0 auto 16px; display: grid;
+  place-items: center; border-radius: 50%;
+  background: var(--ok-fundo); color: var(--ok-texto);
 }
-.selo:empty { display: none; }
-.selo.pronto { color: #052e22; background: linear-gradient(90deg, var(--verde), #5ff0c0); box-shadow: var(--glow-verde); }
-.selo.atencao { color: #3a2a00; background: var(--amarelo); box-shadow: 0 0 22px rgba(251, 191, 36, .35); }
-.selo.erro-selo { color: #3b0a0a; background: var(--vermelho); box-shadow: 0 0 22px rgba(248, 113, 113, .35); }
-#seletor-par { margin: 0 0 6px; max-width: 560px; }
-
-.identificacao {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
-  gap: 12px; margin: 6px 0 4px;
+.resumo-cert { text-align: center; color: var(--tinta-2); margin: 0 0 26px; overflow-wrap: anywhere; }
+.resumo-cert strong { color: var(--tinta); }
+.alerta { display: flex; gap: 11px; padding: 15px 17px; border-radius: 14px; margin-bottom: 22px; font-size: .98rem; }
+.alerta > span { min-width: 0; overflow-wrap: anywhere; }
+.alerta.aviso { background: var(--aviso-fundo); color: var(--aviso-texto); border: 1px solid var(--aviso-borda); }
+.alerta.erro-alerta { background: var(--erro-fundo); color: var(--erro-texto); border: 1px solid var(--erro-borda); }
+#seletor-par { margin-bottom: 22px; }
+.bloco { border: 1px solid var(--borda); border-radius: 18px; padding: 22px; margin-bottom: 18px; background: var(--superficie); }
+.bloco.segredo { border-color: var(--aviso-borda); background: #FFFDF4; }
+.bloco-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.bloco h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0; }
+.chip {
+  padding: 3px 11px; border-radius: 999px; background: var(--terracota-suave);
+  color: var(--terracota-texto); font-family: var(--mono);
+  font-size: .82rem; font-weight: 700;
 }
-.identificacao > div {
-  padding: 12px 16px; border-radius: 12px;
-  border: 1px solid var(--borda-suave); background: rgba(4, 10, 20, .5);
-}
-.identificacao dt {
-  color: var(--azul); font-size: .76rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .1em;
-}
-.identificacao dd { margin: 4px 0 0; word-break: break-word; }
-.identificacao dd.mono { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
-
-.validacoes { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 9px; }
-.validacoes li {
-  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
-  border: 1px solid var(--borda-suave); border-left: 4px solid var(--borda);
-  background: rgba(4, 10, 20, .5);
-}
-.validacoes li.ok { border-left-color: var(--verde); }
-.validacoes li.aviso { border-left-color: var(--amarelo); }
-.validacoes li.erro-item { border-left-color: var(--vermelho); }
-.validacoes li.info { border-left-color: var(--azul); }
-.validacoes .icone {
-  flex: 0 0 26px; height: 26px; border-radius: 50%; text-align: center;
-  font-weight: 800; line-height: 26px; font-size: .88rem;
-}
-.validacoes .ok .icone { background: rgba(46, 230, 168, .18); color: var(--verde); box-shadow: 0 0 12px rgba(46, 230, 168, .35); }
-.validacoes .aviso .icone { background: rgba(251, 191, 36, .18); color: var(--amarelo); }
-.validacoes .erro-item .icone { background: rgba(248, 113, 113, .18); color: var(--vermelho); }
-.validacoes .info .icone { background: rgba(56, 189, 248, .18); color: var(--azul); }
-.validacoes strong { display: block; }
-.validacoes span.detalhe { color: var(--texto-2); font-size: .93rem; word-break: break-word; }
-.limite-honesto {
-  color: var(--texto-2); font-size: .9rem; margin: 18px 0 0; padding: 12px 16px;
-  border-radius: 12px; border: 1px dashed var(--borda-suave); background: rgba(4, 10, 20, .35);
-}
-
-/* ---------------------------------------------------------- blocos PEM */
-.bloco.segredo { border-color: rgba(251, 191, 36, .55); }
-.bloco.segredo::before { background: linear-gradient(90deg, transparent, var(--amarelo), transparent); }
-.bloco-topo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.bloco-topo h2 { margin: 0; font-size: 1.12rem; }
-.etiqueta {
-  padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700;
-  border: 1px solid var(--borda); color: var(--azul); background: rgba(56, 189, 248, .08);
-  font-family: ui-monospace, Consolas, monospace;
-}
-.etiqueta.segredo {
-  color: #3a2a00; background: var(--amarelo); border-color: var(--amarelo);
-  font-family: inherit; letter-spacing: .04em; box-shadow: 0 0 18px rgba(251, 191, 36, .35);
-}
-.bloco .descricao { color: var(--texto-2); margin: 0 0 14px; font-size: .94rem; }
+.chip.segredo { background: var(--aviso-fundo); color: var(--aviso-texto); font-family: var(--sans); }
+.bloco .descricao { color: var(--tinta-2); margin: 0 0 14px; font-size: .96rem; }
 .bloco textarea {
-  width: 100%; min-height: 176px; resize: vertical; padding: 14px 16px;
-  border-radius: 12px; border: 1px solid var(--borda-suave); background: #03101c;
-  color: #b8f5d9; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: .8rem; line-height: 1.5; white-space: pre; overflow: auto;
-  box-shadow: inset 0 0 30px rgba(46, 230, 168, .05);
+  width: 100%; height: 118px; resize: vertical; padding: 13px 15px;
+  border: 1.5px solid var(--borda-forte); border-radius: 12px; background: var(--papel);
+  color: var(--tinta); font-family: var(--mono); font-size: .8rem;
+  line-height: 1.5; white-space: pre; overflow: auto;
 }
-.bloco textarea:focus { border-color: var(--verde); outline: none; box-shadow: 0 0 0 3px rgba(46, 230, 168, .22); }
+.bloco textarea:focus { border-color: var(--terracota); outline: 3px solid rgba(180, 74, 31, .28); outline-offset: 0; }
 .bloco-acoes { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
-.copiado { color: var(--verde); font-weight: 700; }
-details.bloco summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
-details.bloco summary:hover { color: var(--azul); }
-details.bloco .conteudo-detalhe { margin-top: 16px; display: grid; gap: 18px; }
-details.bloco .bloco { margin-bottom: 0; }
-.sem-intermediaria { color: var(--texto-2); margin: 0; }
+.bloco-acoes .botao-principal { flex: 1; min-width: 180px; min-height: 50px; font-size: 1rem; }
+.copiado-ok { background: var(--ok-texto) !important; box-shadow: none; }
+.copiado-retorno { color: var(--erro-texto); font-weight: 600; }
+.copiado-retorno:empty { display: none; }
 
-/* ---------------------------------------------------------- rodapé */
-.rodape { color: var(--texto-2); font-size: .94rem; }
-.rodape h2 { color: var(--texto); font-size: 1.08rem; margin: 0 0 14px; }
-.rodape ul {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+/* ---------------------------------------------------------- detalhes recolhidos */
+details.detalhes { border-top: 1px solid var(--borda); margin-top: 8px; }
+details.detalhes > summary {
+  cursor: pointer; font-weight: 700; min-height: 52px;
+  display: flex; align-items: center; gap: 8px; list-style: none;
 }
-.rodape li {
-  padding: 13px 16px 13px 40px; position: relative; border-radius: 12px;
-  border: 1px solid var(--borda-suave); background: rgba(4, 10, 20, .45);
-}
-.rodape li::before {
-  content: "◆"; position: absolute; left: 16px; top: 12px;
-  color: var(--verde); font-size: .8rem; text-shadow: 0 0 10px rgba(46, 230, 168, .8);
-}
-.rodape strong { color: var(--texto); }
-.versao { margin: 18px 0 0; font-size: .86rem; text-align: center; }
+details.detalhes > summary::-webkit-details-marker { display: none; }
+details.detalhes > summary::after { content: "▾"; margin-left: auto; color: var(--tinta-2); }
+details.detalhes[open] > summary::after { content: "▴"; }
+.detalhes-corpo { padding: 2px 0 18px; color: var(--tinta-2); font-size: .95rem; }
+.detalhes-corpo dl { display: grid; grid-template-columns: 170px 1fr; gap: 7px 16px; margin: 0 0 16px; }
+.detalhes-corpo dt { font-weight: 700; color: var(--tinta); }
+.detalhes-corpo dd { margin: 0; word-break: break-word; }
+.detalhes-corpo dd.mono { font-family: var(--mono); font-size: .82rem; word-break: break-all; }
+.validacoes { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 7px; }
+.validacoes li { display: flex; gap: 10px; align-items: flex-start; }
+.validacoes li > div { min-width: 0; overflow-wrap: anywhere; }
+.validacoes .icone { flex: 0 0 22px; text-align: center; font-weight: 800; }
+.validacoes li.ok .icone { color: var(--ok-texto); }
+.validacoes li.aviso .icone { color: var(--aviso-texto); }
+.validacoes li.erro-item .icone { color: var(--erro-texto); }
+.validacoes li.info .icone { color: var(--terracota-texto); }
+.validacoes strong { color: var(--tinta); }
+.validacoes .detalhe { display: block; word-break: break-word; }
+.detalhes-corpo .bloco { margin-bottom: 14px; }
+.sem-intermediaria { margin: 0; }
 
-/* ---------------------------------------------------------- responsivo */
-@media (max-width: 720px) {
-  .pagina { padding: 18px 12px 40px; }
-  .topo { padding: 20px; }
-  .marca { flex-basis: 100%; }
-  .logo { width: 58px; height: 58px; border-radius: 16px; }
-  .topo h1 { font-size: 1.85rem; }
-  .topo-acoes { flex-direction: row; align-items: center; margin-left: 0; flex-wrap: wrap; }
-  .etapas { padding: 14px 16px; }
-  .etapa { gap: 9px; }
-  .etapa:not(:last-child)::after { margin: 0 8px; }
-  .etapa-no { flex-basis: 34px; width: 34px; height: 34px; font-size: .92rem; }
-  .etapa-texto strong { font-size: .86rem; white-space: normal; line-height: 1.2; }
-  .selo-local { white-space: normal; }
-  .etapa-texto small { display: none; }
-  .grade { grid-template-columns: 1fr; }
-  .cartao { padding: 20px 18px; }
-  .selo { margin-left: 0; }
-  .rodape ul { grid-template-columns: 1fr; }
-  .acoes .botao-principal { flex: 1; }
-}
-@media (max-width: 420px) {
-  .etapa-texto strong { white-space: normal; line-height: 1.2; }
-  .campo-senha { flex-direction: column; }
-  .campo-senha .botao-fantasma { align-self: flex-start; }
+/* ---------------------------------------------------------- rodapé mínimo */
+.rodape { margin-top: 22px; text-align: center; color: var(--tinta-2); font-size: .92rem; }
+.rodape details { text-align: left; max-width: 680px; margin: 0 auto; }
+.rodape .detalhes-corpo p { margin: 0 0 10px; }
+
+/* ---------------------------------------------------------- mobile */
+@media (max-width: 560px) {
+  .pagina { padding: 18px 12px 44px; }
+  .cartao { padding: 26px 20px 24px; border-radius: 20px; }
+  h1 { font-size: 1.65rem; }
+  .selo-local { font-size: .8rem; padding: 6px 10px; }
+  .marca { font-size: 1.2rem; }
+  .zona { padding: 36px 16px 30px; }
+  .bloco { padding: 18px; }
+  .bloco-acoes .botao-secundario { flex: 1; }
+  .detalhes-corpo dl { grid-template-columns: 1fr; gap: 2px; }
+  .detalhes-corpo dd { margin-bottom: 8px; }
 }
 
 /* ---------------------------------------------------------- movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-  .botao-principal:hover { transform: none; }
+  .mancha { animation: none; }
+  * { transition: none !important; }
+  .spinner { animation-duration: 2.4s; }
 }
 </style>
 </head>
 <body>
-<div class="fundo" aria-hidden="true">
-  <svg class="nos" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMin slice" fill="none">
-    <path d="M90 120 L300 60 L520 150 L760 70 L1010 160 L1140 90" stroke="rgba(56,189,248,.28)" stroke-width="1.5"/>
-    <path d="M300 60 L430 240 L760 70 L880 260 L1140 90" stroke="rgba(46,230,168,.22)" stroke-width="1.5"/>
-    <path d="M90 120 L220 300 L430 240 L640 340 L880 260" stroke="rgba(56,189,248,.16)" stroke-width="1.5"/>
-    <circle cx="90" cy="120" r="5" fill="#38bdf8"/><circle cx="300" cy="60" r="6" fill="#2ee6a8"/>
-    <circle cx="520" cy="150" r="5" fill="#38bdf8"/><circle cx="760" cy="70" r="6" fill="#2ee6a8"/>
-    <circle cx="1010" cy="160" r="5" fill="#38bdf8"/><circle cx="1140" cy="90" r="5" fill="#2ee6a8"/>
-    <circle cx="430" cy="240" r="4" fill="#2ee6a8"/><circle cx="880" cy="260" r="4" fill="#38bdf8"/>
-    <circle cx="220" cy="300" r="4" fill="#38bdf8"/><circle cx="640" cy="340" r="4" fill="#2ee6a8"/>
-  </svg>
-</div>
+<div class="fundo" aria-hidden="true"><div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div></div>
 
 <main class="pagina">
   <header class="topo">
-    <div class="marca">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="46" height="46" fill="none">
-          <path d="M24 4 40 10v12c0 10-6.8 17.4-16 22C14.8 39.4 8 32 8 22V10L24 4Z" stroke="url(#g)" stroke-width="2.5"/>
-          <path d="m17 24 5 5 9-10" stroke="#2ee6a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs><linearGradient id="g" x1="8" y1="4" x2="40" y2="44"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2ee6a8"/></linearGradient></defs>
-        </svg>
-      </div>
-      <div>
-        <h1>PFX <span>Pronto</span></h1>
-        <p class="subtitulo" data-i18n-html="subtitulo">Extraia os blocos do certificado <code>.pfx</code> sem enviar nada para a internet. Tudo acontece neste computador.</p>
-      </div>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="28" height="28" fill="none"><rect x="9" y="7" width="24" height="32" rx="4" stroke="#fff" stroke-width="3"/><path d="M17 7v32" stroke="#fff" stroke-width="3"/><circle cx="28" cy="24" r="3.4" fill="#fff"/></svg>
     </div>
-    <div class="topo-acoes">
-      <p class="selo-local"><span class="ponto" aria-hidden="true"></span><span data-i18n="seloLocal">100% local · sem rede · sem cadastro</span></p>
-      <div class="idioma" role="group" data-i18n-aria="idiomaRotulo" aria-label="Idioma">
-        <button id="idioma-pt" type="button" aria-pressed="true">PT</button>
-        <button id="idioma-en" type="button" aria-pressed="false">EN</button>
-      </div>
-    </div>
+    <div class="marca">PFX <span>Pronto</span></div>
+    <p class="selo-local">100% local · sem internet</p>
   </header>
 
-  <ol class="etapas" data-i18n-aria="etapasRotulo" aria-label="Etapas do processo">
-    <li id="etapa-1" class="etapa ativa" aria-current="step">
-      <span class="etapa-no" aria-hidden="true">1</span>
-      <span class="etapa-texto"><strong data-i18n="etapa1Titulo">Arquivo .pfx</strong><small data-i18n="etapa1Dica">selecione ou arraste</small></span>
-    </li>
-    <li id="etapa-2" class="etapa">
-      <span class="etapa-no" aria-hidden="true">2</span>
-      <span class="etapa-texto"><strong data-i18n="etapa2Titulo">Senha e domínio</strong><small data-i18n="etapa2Dica">domínio é opcional</small></span>
-    </li>
-    <li id="etapa-3" class="etapa">
-      <span class="etapa-no" aria-hidden="true">3</span>
-      <span class="etapa-texto"><strong data-i18n="etapa3Titulo">Blocos prontos</strong><small data-i18n="etapa3Dica">validar, copiar, baixar</small></span>
-    </li>
-  </ol>
+  <div class="cartao">
+    <!-- Passo 1 · arquivo -->
+    <section id="painel-arquivo" aria-labelledby="titulo-arquivo">
+      <div class="progresso"><span>Passo 1 de 2</span><span class="trilha" aria-hidden="true"><i class="trilha-50"></i></span></div>
+      <h1 id="titulo-arquivo">Separe seu certificado em 2 blocos prontos</h1>
+      <p class="sub">Solte o arquivo <strong>.pfx</strong> aqui e receba o certificado e a chave, prontos para colar no servidor.</p>
+      <button type="button" id="zona" class="zona" aria-label="Arraste o arquivo .pfx para cá ou clique para escolher no computador">
+        <svg class="icone" viewBox="0 0 48 48" width="46" height="46" fill="none" aria-hidden="true"><path d="M24 33V11m0 0-8 8m8-8 8 8" stroke="#B44A1F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 31v5a5 5 0 0 0 5 5h22a5 5 0 0 0 5-5v-5" stroke="#B44A1F" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <span class="zona-titulo" id="zona-titulo">Arraste o arquivo .pfx para cá</span>
+        <span class="zona-dica">ou clique para escolher no computador</span>
+      </button>
+      <input id="arquivo" type="file" accept=".pfx,.p12,application/x-pkcs12" hidden>
+      <p class="nota-local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#1F5C3D" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#1F5C3D" stroke-width="2"/></svg><span><strong>Nada sai deste computador.</strong> Sem internet, sem cadastro. O arquivo e a senha ficam só nesta aba.</span></p>
+    </section>
 
-  <section class="cartao" aria-labelledby="titulo-etapa1">
-    <div class="cartao-topo">
-      <span class="chip-etapa" data-i18n="chipEtapa1">ETAPA 1</span>
-      <h2 id="titulo-etapa1" data-i18n="tituloEtapa1">Arquivo do certificado (.pfx ou .p12)</h2>
-    </div>
-    <label class="sr-only" for="arquivo" data-i18n="rotuloArquivo">Arquivo do certificado (.pfx ou .p12)</label>
-    <div id="zona" class="zona" tabindex="0" role="button"
-         data-i18n-aria="zonaRotulo" aria-label="Selecionar ou arrastar o arquivo .pfx">
-      <svg class="zona-icone" viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true">
-        <path d="M24 32V10m0 0-8 8m8-8 8 8" stroke="url(#g2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6" stroke="url(#g2)" stroke-width="3" stroke-linecap="round"/>
-        <defs><linearGradient id="g2" x1="8" y1="8" x2="40" y2="42"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2ee6a8"/></linearGradient></defs>
-      </svg>
-      <p class="zona-titulo" data-i18n="zonaTitulo">Arraste o arquivo aqui ou clique para selecionar</p>
-      <p class="zona-dica" data-i18n="zonaDica">O arquivo é lido só na memória desta aba. Nada é enviado nem salvo.</p>
-      <p id="arquivo-info" class="arquivo-info" hidden></p>
-    </div>
-    <input id="arquivo" type="file" accept=".pfx,.p12,application/x-pkcs12" hidden>
-  </section>
-
-  <section class="cartao" aria-labelledby="titulo-etapa2">
-    <div class="cartao-topo">
-      <span class="chip-etapa" data-i18n="chipEtapa2">ETAPA 2</span>
-      <h2 id="titulo-etapa2" data-i18n="tituloEtapa2">Senha e domínio esperado</h2>
-    </div>
-    <div class="grade">
-      <div>
-        <label class="rotulo" for="senha" data-i18n="rotuloSenha">Senha do arquivo</label>
-        <div class="campo-senha">
-          <input id="senha" type="password" autocomplete="off" autocapitalize="none"
-                 spellcheck="false" data-i18n-placeholder="senhaPlaceholder"
-                 placeholder="Senha do .pfx (deixe vazio se não tiver)">
-          <button id="mostrar-senha" type="button" class="botao-fantasma" aria-pressed="false" data-i18n="mostrar">Mostrar</button>
-        </div>
-        <p class="dica" data-i18n="senhaDica">A senha fica só na memória e some ao limpar ou fechar a aba.</p>
+    <!-- Passo 2 · senha (processando e erro são variações deste painel) -->
+    <section id="painel-senha" hidden aria-labelledby="titulo-senha" aria-busy="false">
+      <div class="progresso"><span>Passo 2 de 2</span><span class="trilha" aria-hidden="true"><i class="trilha-100"></i></span></div>
+      <h1 id="titulo-senha">Agora, a senha do arquivo</h1>
+      <p class="sub" id="sub-senha">É a senha que veio junto com o certificado.</p>
+      <div class="arquivo-resumo">
+        <span aria-hidden="true" class="chip">.pfx</span>
+        <span class="arquivo-texto"><span class="nome" id="arquivo-nome"></span><span class="tam" id="arquivo-tamanho"></span></span>
+        <button type="button" id="trocar-arquivo" class="link-botao trocar">Trocar arquivo</button>
       </div>
-      <div>
-        <label class="rotulo" for="dominio" data-i18n-html="rotuloDominio">Domínio esperado <span class="opcional">(opcional)</span></label>
-        <input id="dominio" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
-               data-i18n-placeholder="dominioPlaceholder" placeholder="ex.: www.exemplo.com.br">
-        <p class="dica" data-i18n="dominioDica">Se preencher, conferimos se o certificado cobre esse domínio.</p>
+      <label class="rotulo" for="senha">Senha do .pfx</label>
+      <div class="campo-senha">
+        <input id="senha" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Digite a senha (deixe vazio se não tiver)">
+        <button type="button" id="mostrar-senha" class="botao-secundario" aria-pressed="false">Mostrar</button>
       </div>
-    </div>
-
-    <div class="acoes">
-      <button id="extrair" type="button" class="botao-principal" data-i18n="extrair">Extrair blocos</button>
-      <button id="limpar" type="button" class="botao-fantasma" data-i18n="limpar">Limpar tudo</button>
-    </div>
-    <p id="erro" class="erro" role="alert" hidden></p>
-    <p id="status" class="sr-only" aria-live="polite"></p>
-  </section>
-
-  <section id="resultado" hidden>
-    <div class="cartao">
-      <div class="cartao-topo">
-        <span class="chip-etapa" data-i18n="chipEtapa3">ETAPA 3</span>
-        <h2 data-i18n="tituloEtapa3">Conferência antes de ir ao servidor</h2>
-        <p id="selo-pronto" class="selo"></p>
+      <button type="button" id="abrir-dominio" class="link-botao" aria-expanded="false" aria-controls="campo-dominio">+ Conferir um domínio (opcional)</button>
+      <div id="campo-dominio" hidden>
+        <label class="rotulo" for="dominio">Domínio esperado <span class="opcional">(opcional)</span></label>
+        <input id="dominio" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: www.exemplo.com.br">
+        <p class="dica">Conferimos se o certificado vale para esse domínio.</p>
       </div>
+      <div id="erro" class="erro" role="alert" tabindex="-1" hidden></div>
+      <div class="acoes">
+        <button type="button" id="extrair" class="botao-principal">Extrair os 2 blocos</button>
+        <button type="button" id="limpar" class="botao-texto">Começar de novo</button>
+      </div>
+    </section>
+
+    <!-- Sucesso · os 2 blocos -->
+    <section id="resultado" hidden aria-labelledby="titulo-resultado">
+      <div class="sucesso-topo">
+        <div class="selo-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none"><path d="m5 13 4.5 4.5L19 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h1 id="titulo-resultado" tabindex="-1">Pronto! Copie os 2 blocos</h1>
+        <p class="resumo-cert" id="resumo-cert"></p>
+      </div>
+      <div id="alertas"></div>
       <div id="seletor-par" hidden>
-        <label class="rotulo" for="par" data-i18n="rotuloPar">Par certificado + chave</label>
+        <label class="rotulo" for="par">Este arquivo tem mais de um certificado. Qual usar?</label>
         <select id="par"></select>
       </div>
-      <dl id="identificacao" class="identificacao"></dl>
-      <ul id="validacoes" class="validacoes"></ul>
-      <p class="limite-honesto" data-i18n="limiteHonesto">Sem rede, esta ferramenta não confere revogação (OCSP/CRL) nem a confiança da cadeia na loja do sistema operacional. Ela confere o conteúdo do arquivo: senha, correspondência da chave, validade, domínios e ordem da cadeia.</p>
-    </div>
+      <div id="blocos"></div>
+      <details class="detalhes" id="detalhes-certificado">
+        <summary>Ver detalhes do certificado</summary>
+        <div class="detalhes-corpo">
+          <dl id="identificacao"></dl>
+          <ul id="validacoes" class="validacoes"></ul>
+          <p>Sem internet, não dá para conferir revogação (OCSP/CRL). Conferimos o conteúdo do arquivo: senha, chave, validade, domínios e cadeia.</p>
+          <div id="blocos-separados"></div>
+        </div>
+      </details>
+      <div class="acoes">
+        <button type="button" id="extrair-outro" class="botao-texto">Extrair outro arquivo</button>
+      </div>
+    </section>
+  </div>
 
-    <div id="blocos"></div>
-  </section>
+  <p id="status" class="sr-only" aria-live="polite"></p>
 
-  <footer class="cartao rodape">
-    <h2 data-i18n="cuidadosTitulo">Cuidados com a chave privada</h2>
-    <ul>
-      <li data-i18n-html="cuidado1">O <strong>Bloco 2 (key.pem)</strong> é segredo: quem tem a chave pode se passar pelo domínio. Não envie por e-mail, chat ou site conversor — e nunca envie <code>.pfx</code> + senha juntos para terceiros.</li>
-      <li data-i18n-html="cuidado2">Depois de instalar no servidor, apague as cópias baixadas (pasta Downloads) e deixe o arquivo da chave com permissão restrita (<code>chmod 600</code>).</li>
-      <li data-i18n-html="cuidado3">Para conferir que nada sai daqui: abra as ferramentas do navegador (F12) → aba Rede/Network e extraia — ela fica vazia. Esta página também funciona offline, com dois cliques no arquivo.</li>
-      <li data-i18n="cuidado4">Copiar coloca a chave na área de transferência, que pode ter histórico ou sincronização em alguns sistemas. Cole direto no destino e limpe depois, se for o caso.</li>
-    </ul>
-    <p class="versao" data-i18n="versao">PFX Pronto 1.0.0 · arquivo único, código auditável · feito para a rotina de atualização de certificados.</p>
+  <footer class="rodape">
+    <details class="detalhes">
+      <summary>Como funciona? É seguro?</summary>
+      <div class="detalhes-corpo">
+        <p>Tudo acontece neste navegador: o arquivo e a senha nunca são enviados para a internet e somem ao fechar a aba. Para conferir, abra as ferramentas do navegador (F12) → aba Rede e extraia: ela fica vazia.</p>
+        <p><strong>Cuidados:</strong> a chave privada (bloco 2) é segredo — não envie por e-mail ou chat. Depois de instalar, apague as cópias baixadas. No servidor, deixe o arquivo da chave com permissão restrita (<code>chmod 600</code>) e lembre que copiar usa a área de transferência, que pode ter histórico ou sincronização.</p>
+      </div>
+    </details>
+    <p>PFX Pronto · funciona offline, com dois cliques no arquivo</p>
   </footer>
 </main>
 <script>(() => {
@@ -1318,20 +1189,20 @@ details.bloco .bloco { margin-bottom: 0; }
       util.xorBytes = function(s1, s2, n) {
         var s3 = "";
         var b = "";
-        var t2 = "";
+        var t = "";
         var i = 0;
         var c = 0;
         for (; n > 0; --n, ++i) {
           b = s1.charCodeAt(i) ^ s2.charCodeAt(i);
           if (c >= 10) {
-            s3 += t2;
-            t2 = "";
+            s3 += t;
+            t = "";
             c = 0;
           }
-          t2 += String.fromCharCode(b);
+          t += String.fromCharCode(b);
           ++c;
         }
-        s3 += t2;
+        s3 += t;
         return s3;
       };
       util.hexToBytes = function(hex) {
@@ -1821,10 +1692,10 @@ details.bloco .bloco { margin-bottom: 0; }
       util.formatNumber = function(number, decimals, dec_point, thousands_sep) {
         var n = number, c = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals;
         var d = dec_point === void 0 ? "," : dec_point;
-        var t2 = thousands_sep === void 0 ? "." : thousands_sep, s = n < 0 ? "-" : "";
+        var t = thousands_sep === void 0 ? "." : thousands_sep, s = n < 0 ? "-" : "";
         var i = parseInt(n = Math.abs(+n || 0).toFixed(c), 10) + "";
         var j = i.length > 3 ? i.length % 3 : 0;
-        return s + (j ? i.substr(0, j) + t2 : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t2) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+        return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
       };
       util.formatSize = function(size) {
         if (size >= 1073741824) {
@@ -2290,7 +2161,7 @@ details.bloco .bloco { margin-bottom: 0; }
         _initialized = true;
       }
       function _update(s, w, bytes) {
-        var t2, a, b, c, d, f, r, i;
+        var t, a, b, c, d, f, r, i;
         var len = bytes.length();
         while (len >= 64) {
           a = s.h0;
@@ -2300,39 +2171,39 @@ details.bloco .bloco { margin-bottom: 0; }
           for (i = 0; i < 16; ++i) {
             w[i] = bytes.getInt32Le();
             f = d ^ b & (c ^ d);
-            t2 = a + f + _k[i] + w[i];
+            t = a + f + _k[i] + w[i];
             r = _r[i];
             a = d;
             d = c;
             c = b;
-            b += t2 << r | t2 >>> 32 - r;
+            b += t << r | t >>> 32 - r;
           }
           for (; i < 32; ++i) {
             f = c ^ d & (b ^ c);
-            t2 = a + f + _k[i] + w[_g[i]];
+            t = a + f + _k[i] + w[_g[i]];
             r = _r[i];
             a = d;
             d = c;
             c = b;
-            b += t2 << r | t2 >>> 32 - r;
+            b += t << r | t >>> 32 - r;
           }
           for (; i < 48; ++i) {
             f = b ^ c ^ d;
-            t2 = a + f + _k[i] + w[_g[i]];
+            t = a + f + _k[i] + w[_g[i]];
             r = _r[i];
             a = d;
             d = c;
             c = b;
-            b += t2 << r | t2 >>> 32 - r;
+            b += t << r | t >>> 32 - r;
           }
           for (; i < 64; ++i) {
             f = c ^ (b | ~d);
-            t2 = a + f + _k[i] + w[_g[i]];
+            t = a + f + _k[i] + w[_g[i]];
             r = _r[i];
             a = d;
             d = c;
             c = b;
-            b += t2 << r | t2 >>> 32 - r;
+            b += t << r | t >>> 32 - r;
           }
           s.h0 = s.h0 + a | 0;
           s.h1 = s.h1 + b | 0;
@@ -2450,7 +2321,7 @@ details.bloco .bloco { margin-bottom: 0; }
         _initialized = true;
       }
       function _update(s, w, bytes) {
-        var t2, a, b, c, d, e, f, i;
+        var t, a, b, c, d, e, f, i;
         var len = bytes.length();
         while (len >= 64) {
           a = s.h0;
@@ -2459,75 +2330,75 @@ details.bloco .bloco { margin-bottom: 0; }
           d = s.h3;
           e = s.h4;
           for (i = 0; i < 16; ++i) {
-            t2 = bytes.getInt32();
-            w[i] = t2;
+            t = bytes.getInt32();
+            w[i] = t;
             f = d ^ b & (c ^ d);
-            t2 = (a << 5 | a >>> 27) + f + e + 1518500249 + t2;
+            t = (a << 5 | a >>> 27) + f + e + 1518500249 + t;
             e = d;
             d = c;
             c = (b << 30 | b >>> 2) >>> 0;
             b = a;
-            a = t2;
+            a = t;
           }
           for (; i < 20; ++i) {
-            t2 = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16];
-            t2 = t2 << 1 | t2 >>> 31;
-            w[i] = t2;
+            t = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16];
+            t = t << 1 | t >>> 31;
+            w[i] = t;
             f = d ^ b & (c ^ d);
-            t2 = (a << 5 | a >>> 27) + f + e + 1518500249 + t2;
+            t = (a << 5 | a >>> 27) + f + e + 1518500249 + t;
             e = d;
             d = c;
             c = (b << 30 | b >>> 2) >>> 0;
             b = a;
-            a = t2;
+            a = t;
           }
           for (; i < 32; ++i) {
-            t2 = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16];
-            t2 = t2 << 1 | t2 >>> 31;
-            w[i] = t2;
+            t = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16];
+            t = t << 1 | t >>> 31;
+            w[i] = t;
             f = b ^ c ^ d;
-            t2 = (a << 5 | a >>> 27) + f + e + 1859775393 + t2;
+            t = (a << 5 | a >>> 27) + f + e + 1859775393 + t;
             e = d;
             d = c;
             c = (b << 30 | b >>> 2) >>> 0;
             b = a;
-            a = t2;
+            a = t;
           }
           for (; i < 40; ++i) {
-            t2 = w[i - 6] ^ w[i - 16] ^ w[i - 28] ^ w[i - 32];
-            t2 = t2 << 2 | t2 >>> 30;
-            w[i] = t2;
+            t = w[i - 6] ^ w[i - 16] ^ w[i - 28] ^ w[i - 32];
+            t = t << 2 | t >>> 30;
+            w[i] = t;
             f = b ^ c ^ d;
-            t2 = (a << 5 | a >>> 27) + f + e + 1859775393 + t2;
+            t = (a << 5 | a >>> 27) + f + e + 1859775393 + t;
             e = d;
             d = c;
             c = (b << 30 | b >>> 2) >>> 0;
             b = a;
-            a = t2;
+            a = t;
           }
           for (; i < 60; ++i) {
-            t2 = w[i - 6] ^ w[i - 16] ^ w[i - 28] ^ w[i - 32];
-            t2 = t2 << 2 | t2 >>> 30;
-            w[i] = t2;
+            t = w[i - 6] ^ w[i - 16] ^ w[i - 28] ^ w[i - 32];
+            t = t << 2 | t >>> 30;
+            w[i] = t;
             f = b & c | d & (b ^ c);
-            t2 = (a << 5 | a >>> 27) + f + e + 2400959708 + t2;
+            t = (a << 5 | a >>> 27) + f + e + 2400959708 + t;
             e = d;
             d = c;
             c = (b << 30 | b >>> 2) >>> 0;
             b = a;
-            a = t2;
+            a = t;
           }
           for (; i < 80; ++i) {
-            t2 = w[i - 6] ^ w[i - 16] ^ w[i - 28] ^ w[i - 32];
-            t2 = t2 << 2 | t2 >>> 30;
-            w[i] = t2;
+            t = w[i - 6] ^ w[i - 16] ^ w[i - 28] ^ w[i - 32];
+            t = t << 2 | t >>> 30;
+            w[i] = t;
             f = b ^ c ^ d;
-            t2 = (a << 5 | a >>> 27) + f + e + 3395469782 + t2;
+            t = (a << 5 | a >>> 27) + f + e + 3395469782 + t;
             e = d;
             d = c;
             c = (b << 30 | b >>> 2) >>> 0;
             b = a;
-            a = t2;
+            a = t;
           }
           s.h0 = s.h0 + a | 0;
           s.h1 = s.h1 + b | 0;
@@ -5370,25 +5241,25 @@ details.bloco .bloco { margin-bottom: 0; }
         return 0;
       }
       function nbits(x) {
-        var r = 1, t2;
-        if ((t2 = x >>> 16) != 0) {
-          x = t2;
+        var r = 1, t;
+        if ((t = x >>> 16) != 0) {
+          x = t;
           r += 16;
         }
-        if ((t2 = x >> 8) != 0) {
-          x = t2;
+        if ((t = x >> 8) != 0) {
+          x = t;
           r += 8;
         }
-        if ((t2 = x >> 4) != 0) {
-          x = t2;
+        if ((t = x >> 4) != 0) {
+          x = t;
           r += 4;
         }
-        if ((t2 = x >> 2) != 0) {
-          x = t2;
+        if ((t = x >> 2) != 0) {
+          x = t;
           r += 2;
         }
-        if ((t2 = x >> 1) != 0) {
-          x = t2;
+        if ((t = x >> 1) != 0) {
+          x = t;
           r += 1;
         }
         return r;
@@ -5522,21 +5393,21 @@ details.bloco .bloco { margin-bottom: 0; }
         if (y0 == 0) return;
         var yt = y0 * (1 << this.F1) + (ys > 1 ? y.data[ys - 2] >> this.F2 : 0);
         var d1 = this.FV / yt, d2 = (1 << this.F1) / yt, e = 1 << this.F2;
-        var i = r.t, j = i - ys, t2 = q == null ? nbi() : q;
-        y.dlShiftTo(j, t2);
-        if (r.compareTo(t2) >= 0) {
+        var i = r.t, j = i - ys, t = q == null ? nbi() : q;
+        y.dlShiftTo(j, t);
+        if (r.compareTo(t) >= 0) {
           r.data[r.t++] = 1;
-          r.subTo(t2, r);
+          r.subTo(t, r);
         }
-        BigInteger.ONE.dlShiftTo(ys, t2);
-        t2.subTo(y, y);
+        BigInteger.ONE.dlShiftTo(ys, t);
+        t.subTo(y, y);
         while (y.t < ys) y.data[y.t++] = 0;
         while (--j >= 0) {
           var qd = r.data[--i] == y0 ? this.DM : Math.floor(r.data[i] * d1 + (r.data[i - 1] + e) * d2);
           if ((r.data[i] += y.am(0, qd, r, j, 0, ys)) < qd) {
-            y.dlShiftTo(j, t2);
-            r.subTo(t2, r);
-            while (r.data[i] < --qd) r.subTo(t2, r);
+            y.dlShiftTo(j, t);
+            r.subTo(t, r);
+            while (r.data[i] < --qd) r.subTo(t, r);
           }
         }
         if (q != null) {
@@ -5653,9 +5524,9 @@ details.bloco .bloco { margin-bottom: 0; }
           z.sqrTo(r, r2);
           if ((e & 1 << i) > 0) z.mulTo(r2, g, r);
           else {
-            var t2 = r;
+            var t = r;
             r = r2;
-            r2 = t2;
+            r2 = t;
           }
         }
         return z.revert(r);
@@ -5769,10 +5640,10 @@ details.bloco .bloco { margin-bottom: 0; }
             }
           }
         } else {
-          var x = new Array(), t2 = a & 7;
+          var x = new Array(), t = a & 7;
           x.length = (a >> 3) + 1;
           b.nextBytes(x);
-          if (t2 > 0) x[0] &= (1 << t2) - 1;
+          if (t > 0) x[0] &= (1 << t) - 1;
           else x[0] = 0;
           this.fromString(x, 256);
         }
@@ -6126,7 +5997,7 @@ details.bloco .bloco { margin-bottom: 0; }
             n += 2;
           }
         }
-        var j = e.t - 1, w, is1 = true, r2 = nbi(), t2;
+        var j = e.t - 1, w, is1 = true, r2 = nbi(), t;
         i = nbits(e.data[j]) - 1;
         while (j >= 0) {
           if (i >= k1) w = e.data[j] >> i - k1 & km;
@@ -6154,17 +6025,17 @@ details.bloco .bloco { margin-bottom: 0; }
             }
             if (n > 0) z.sqrTo(r, r2);
             else {
-              t2 = r;
+              t = r;
               r = r2;
-              r2 = t2;
+              r2 = t;
             }
             z.mulTo(r2, g[w], r);
           }
           while (j >= 0 && (e.data[j] & 1 << i) == 0) {
             z.sqrTo(r, r2);
-            t2 = r;
+            t = r;
             r = r2;
-            r2 = t2;
+            r2 = t;
             if (--i < 0) {
               i = this.DB - 1;
               --j;
@@ -6177,9 +6048,9 @@ details.bloco .bloco { margin-bottom: 0; }
         var x = this.s < 0 ? this.negate() : this.clone();
         var y = a.s < 0 ? a.negate() : a.clone();
         if (x.compareTo(y) < 0) {
-          var t2 = x;
+          var t = x;
           x = y;
-          y = t2;
+          y = t;
         }
         var i = x.getLowestSetBit(), g = y.getLowestSetBit();
         if (g < 0) return x;
@@ -6260,7 +6131,7 @@ details.bloco .bloco { margin-bottom: 0; }
       }
       var lowprimes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997];
       var lplim = (1 << 26) / lowprimes[lowprimes.length - 1];
-      function bnIsProbablePrime(t2) {
+      function bnIsProbablePrime(t) {
         var i, x = this.abs();
         if (x.t == 1 && x.data[0] <= lowprimes[lowprimes.length - 1]) {
           for (i = 0; i < lowprimes.length; ++i)
@@ -6275,16 +6146,16 @@ details.bloco .bloco { margin-bottom: 0; }
           m = x.modInt(m);
           while (i < j) if (m % lowprimes[i++] == 0) return false;
         }
-        return x.millerRabin(t2);
+        return x.millerRabin(t);
       }
-      function bnpMillerRabin(t2) {
+      function bnpMillerRabin(t) {
         var n1 = this.subtract(BigInteger.ONE);
         var k = n1.getLowestSetBit();
         if (k <= 0) return false;
         var r = n1.shiftRight(k);
         var prng = bnGetPrng();
         var a;
-        for (var i = 0; i < t2; ++i) {
+        for (var i = 0; i < t; ++i) {
           do {
             a = new BigInteger(this.bitLength(), prng);
           } while (a.compareTo(BigInteger.ONE) <= 0 || a.compareTo(n1) >= 0);
@@ -8220,7 +8091,7 @@ details.bloco .bloco { margin-bottom: 0; }
       }
       function crypto_sign_open(m, sm, n, pk) {
         var i, mlen;
-        var t2 = new NativeBuffer(32);
+        var t = new NativeBuffer(32);
         var p = [gf(), gf(), gf(), gf()], q = [gf(), gf(), gf(), gf()];
         mlen = -1;
         if (n < 64) {
@@ -8246,9 +8117,9 @@ details.bloco .bloco { margin-bottom: 0; }
         scalarmult(p, q, h);
         scalarbase(q, sm.subarray(32));
         add(p, q);
-        pack(t2, p);
+        pack(t, p);
         n -= 64;
-        if (crypto_verify_32(sm, 0, t2, 0)) {
+        if (crypto_verify_32(sm, 0, t, 0)) {
           for (i = 0; i < n; ++i) {
             m[i] = 0;
           }
@@ -8274,17 +8145,17 @@ details.bloco .bloco { margin-bottom: 0; }
       }
       function _isSmallOrder(p) {
         var i;
-        var t2 = new NativeBuffer(32);
+        var t = new NativeBuffer(32);
         var r = [gf(p[0]), gf(p[1]), gf(p[2]), gf(p[3])];
         for (i = 0; i < 3; ++i) {
           add(r, r);
         }
-        pack(t2, r);
-        if (t2[0] !== 1) {
+        pack(t, r);
+        if (t[0] !== 1) {
           return false;
         }
         for (i = 1; i < 32; ++i) {
-          if (t2[i] !== 0) {
+          if (t[i] !== 0) {
             return false;
           }
         }
@@ -8325,13 +8196,13 @@ details.bloco .bloco { margin-bottom: 0; }
         modL(r, x);
       }
       function add(p, q) {
-        var a = gf(), b = gf(), c = gf(), d = gf(), e = gf(), f = gf(), g = gf(), h = gf(), t2 = gf();
+        var a = gf(), b = gf(), c = gf(), d = gf(), e = gf(), f = gf(), g = gf(), h = gf(), t = gf();
         Z(a, p[1], p[0]);
-        Z(t2, q[1], q[0]);
-        M(a, a, t2);
+        Z(t, q[1], q[0]);
+        M(a, a, t);
         A(b, p[0], p[1]);
-        A(t2, q[0], q[1]);
-        M(b, b, t2);
+        A(t, q[0], q[1]);
+        M(b, b, t);
         M(c, p[3], q[3]);
         M(c, c, D2);
         M(d, p[2], q[2]);
@@ -8360,31 +8231,31 @@ details.bloco .bloco { margin-bottom: 0; }
       }
       function pack25519(o, n) {
         var i, j, b;
-        var m = gf(), t2 = gf();
+        var m = gf(), t = gf();
         for (i = 0; i < 16; ++i) {
-          t2[i] = n[i];
+          t[i] = n[i];
         }
-        car25519(t2);
-        car25519(t2);
-        car25519(t2);
+        car25519(t);
+        car25519(t);
+        car25519(t);
         for (j = 0; j < 2; ++j) {
-          m[0] = t2[0] - 65517;
+          m[0] = t[0] - 65517;
           for (i = 1; i < 15; ++i) {
-            m[i] = t2[i] - 65535 - (m[i - 1] >> 16 & 1);
+            m[i] = t[i] - 65535 - (m[i - 1] >> 16 & 1);
             m[i - 1] &= 65535;
           }
-          m[15] = t2[15] - 32767 - (m[14] >> 16 & 1);
+          m[15] = t[15] - 32767 - (m[14] >> 16 & 1);
           b = m[15] >> 16 & 1;
           m[14] &= 65535;
-          sel25519(t2, m, 1 - b);
+          sel25519(t, m, 1 - b);
         }
         for (i = 0; i < 16; i++) {
-          o[2 * i] = t2[i] & 255;
-          o[2 * i + 1] = t2[i] >> 8;
+          o[2 * i] = t[i] & 255;
+          o[2 * i + 1] = t[i] >> 8;
         }
       }
       function unpackneg(r, p) {
-        var t2 = gf(), chk = gf(), num = gf(), den = gf(), den2 = gf(), den4 = gf(), den6 = gf();
+        var t = gf(), chk = gf(), num = gf(), den = gf(), den2 = gf(), den4 = gf(), den6 = gf();
         set25519(r[2], gf1);
         unpack25519(r[1], p);
         S(num, r[1]);
@@ -8394,13 +8265,13 @@ details.bloco .bloco { margin-bottom: 0; }
         S(den2, den);
         S(den4, den2);
         M(den6, den4, den2);
-        M(t2, den6, num);
-        M(t2, t2, den);
-        pow2523(t2, t2);
-        M(t2, t2, num);
-        M(t2, t2, den);
-        M(t2, t2, den);
-        M(r[0], t2, den);
+        M(t, den6, num);
+        M(t, t, den);
+        pow2523(t, t);
+        M(t, t, num);
+        M(t, t, den);
+        M(t, t, den);
+        M(r[0], t, den);
         S(chk, r[0]);
         M(chk, chk, den);
         if (neq25519(chk, num)) {
@@ -8516,11 +8387,11 @@ details.bloco .bloco { margin-bottom: 0; }
         o[0] += c - 1 + 37 * (c - 1);
       }
       function sel25519(p, q, b) {
-        var t2, c = ~(b - 1);
+        var t, c = ~(b - 1);
         for (var i = 0; i < 16; ++i) {
-          t2 = c & (p[i] ^ q[i]);
-          p[i] ^= t2;
-          q[i] ^= t2;
+          t = c & (p[i] ^ q[i]);
+          p[i] ^= t;
+          q[i] ^= t;
         }
       }
       function gf(init) {
@@ -9178,13 +9049,13 @@ details.bloco .bloco { margin-bottom: 0; }
     const min = parseInt(m[i + 3], 10);
     const seg = m[i + 4] ? parseInt(m[i + 4], 10) : 0;
     const fuso = generalizado ? m[8] : m[7];
-    let t2 = Date.UTC(ano, mes, dia, hora, min, seg);
+    let t = Date.UTC(ano, mes, dia, hora, min, seg);
     if (fuso && fuso !== "Z") {
       const sinal = fuso[0] === "+" ? 1 : -1;
       const off = (parseInt(fuso.slice(1, 3), 10) * 60 + parseInt(fuso.slice(3, 5), 10)) * 6e4;
-      t2 -= sinal * off;
+      t -= sinal * off;
     }
-    return new Date(t2);
+    return new Date(t);
   }
   function derComprimento(n) {
     if (n < 128) return new Uint8Array([n]);
@@ -9400,10 +9271,10 @@ details.bloco .bloco { margin-bottom: 0; }
       const iteracoes = inteiroDe(noIter);
       checarIteracoes(iteracoes);
       for (const candidata of candidatosSenha(senha)) {
-        let t2 = concatBytes([candidata, salt]);
-        for (let i = 0; i < iteracoes; i++) t2 = hashBytes(def.hash, t2);
-        const chave = t2.subarray(0, def.chave);
-        const iv = t2.subarray(def.chave, def.chave + def.iv);
+        let t = concatBytes([candidata, salt]);
+        for (let i = 0; i < iteracoes; i++) t = hashBytes(def.hash, t);
+        const chave = t.subarray(0, def.chave);
+        const iv = t.subarray(def.chave, def.chave + def.iv);
         const claro = decifrarCbc(def.nome, chave, iv, dadosCifrados, def.bits);
         if (claro) return { dados: claro, rotulo: def.rotulo, legado: true };
       }
@@ -9887,14 +9758,14 @@ ${linhas.join("\n")}
     return `${antes}::${depois}`;
   }
   function canonizarIpv6(texto) {
-    const t2 = texto.trim().toLowerCase().replace(/^\[|\]$/g, "");
-    if (!t2.includes(":")) return t2;
-    const [esq, dir] = t2.split("::");
+    const t = texto.trim().toLowerCase().replace(/^\[|\]$/g, "");
+    if (!t.includes(":")) return t;
+    const [esq, dir] = t.split("::");
     const pe = esq ? esq.split(":") : [];
     const pd = dir ? dir.split(":") : [];
-    if (dir === void 0 && pe.length !== 8) return t2;
+    if (dir === void 0 && pe.length !== 8) return t;
     const grupos = [...pe, ...Array(Math.max(0, 8 - pe.length - pd.length)).fill("0"), ...pd];
-    if (grupos.length !== 8 || grupos.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return t2;
+    if (grupos.length !== 8 || grupos.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return t;
     const bytes = new Uint8Array(16);
     grupos.forEach((g, i) => {
       const v = parseInt(g, 16);
@@ -9904,13 +9775,13 @@ ${linhas.join("\n")}
     return formatarIpv6(bytes);
   }
   function normalizarDominioEsperado(texto) {
-    let t2 = (texto || "").trim().toLowerCase();
-    t2 = t2.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").split(/[/?#]/)[0];
-    if (t2.startsWith("[")) {
-      const f = t2.indexOf("]");
-      if (f > 0) t2 = t2.slice(1, f);
-    } else if ((t2.match(/:/g) || []).length === 1) t2 = t2.split(":")[0];
-    return canonizarIpv6(t2.replace(/\.$/, ""));
+    let t = (texto || "").trim().toLowerCase();
+    t = t.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").split(/[/?#]/)[0];
+    if (t.startsWith("[")) {
+      const f = t.indexOf("]");
+      if (f > 0) t = t.slice(1, f);
+    } else if ((t.match(/:/g) || []).length === 1) t = t.split(":")[0];
+    return canonizarIpv6(t.replace(/\.$/, ""));
   }
   function dominioCoberto(sansDns, dominio) {
     const alvo = normalizarDominioEsperado(dominio);
@@ -9931,16 +9802,16 @@ ${linhas.join("\n")}
     const base = ((dominio || "certificado").toLowerCase().replace(/^\*\./, "wildcard-").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "certificado").slice(0, 80).replace(/-+$/, "");
     return `${base}-${sufixo}`;
   }
-  function formatarData(d, idioma2) {
+  function formatarData(d, idioma) {
     if (!d) return "\u2014";
     return d.toLocaleDateString(
-      idioma2 === "en" ? "en-US" : "pt-BR",
+      idioma === "en" ? "en-US" : "pt-BR",
       { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
     );
   }
   function montarResultado(partes, opcoes = {}) {
     const en = opcoes.idioma === "en";
-    const t2 = (pt, ingles) => en ? ingles : pt;
+    const t = (pt, ingles) => en ? ingles : pt;
     const data = (d) => formatarData(d, opcoes.idioma);
     const algNome = (nome) => en ? nome.replace(" com ", " with ") : nome;
     const detalheChave = (cert) => en ? cert.detalheChave.replace("curva n\xE3o identificada", "unidentified curve") : cert.detalheChave;
@@ -10011,18 +9882,18 @@ ${linhas.join("\n")}
     const naoUsados = certificados.filter((_, idx) => !usados.has(idx));
     const validacoes = [];
     const add = (nivel, titulo, detalhe) => validacoes.push({ nivel, titulo, detalhe });
-    add("ok", t2("Arquivo aberto", "File opened"), partes.mac ? t2(`Senha conferida (${partes.mac}).`, `Password verified (${partes.mac}).`) : partes.algoritmos.length ? t2(
+    add("ok", t("Arquivo aberto", "File opened"), partes.mac ? t(`Senha conferida (${partes.mac}).`, `Password verified (${partes.mac}).`) : partes.algoritmos.length ? t(
       "Arquivo sem MAC de integridade; a senha foi conferida ao descriptografar.",
       "File without an integrity MAC; the password was verified while decrypting."
-    ) : t2(
+    ) : t(
       "Arquivo sem MAC e sem cifra: nenhuma senha foi conferida.",
       "File without MAC or encryption: no password was verified."
     ));
     if (!partes.mac && !partes.algoritmos.length) {
       add(
         "aviso",
-        t2("Arquivo sem prote\xE7\xE3o de senha", "File without password protection"),
-        t2(
+        t("Arquivo sem prote\xE7\xE3o de senha", "File without password protection"),
+        t(
           "Este .pfx n\xE3o tem MAC nem conte\xFAdo cifrado \u2014 qualquer senha (ou nenhuma) abre, e quem tiver o arquivo tem a chave privada. Guarde e transporte como segredo.",
           "This .pfx has no MAC and no encrypted content \u2014 any password (or none) opens it, and whoever has the file has the private key. Store and transport it as a secret."
         )
@@ -10031,8 +9902,8 @@ ${linhas.join("\n")}
     if (partes.algoritmos.length) {
       add(
         partes.legado ? "aviso" : "ok",
-        partes.legado ? t2("Prote\xE7\xE3o legada do arquivo", "Legacy file protection") : t2("Prote\xE7\xE3o do arquivo", "File protection"),
-        partes.legado ? t2(
+        partes.legado ? t("Prote\xE7\xE3o legada do arquivo", "Legacy file protection") : t("Prote\xE7\xE3o do arquivo", "File protection"),
+        partes.legado ? t(
           `Este .pfx usa algoritmo antigo (${algoritmos.join(", ")}). Abre normalmente, mas vale pedir um arquivo novo em formato moderno quando puder.`,
           `This .pfx uses a legacy algorithm (${algoritmos.join(", ")}). It opens normally, but asking for a new file in a modern format is worthwhile when you can.`
         ) : algoritmos.join(", ") + "."
@@ -10041,8 +9912,8 @@ ${linhas.join("\n")}
     if (!chave) {
       add(
         "erro",
-        t2("Sem chave privada", "No private key"),
-        t2(
+        t("Sem chave privada", "No private key"),
+        t(
           "Este arquivo s\xF3 tem a parte p\xFAblica (certificado). Sem a chave privada n\xE3o d\xE1 para atualizar o servidor \u2014 pe\xE7a o .pfx completo a quem emitiu.",
           "This file only contains the public part (certificate). Without the private key the server cannot be updated \u2014 ask whoever issued it for the complete .pfx."
         )
@@ -10050,8 +9921,8 @@ ${linhas.join("\n")}
     } else if (correspondencia === "ok") {
       add(
         "ok",
-        t2("Chave privada confere com o certificado", "Private key matches the certificate"),
-        t2(
+        t("Chave privada confere com o certificado", "Private key matches the certificate"),
+        t(
           "A chave p\xFAblica do certificado bate com a chave privada extra\xEDda.",
           "The certificate public key matches the extracted private key."
         )
@@ -10059,8 +9930,8 @@ ${linhas.join("\n")}
     } else if (correspondencia === "nao-confere") {
       add(
         "erro",
-        t2("Chave privada N\xC3O confere com o certificado", "Private key does NOT match the certificate"),
-        t2(
+        t("Chave privada N\xC3O confere com o certificado", "Private key does NOT match the certificate"),
+        t(
           "A chave dentro do arquivo n\xE3o corresponde a nenhum certificado dele. Instalar assim derruba o servi\xE7o na subida \u2014 confira o arquivo com quem enviou.",
           "The key inside the file matches none of its certificates. Installing it like this breaks the service on startup \u2014 check the file with whoever sent it."
         )
@@ -10069,8 +9940,8 @@ ${linhas.join("\n")}
       const tipoChave = en && chave.tipo === "desconhecida" ? "unknown" : chave.tipo;
       add(
         "aviso",
-        t2("Correspond\xEAncia chave \xD7 certificado n\xE3o verificada", "Key \xD7 certificate match not verified"),
-        t2(
+        t("Correspond\xEAncia chave \xD7 certificado n\xE3o verificada", "Key \xD7 certificate match not verified"),
+        t(
           `N\xE3o foi poss\xEDvel derivar a chave p\xFAblica desta chave ${tipoChave} para conferir automaticamente. Confira manualmente antes de instalar.`,
           `The public key could not be derived from this ${tipoChave} key for an automatic check. Verify manually before installing.`
         )
@@ -10079,8 +9950,8 @@ ${linhas.join("\n")}
     if (pares.length > 1) {
       add(
         "aviso",
-        t2("Mais de um par certificado + chave no arquivo", "More than one certificate + key pair in the file"),
-        t2(
+        t("Mais de um par certificado + chave no arquivo", "More than one certificate + key pair in the file"),
+        t(
           `Foram encontrados ${pares.length} pares v\xE1lidos. Escolha no seletor qual extrair.`,
           `${pares.length} valid pairs were found. Choose which one to extract in the selector.`
         )
@@ -10093,8 +9964,8 @@ ${linhas.join("\n")}
         if (agora < folha.naoAntes) {
           add(
             "erro",
-            t2("Certificado ainda n\xE3o \xE9 v\xE1lido", "Certificate is not valid yet"),
-            t2(
+            t("Certificado ainda n\xE3o \xE9 v\xE1lido", "Certificate is not valid yet"),
+            t(
               `S\xF3 passa a valer em ${data(folha.naoAntes)}.`,
               `It only becomes valid on ${data(folha.naoAntes)}.`
             )
@@ -10102,8 +9973,8 @@ ${linhas.join("\n")}
         } else if (agora > folha.naoDepois) {
           add(
             "erro",
-            t2("Certificado vencido", "Certificate expired"),
-            t2(
+            t("Certificado vencido", "Certificate expired"),
+            t(
               `Venceu em ${data(folha.naoDepois)} (h\xE1 ${Math.abs(diasRestantes)} dia(s)).`,
               `It expired on ${data(folha.naoDepois)} (${Math.abs(diasRestantes)} day(s) ago).`
             )
@@ -10111,8 +9982,8 @@ ${linhas.join("\n")}
         } else if (diasRestantes <= 7) {
           add(
             "aviso",
-            t2(`Vence em ${diasRestantes} dia(s) \u2014 urgente`, `Expires in ${diasRestantes} day(s) \u2014 urgent`),
-            t2(
+            t(`Vence em ${diasRestantes} dia(s) \u2014 urgente`, `Expires in ${diasRestantes} day(s) \u2014 urgent`),
+            t(
               `V\xE1lido at\xE9 ${data(folha.naoDepois)}. Instale j\xE1 pensando na renova\xE7\xE3o.`,
               `Valid until ${data(folha.naoDepois)}. Install it already planning the renewal.`
             )
@@ -10120,8 +9991,8 @@ ${linhas.join("\n")}
         } else if (diasRestantes <= 30) {
           add(
             "aviso",
-            t2(`Vence em ${diasRestantes} dias`, `Expires in ${diasRestantes} days`),
-            t2(
+            t(`Vence em ${diasRestantes} dias`, `Expires in ${diasRestantes} days`),
+            t(
               `V\xE1lido at\xE9 ${data(folha.naoDepois)}. Programe a renova\xE7\xE3o.`,
               `Valid until ${data(folha.naoDepois)}. Schedule the renewal.`
             )
@@ -10129,8 +10000,8 @@ ${linhas.join("\n")}
         } else {
           add(
             "ok",
-            t2(`Validade ok \u2014 ${diasRestantes} dias restantes`, `Validity ok \u2014 ${diasRestantes} days remaining`),
-            t2(
+            t(`Validade ok \u2014 ${diasRestantes} dias restantes`, `Validity ok \u2014 ${diasRestantes} days remaining`),
+            t(
               `De ${data(folha.naoAntes)} at\xE9 ${data(folha.naoDepois)}.`,
               `From ${data(folha.naoAntes)} to ${data(folha.naoDepois)}.`
             )
@@ -10140,14 +10011,14 @@ ${linhas.join("\n")}
       if (folha.sansDns.length || folha.sansIp.length) {
         add(
           "ok",
-          t2("Dom\xEDnios do certificado (SAN)", "Certificate domains (SAN)"),
+          t("Dom\xEDnios do certificado (SAN)", "Certificate domains (SAN)"),
           [...folha.sansDns, ...folha.sansIp].join(", ")
         );
       } else {
         add(
           "aviso",
-          t2("Sem SAN (dom\xEDnios alternativos)", "No SAN (subject alternative names)"),
-          t2(
+          t("Sem SAN (dom\xEDnios alternativos)", "No SAN (subject alternative names)"),
+          t(
             `O certificado n\xE3o lista dom\xEDnios em SAN${folha.titular.cn ? `; s\xF3 o CN=${folha.titular.cn}` : ""}. Navegadores modernos podem recusar.`,
             `The certificate lists no domains in SAN${folha.titular.cn ? `; only CN=${folha.titular.cn}` : ""}. Modern browsers may reject it.`
           )
@@ -10158,8 +10029,8 @@ ${linhas.join("\n")}
         if (dominioCoberto(folha.sansDns, esperado) || folha.sansIp.includes(normalizarDominioEsperado(esperado))) {
           add(
             "ok",
-            t2(`Dom\xEDnio esperado coberto: ${esperado}`, `Expected domain covered: ${esperado}`),
-            t2(
+            t(`Dom\xEDnio esperado coberto: ${esperado}`, `Expected domain covered: ${esperado}`),
+            t(
               "O certificado cobre esse dom\xEDnio (incluindo wildcard, se for o caso).",
               "The certificate covers this domain (including via wildcard, if applicable)."
             )
@@ -10167,8 +10038,8 @@ ${linhas.join("\n")}
         } else {
           add(
             "aviso",
-            t2(`Dom\xEDnio esperado N\xC3O coberto: ${esperado}`, `Expected domain NOT covered: ${esperado}`),
-            t2(
+            t(`Dom\xEDnio esperado N\xC3O coberto: ${esperado}`, `Expected domain NOT covered: ${esperado}`),
+            t(
               "Esse dom\xEDnio n\xE3o est\xE1 nos SANs do certificado. Confira se \xE9 o certificado do cliente certo.",
               "This domain is not in the certificate SANs. Check whether this is the right customer certificate."
             )
@@ -10178,8 +10049,8 @@ ${linhas.join("\n")}
       if (folha.autoassinado && !cadeia.length) {
         add(
           "aviso",
-          t2("Certificado autoassinado", "Self-signed certificate"),
-          t2(
+          t("Certificado autoassinado", "Self-signed certificate"),
+          t(
             "Quem emitiu \xE9 ele mesmo. Serve para teste/interno; navegadores v\xE3o alertar se for site p\xFAblico.",
             "It issued itself. Fine for testing/internal use; browsers will warn if it is a public site."
           )
@@ -10187,8 +10058,8 @@ ${linhas.join("\n")}
       } else if (!cadeiaCompleta) {
         add(
           "aviso",
-          t2("Cadeia incompleta", "Incomplete chain"),
-          t2(
+          t("Cadeia incompleta", "Incomplete chain"),
+          t(
             `N\xE3o foi encontrada a emissora de "${folha.emissor.cn || folha.emissor.texto}" dentro do arquivo. Pode faltar a intermedi\xE1ria \u2014 alguns clientes v\xE3o recusar a conex\xE3o.`,
             `The issuer of "${folha.emissor.cn || folha.emissor.texto}" was not found inside the file. The intermediate may be missing \u2014 some clients will refuse the connection.`
           )
@@ -10196,18 +10067,18 @@ ${linhas.join("\n")}
       } else {
         add(
           "ok",
-          t2("Cadeia montada", "Chain assembled"),
-          cadeia.length ? t2(
+          t("Cadeia montada", "Chain assembled"),
+          cadeia.length ? t(
             `Folha + ${cadeia.length} intermedi\xE1ria(s), na ordem de emiss\xE3o.`,
             `Leaf + ${cadeia.length} intermediate(s), in issuing order.`
-          ) : t2("Cadeia completa sem intermedi\xE1rias.", "Complete chain with no intermediates.")
+          ) : t("Cadeia completa sem intermedi\xE1rias.", "Complete chain with no intermediates.")
         );
       }
       if (raizOmitida) {
         add(
           "info",
-          t2("Raiz omitida do fullchain", "Root omitted from fullchain"),
-          t2(
+          t("Raiz omitida do fullchain", "Root omitted from fullchain"),
+          t(
             `A raiz "${raizOmitida.titular.cn || raizOmitida.titular.texto}" veio no arquivo e ficou fora do Bloco 1, como os servidores esperam.`,
             `The root "${raizOmitida.titular.cn || raizOmitida.titular.texto}" came in the file and was left out of Block 1, as servers expect.`
           )
@@ -10216,8 +10087,8 @@ ${linhas.join("\n")}
       if (naoUsados.length) {
         add(
           "aviso",
-          t2("Certificado(s) fora da cadeia", "Certificate(s) outside the chain"),
-          t2(
+          t("Certificado(s) fora da cadeia", "Certificate(s) outside the chain"),
+          t(
             `${naoUsados.length} certificado(s) do arquivo n\xE3o fazem parte desta cadeia e ficaram fora dos blocos.`,
             `${naoUsados.length} certificate(s) in the file are not part of this chain and were left out of the blocks.`
           )
@@ -10228,8 +10099,8 @@ ${linhas.join("\n")}
         if (inter.naoAntes && agora < inter.naoAntes) {
           add(
             "erro",
-            t2(`Intermedi\xE1ria ainda n\xE3o \xE9 v\xE1lida: ${nomeInter}`, `Intermediate is not valid yet: ${nomeInter}`),
-            t2(
+            t(`Intermedi\xE1ria ainda n\xE3o \xE9 v\xE1lida: ${nomeInter}`, `Intermediate is not valid yet: ${nomeInter}`),
+            t(
               `S\xF3 passa a valer em ${data(inter.naoAntes)}. Com ela, a cadeia \xE9 recusada.`,
               `It only becomes valid on ${data(inter.naoAntes)}. With it, the chain is rejected.`
             )
@@ -10237,8 +10108,8 @@ ${linhas.join("\n")}
         } else if (inter.naoDepois && agora > inter.naoDepois) {
           add(
             "erro",
-            t2(`Intermedi\xE1ria vencida: ${nomeInter}`, `Expired intermediate: ${nomeInter}`),
-            t2(
+            t(`Intermedi\xE1ria vencida: ${nomeInter}`, `Expired intermediate: ${nomeInter}`),
+            t(
               `Venceu em ${data(inter.naoDepois)}. Mesmo com a folha v\xE1lida, a cadeia \xE9 recusada \u2014 pe\xE7a o arquivo com a cadeia atualizada.`,
               `It expired on ${data(inter.naoDepois)}. Even with a valid leaf, the chain is rejected \u2014 ask for the file with an updated chain.`
             )
@@ -10246,15 +10117,15 @@ ${linhas.join("\n")}
         } else if (inter.naoDepois && inter.naoDepois - agora <= 30 * 864e5) {
           add(
             "aviso",
-            t2(`Intermedi\xE1ria vence em breve: ${nomeInter}`, `Intermediate expires soon: ${nomeInter}`),
-            t2(`V\xE1lida at\xE9 ${data(inter.naoDepois)}.`, `Valid until ${data(inter.naoDepois)}.`)
+            t(`Intermedi\xE1ria vence em breve: ${nomeInter}`, `Intermediate expires soon: ${nomeInter}`),
+            t(`V\xE1lida at\xE9 ${data(inter.naoDepois)}.`, `Valid until ${data(inter.naoDepois)}.`)
           );
         }
         if (inter.assinaturaFraca) {
           add(
             "aviso",
-            t2(`Assinatura fraca na intermedi\xE1ria: ${nomeInter}`, `Weak signature on the intermediate: ${nomeInter}`),
-            t2(
+            t(`Assinatura fraca na intermedi\xE1ria: ${nomeInter}`, `Weak signature on the intermediate: ${nomeInter}`),
+            t(
               `${algNome(inter.algAssinaturaNome)} n\xE3o \xE9 mais aceito por navegadores modernos.`,
               `${algNome(inter.algAssinaturaNome)} is no longer accepted by modern browsers.`
             )
@@ -10263,8 +10134,8 @@ ${linhas.join("\n")}
         if (!inter.ehCa) {
           add(
             "aviso",
-            t2(`Intermedi\xE1ria sem marca de CA: ${nomeInter}`, `Intermediate without CA flag: ${nomeInter}`),
-            t2(
+            t(`Intermedi\xE1ria sem marca de CA: ${nomeInter}`, `Intermediate without CA flag: ${nomeInter}`),
+            t(
               "O certificado da cadeia n\xE3o declara ser autoridade (BasicConstraints CA). A cadeia pode ser recusada.",
               "The chain certificate does not declare itself a CA (BasicConstraints CA). The chain may be rejected."
             )
@@ -10274,27 +10145,27 @@ ${linhas.join("\n")}
       if (folha.tipoChave === "RSA" && folha.bitsTamanho && folha.bitsTamanho < 2048) {
         add(
           "aviso",
-          t2(`Chave RSA fraca (${folha.bitsTamanho} bits)`, `Weak RSA key (${folha.bitsTamanho} bits)`),
-          t2("O esperado hoje \xE9 RSA de pelo menos 2048 bits.", "RSA of at least 2048 bits is expected today.")
+          t(`Chave RSA fraca (${folha.bitsTamanho} bits)`, `Weak RSA key (${folha.bitsTamanho} bits)`),
+          t("O esperado hoje \xE9 RSA de pelo menos 2048 bits.", "RSA of at least 2048 bits is expected today.")
         );
       } else if (folha.tipoChave === "EC" && folha.bitsTamanho && folha.bitsTamanho < 256) {
         add(
           "aviso",
-          t2(`Chave EC fraca (${detalheChave(folha)})`, `Weak EC key (${detalheChave(folha)})`),
-          t2("O esperado hoje \xE9 P-256 ou maior.", "P-256 or larger is expected today.")
+          t(`Chave EC fraca (${detalheChave(folha)})`, `Weak EC key (${detalheChave(folha)})`),
+          t("O esperado hoje \xE9 P-256 ou maior.", "P-256 or larger is expected today.")
         );
       } else if (folha.detalheChave) {
         add(
           "ok",
-          t2(`Chave do certificado: ${detalheChave(folha)}`, `Certificate key: ${detalheChave(folha)}`),
-          t2(`Assinatura: ${algNome(folha.algAssinaturaNome)}.`, `Signature: ${algNome(folha.algAssinaturaNome)}.`)
+          t(`Chave do certificado: ${detalheChave(folha)}`, `Certificate key: ${detalheChave(folha)}`),
+          t(`Assinatura: ${algNome(folha.algAssinaturaNome)}.`, `Signature: ${algNome(folha.algAssinaturaNome)}.`)
         );
       }
       if (folha.assinaturaFraca) {
         add(
           "aviso",
-          t2(`Assinatura fraca: ${algNome(folha.algAssinaturaNome)}`, `Weak signature: ${algNome(folha.algAssinaturaNome)}`),
-          t2(
+          t(`Assinatura fraca: ${algNome(folha.algAssinaturaNome)}`, `Weak signature: ${algNome(folha.algAssinaturaNome)}`),
+          t(
             "SHA-1/MD5 n\xE3o s\xE3o mais aceitos por navegadores modernos.",
             "SHA-1/MD5 are no longer accepted by modern browsers."
           )
@@ -10303,8 +10174,8 @@ ${linhas.join("\n")}
       if (folha.ehCa && !folha.autoassinado) {
         add(
           "aviso",
-          t2("Este certificado \xE9 de CA (autoridade)", "This certificate is a CA certificate"),
-          t2(
+          t("Este certificado \xE9 de CA (autoridade)", "This certificate is a CA certificate"),
+          t(
             "O certificado escolhido tem marca de CA. Confira se n\xE3o \xE9 a intermedi\xE1ria no lugar da folha.",
             "The selected certificate has the CA flag. Check whether it is the intermediate instead of the leaf."
           )
@@ -10313,8 +10184,8 @@ ${linhas.join("\n")}
       if (folha.eku && !folha.eku.includes("1.3.6.1.5.5.7.3.1") && !folha.eku.includes("2.5.29.37.0")) {
         add(
           "aviso",
-          t2("Uso estendido sem serverAuth", "Extended key usage without serverAuth"),
-          t2(
+          t("Uso estendido sem serverAuth", "Extended key usage without serverAuth"),
+          t(
             "O certificado n\xE3o declara uso para servidor TLS (serverAuth). Pode ser certificado de outro fim (ex.: assinatura).",
             "The certificate does not declare TLS server use (serverAuth). It may be a certificate for another purpose (e.g. signing)."
           )
@@ -10352,401 +10223,270 @@ ${linhas.join("\n")}
 
   // src/main.js
   var $ = (id) => document.getElementById(id);
+  var painelArquivo = $("painel-arquivo");
+  var painelSenha = $("painel-senha");
+  var painelResultado = $("resultado");
   var zona = $("zona");
+  var zonaTitulo = $("zona-titulo");
   var inputArquivo = $("arquivo");
-  var arquivoInfo = $("arquivo-info");
   var campoSenha = $("senha");
   var campoDominio = $("dominio");
+  var caixaDominio = $("campo-dominio");
+  var botaoDominio = $("abrir-dominio");
   var botaoExtrair = $("extrair");
   var caixaErro = $("erro");
   var status = $("status");
-  var secaoResultado = $("resultado");
-  var idioma = "pt";
   var arquivoAtual = null;
   var partesAtuais = null;
   var resultadoAtual = null;
-  var erroAtual = null;
   var extraindo = false;
   var geracao = 0;
-  var TEXTOS = {
-    pt: {
-      tituloPagina: "PFX Pronto \u2014 extrator local de certificado .pfx",
-      descricaoPagina: "Extraia os blocos do certificado .pfx sem enviar nada para a internet. Tudo acontece neste computador.",
-      subtitulo: "Extraia os blocos do certificado <code>.pfx</code> sem enviar nada para a internet. Tudo acontece neste computador.",
-      seloLocal: "100% local \xB7 sem rede \xB7 sem cadastro",
-      idiomaRotulo: "Idioma",
-      etapasRotulo: "Etapas do processo",
-      etapa1Titulo: "Arquivo .pfx",
-      etapa1Dica: "selecione ou arraste",
-      etapa2Titulo: "Senha e dom\xEDnio",
-      etapa2Dica: "dom\xEDnio \xE9 opcional",
-      etapa3Titulo: "Blocos prontos",
-      etapa3Dica: "validar, copiar, baixar",
-      chipEtapa1: "ETAPA 1",
-      chipEtapa2: "ETAPA 2",
-      chipEtapa3: "ETAPA 3",
-      tituloEtapa1: "Arquivo do certificado (.pfx ou .p12)",
-      tituloEtapa2: "Senha e dom\xEDnio esperado",
-      tituloEtapa3: "Confer\xEAncia antes de ir ao servidor",
-      rotuloArquivo: "Arquivo do certificado (.pfx ou .p12)",
-      zonaRotulo: "Selecionar ou arrastar o arquivo .pfx",
-      zonaTitulo: "Arraste o arquivo aqui ou clique para selecionar",
-      zonaDica: "O arquivo \xE9 lido s\xF3 na mem\xF3ria desta aba. Nada \xE9 enviado nem salvo.",
-      rotuloSenha: "Senha do arquivo",
-      senhaPlaceholder: "Senha do .pfx (deixe vazio se n\xE3o tiver)",
-      mostrar: "Mostrar",
-      ocultar: "Ocultar",
-      senhaDica: "A senha fica s\xF3 na mem\xF3ria e some ao limpar ou fechar a aba.",
-      rotuloDominio: 'Dom\xEDnio esperado <span class="opcional">(opcional)</span>',
-      dominioPlaceholder: "ex.: www.exemplo.com.br",
-      dominioDica: "Se preencher, conferimos se o certificado cobre esse dom\xEDnio.",
-      extrair: "Extrair blocos",
-      extraindo: "Extraindo\u2026",
-      limpar: "Limpar tudo",
-      rotuloPar: "Par certificado + chave",
-      semSan: "sem SAN",
-      limiteHonesto: "Sem rede, esta ferramenta n\xE3o confere revoga\xE7\xE3o (OCSP/CRL) nem a confian\xE7a da cadeia na loja do sistema operacional. Ela confere o conte\xFAdo do arquivo: senha, correspond\xEAncia da chave, validade, dom\xEDnios e ordem da cadeia.",
-      cuidadosTitulo: "Cuidados com a chave privada",
-      cuidado1: "O <strong>Bloco 2 (key.pem)</strong> \xE9 segredo: quem tem a chave pode se passar pelo dom\xEDnio. N\xE3o envie por e-mail, chat ou site conversor \u2014 e nunca envie <code>.pfx</code> + senha juntos para terceiros.",
-      cuidado2: "Depois de instalar no servidor, apague as c\xF3pias baixadas (pasta Downloads) e deixe o arquivo da chave com permiss\xE3o restrita (<code>chmod 600</code>).",
-      cuidado3: "Para conferir que nada sai daqui: abra as ferramentas do navegador (F12) \u2192 aba Rede/Network e extraia \u2014 ela fica vazia. Esta p\xE1gina tamb\xE9m funciona offline, com dois cliques no arquivo.",
-      cuidado4: "Copiar coloca a chave na \xE1rea de transfer\xEAncia, que pode ter hist\xF3rico ou sincroniza\xE7\xE3o em alguns sistemas. Cole direto no destino e limpe depois, se for o caso.",
-      versao: "PFX Pronto 1.0.0 \xB7 arquivo \xFAnico, c\xF3digo audit\xE1vel \xB7 feito para a rotina de atualiza\xE7\xE3o de certificados.",
-      seloErro: "N\xE3o instale ainda \u2014 veja os itens em vermelho",
-      seloAvisos: "Pronto para copiar, com avisos para conferir",
-      seloPronto: "Pronto para copiar",
-      idTitular: "Titular",
-      idEmissor: "Emissor",
-      idValidade: "Validade",
-      idAte: "at\xE9",
-      idDiasRestantes: "dias restantes",
-      idDominios: "Dom\xEDnios (SAN)",
-      idChave: "Chave do certificado",
-      idAssinatura: "assinatura",
-      idSerial: "N\xFAmero de s\xE9rie",
-      idFingerprint: "Fingerprint SHA-256",
-      bloco1Titulo: "Bloco 1 \u2014 Certificado + cadeia",
-      bloco1ComCadeia: 'Certificado do dom\xEDnio seguido da(s) intermedi\xE1ria(s), na ordem que os servidores esperam. \xC9 o bloco "certificado".',
-      bloco1SemCadeia: 'Certificado do dom\xEDnio (este arquivo n\xE3o trouxe intermedi\xE1rias). \xC9 o bloco "certificado".',
-      bloco2Titulo: "Bloco 2 \u2014 Chave privada",
-      bloco2Descricao: "Chave privada sem senha (PKCS#8), pronta para instalar. Trate como senha: cole direto no servidor e apague c\xF3pias depois.",
-      bloco2Ausente: "N\xE3o h\xE1 chave privada neste arquivo, ent\xE3o o Bloco 2 n\xE3o existe. Pe\xE7a o .pfx completo a quem emitiu o certificado.",
-      etiquetaSegredo: "SEGREDO \u2014 n\xE3o compartilhe",
-      separadosTitulo: "Blocos separados (cert.pem e chain.pem) \u2014 para destinos que pedem campos distintos",
-      certTitulo: "S\xF3 o certificado do dom\xEDnio",
-      certDescricao: "Apenas o certificado-folha, sem a cadeia.",
-      chainTitulo: "S\xF3 a cadeia (intermedi\xE1rias)",
-      chainDescricao: "Apenas a(s) intermedi\xE1ria(s), na ordem de emiss\xE3o.",
-      semIntermediaria: "chain.pem: n\xE3o h\xE1 intermedi\xE1rias neste arquivo.",
-      copiar: "Copiar bloco",
-      copiado: "Copiado \u2713",
-      copieManual: "Selecione o texto e copie com Ctrl+C",
-      baixar: "Baixar",
-      erroSemArquivo: "Selecione primeiro o arquivo .pfx (clique na \xE1rea tracejada ou arraste o arquivo).",
-      erroGrande: "Arquivo maior que 5 MiB. Um .pfx t\xEDpico tem poucos KB \u2014 confira se \xE9 o arquivo certo.",
-      erroGenerico: "N\xE3o foi poss\xEDvel abrir este arquivo. Confira se \xE9 um .pfx/.p12 v\xE1lido e se a senha est\xE1 certa.",
-      alternativaOpenssl: "Como alternativa local (sem site conversor), use o OpenSSL na sua m\xE1quina:",
-      statusArquivo: "Arquivo selecionado:",
-      statusExtraido: "Blocos extra\xEDdos. Confira as valida\xE7\xF5es e copie o Bloco 1 e o Bloco 2.",
-      statusCopiado: "copiado.",
-      statusNaoCopiou: "N\xE3o foi poss\xEDvel copiar automaticamente.",
-      statusBaixado: "baixado. Lembre de apagar a c\xF3pia depois de instalar.",
-      statusLimpo: "Tudo limpo. Arquivo, senha e blocos removidos da tela.",
-      statusIdioma: "Idioma alterado para portugu\xEAs."
-    },
-    en: {
-      tituloPagina: "PFX Pronto \u2014 local .pfx certificate extractor",
-      descricaoPagina: "Extract the blocks from a .pfx certificate without sending anything to the internet. Everything happens on this computer.",
-      subtitulo: "Extract the blocks from a <code>.pfx</code> certificate without sending anything to the internet. Everything happens on this computer.",
-      seloLocal: "100% local \xB7 no network \xB7 no sign-up",
-      idiomaRotulo: "Language",
-      etapasRotulo: "Process steps",
-      etapa1Titulo: ".pfx file",
-      etapa1Dica: "select or drop it",
-      etapa2Titulo: "Password and domain",
-      etapa2Dica: "domain is optional",
-      etapa3Titulo: "Blocks ready",
-      etapa3Dica: "validate, copy, download",
-      chipEtapa1: "STEP 1",
-      chipEtapa2: "STEP 2",
-      chipEtapa3: "STEP 3",
-      tituloEtapa1: "Certificate file (.pfx or .p12)",
-      tituloEtapa2: "Password and expected domain",
-      tituloEtapa3: "Check before going to the server",
-      rotuloArquivo: "Certificate file (.pfx or .p12)",
-      zonaRotulo: "Select or drop the .pfx file",
-      zonaTitulo: "Drop the file here or click to select",
-      zonaDica: "The file is read only into this tab memory. Nothing is sent or saved.",
-      rotuloSenha: "File password",
-      senhaPlaceholder: ".pfx password (leave empty if there is none)",
-      mostrar: "Show",
-      ocultar: "Hide",
-      senhaDica: "The password stays only in memory and is gone when you clear or close the tab.",
-      rotuloDominio: 'Expected domain <span class="opcional">(optional)</span>',
-      dominioPlaceholder: "e.g. www.example.com",
-      dominioDica: "If filled in, we check whether the certificate covers this domain.",
-      extrair: "Extract blocks",
-      extraindo: "Extracting\u2026",
-      limpar: "Clear all",
-      rotuloPar: "Certificate + key pair",
-      semSan: "no SAN",
-      limiteHonesto: "With no network, this tool does not check revocation (OCSP/CRL) or chain trust in the operating system store. It checks the file contents: password, key match, validity, domains and chain order.",
-      cuidadosTitulo: "Private key care",
-      cuidado1: "<strong>Block 2 (key.pem)</strong> is a secret: whoever has the key can impersonate the domain. Do not send it by e-mail, chat or a converter website \u2014 and never send <code>.pfx</code> + password together to third parties.",
-      cuidado2: "After installing on the server, delete the downloaded copies (Downloads folder) and keep the key file with restricted permissions (<code>chmod 600</code>).",
-      cuidado3: "To verify nothing leaves here: open the browser tools (F12) \u2192 Network tab and extract \u2014 it stays empty. This page also works offline, by double-clicking the file.",
-      cuidado4: "Copying puts the key on the clipboard, which may have history or sync on some systems. Paste straight into the destination and clear it afterwards if needed.",
-      versao: "PFX Pronto 1.0.0 \xB7 single file, auditable code \xB7 made for the certificate renewal routine.",
-      seloErro: "Do not install yet \u2014 see the items in red",
-      seloAvisos: "Ready to copy, with warnings to check",
-      seloPronto: "Ready to copy",
-      idTitular: "Subject",
-      idEmissor: "Issuer",
-      idValidade: "Validity",
-      idAte: "to",
-      idDiasRestantes: "days remaining",
-      idDominios: "Domains (SAN)",
-      idChave: "Certificate key",
-      idAssinatura: "signature",
-      idSerial: "Serial number",
-      idFingerprint: "SHA-256 fingerprint",
-      bloco1Titulo: "Block 1 \u2014 Certificate + chain",
-      bloco1ComCadeia: 'Domain certificate followed by the intermediate(s), in the order servers expect. This is the "certificate" block.',
-      bloco1SemCadeia: 'Domain certificate (this file brought no intermediates). This is the "certificate" block.',
-      bloco2Titulo: "Block 2 \u2014 Private key",
-      bloco2Descricao: "Unencrypted private key (PKCS#8), ready to install. Treat it like a password: paste it straight into the server and delete copies afterwards.",
-      bloco2Ausente: "There is no private key in this file, so Block 2 does not exist. Ask whoever issued the certificate for the complete .pfx.",
-      etiquetaSegredo: "SECRET \u2014 do not share",
-      separadosTitulo: "Separate blocks (cert.pem and chain.pem) \u2014 for destinations that ask for distinct fields",
-      certTitulo: "Domain certificate only",
-      certDescricao: "Only the leaf certificate, without the chain.",
-      chainTitulo: "Chain only (intermediates)",
-      chainDescricao: "Only the intermediate(s), in issuing order.",
-      semIntermediaria: "chain.pem: there are no intermediates in this file.",
-      copiar: "Copy block",
-      copiado: "Copied \u2713",
-      copieManual: "Select the text and copy with Ctrl+C",
-      baixar: "Download",
-      erroSemArquivo: "First select the .pfx file (click the dashed area or drop the file).",
-      erroGrande: "File larger than 5 MiB. A typical .pfx is a few KB \u2014 check whether this is the right file.",
-      erroGenerico: "This file could not be opened. Check that it is a valid .pfx/.p12 and that the password is correct.",
-      alternativaOpenssl: "As a local alternative (no converter website), use OpenSSL on your machine:",
-      statusArquivo: "File selected:",
-      statusExtraido: "Blocks extracted. Check the validations and copy Block 1 and Block 2.",
-      statusCopiado: "copied.",
-      statusNaoCopiou: "Automatic copy was not possible.",
-      statusBaixado: "downloaded. Remember to delete the copy after installing.",
-      statusLimpo: "All clear. File, password and blocks removed from the screen.",
-      statusIdioma: "Language switched to English."
-    }
-  };
-  var t = (chave) => TEXTOS[idioma][chave];
-  var ERROS_EN = {
-    "Arquivo inv\xE1lido (estrutura aninhada demais).": "Invalid file (structure nested too deeply).",
-    "Arquivo truncado ou inv\xE1lido.": "Truncated or invalid file.",
-    "Arquivo inv\xE1lido.": "Invalid file.",
-    "Arquivo recusado: contagem de itera\xE7\xF5es absurda (poss\xEDvel arquivo malicioso).": "File refused: absurd iteration count (possibly a malicious file).",
-    "Conte\xFAdo interno do arquivo inv\xE1lido.": "Invalid internal file content.",
-    "Senha incorreta ou arquivo corrompido.": "Incorrect password or corrupted file.",
-    "Conte\xFAdo cifrado inesperado no arquivo.": "Unexpected encrypted content in the file.",
-    "Arquivo maior que 5 MiB. Um .pfx t\xEDpico tem poucos KB \u2014 confira se \xE9 o arquivo certo.": "File larger than 5 MiB. A typical .pfx is a few KB \u2014 check whether this is the right file.",
-    "Este arquivo n\xE3o parece ser um .pfx/.p12 v\xE1lido.": "This file does not look like a valid .pfx/.p12.",
-    "Estrutura PKCS#12 n\xE3o reconhecida neste arquivo.": "PKCS#12 structure not recognized in this file.",
-    "Nenhum certificado ou chave encontrado dentro do arquivo.": "No certificate or key found inside the file."
-  };
-  var ERROS_EN_PADROES = [
-    [/^Função de derivação não suportada \((.+)\)\.$/, "Unsupported key derivation function ($1)."],
-    [/^PRF não suportada \((.+)\)\.$/, "Unsupported PRF ($1)."],
-    [/^Cifra não suportada neste arquivo \((.+)\)\.$/, "Unsupported cipher in this file ($1)."],
-    [/^Algoritmo de proteção não suportado neste arquivo \((.+)\)\.$/, "Unsupported protection algorithm in this file ($1)."],
-    [/^MAC com hash não suportado \((.+)\)\.$/, "MAC with unsupported hash ($1)."],
-    [/^Tipo de conteúdo não suportado no arquivo \((.+)\)\.$/, "Unsupported content type in the file ($1)."]
-  ];
-  function traduzirErroNucleo(mensagemPt) {
-    if (ERROS_EN[mensagemPt]) return ERROS_EN[mensagemPt];
-    for (const [padrao, substituicao] of ERROS_EN_PADROES) {
-      if (padrao.test(mensagemPt)) return mensagemPt.replace(padrao, substituicao);
-    }
-    return TEXTOS.en.erroGenerico;
-  }
+  var ZONA_TITULO = "Arraste o arquivo .pfx para c\xE1";
+  var ZONA_SOLTE = "Solte para usar este arquivo";
+  var TITULO_SENHA = "Agora, a senha do arquivo";
+  var SUB_SENHA = "\xC9 a senha que veio junto com o certificado.";
   function el(tag, classe, texto) {
     const no = document.createElement(tag);
     if (classe) no.className = classe;
     if (texto != null) no.textContent = texto;
     return no;
   }
-  function mostrarErro(par) {
-    erroAtual = par;
-    caixaErro.textContent = par ? par[idioma] : "";
-    caixaErro.hidden = !par;
-    if (par) status.textContent = par[idioma];
-  }
   function tamanhoLegivel(bytes) {
     if (bytes < 1024) return `${bytes} B`;
-    const kb = (bytes / 1024).toFixed(1);
-    return `${idioma === "pt" ? kb.replace(".", ",") : kb} KB`;
+    return `${(bytes / 1024).toFixed(1).replace(".", ",")} KB`;
   }
-  function atualizarEtapas() {
-    const estados = resultadoAtual ? ["concluida", "concluida", "ativa"] : arquivoAtual ? ["concluida", "ativa", ""] : ["ativa", "", ""];
-    estados.forEach((estado, i) => {
-      const item = $(`etapa-${i + 1}`);
-      item.className = "etapa" + (estado ? ` ${estado}` : "");
-      if (estado === "ativa") item.setAttribute("aria-current", "step");
-      else item.removeAttribute("aria-current");
-      item.querySelector(".etapa-no").textContent = estado === "concluida" ? "\u2713" : String(i + 1);
-    });
+  function dataLegivel(d) {
+    return d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "\u2014";
   }
-  function atualizarBotaoSenha() {
-    const botao = $("mostrar-senha");
-    const visivel = campoSenha.type === "text";
-    botao.textContent = visivel ? t("ocultar") : t("mostrar");
-    botao.setAttribute("aria-pressed", String(visivel));
+  function mostrarPainel(painel) {
+    painelArquivo.hidden = painel !== painelArquivo;
+    painelSenha.hidden = painel !== painelSenha;
+    painelResultado.hidden = painel !== painelResultado;
   }
-  function atualizarArquivoInfo() {
-    if (!arquivoAtual) return;
-    arquivoInfo.textContent = `${arquivoAtual.name} \xB7 ${tamanhoLegivel(arquivoAtual.size)}`;
-    arquivoInfo.hidden = false;
+  function limparResultado() {
+    partesAtuais = null;
+    resultadoAtual = null;
+    $("blocos").replaceChildren();
+    $("blocos-separados").replaceChildren();
+    $("alertas").replaceChildren();
+    $("validacoes").replaceChildren();
+    $("identificacao").replaceChildren();
+    $("resumo-cert").replaceChildren();
+    $("par").replaceChildren();
+    $("seletor-par").hidden = true;
+    $("detalhes-certificado").open = false;
   }
-  function aplicarIdioma(novo) {
-    idioma = novo;
-    document.documentElement.lang = novo === "en" ? "en" : "pt-BR";
-    document.title = t("tituloPagina");
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute("content", t("descricaoPagina"));
-    document.querySelectorAll("[data-i18n]").forEach((no) => {
-      no.textContent = TEXTOS[idioma][no.dataset.i18n];
-    });
-    document.querySelectorAll("[data-i18n-html]").forEach((no) => {
-      no.innerHTML = TEXTOS[idioma][no.dataset.i18nHtml];
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((no) => {
-      no.placeholder = TEXTOS[idioma][no.dataset.i18nPlaceholder];
-    });
-    document.querySelectorAll("[data-i18n-aria]").forEach((no) => {
-      no.setAttribute("aria-label", TEXTOS[idioma][no.dataset.i18nAria]);
-    });
-    $("idioma-pt").setAttribute("aria-pressed", String(novo === "pt"));
-    $("idioma-en").setAttribute("aria-pressed", String(novo === "en"));
-    atualizarBotaoSenha();
-    botaoExtrair.textContent = extraindo ? t("extraindo") : t("extrair");
-    atualizarArquivoInfo();
-    if (erroAtual) {
-      caixaErro.textContent = erroAtual[idioma];
-    }
-    if (partesAtuais && resultadoAtual) {
-      resultadoAtual = montarResultado(partesAtuais, {
-        dominioEsperado: campoDominio.value,
-        indicePar: resultadoAtual.indicePar,
-        idioma
-      });
-      desenharResultado();
-    }
-    status.textContent = erroAtual ? erroAtual[idioma] : t("statusIdioma");
-  }
-  $("idioma-pt").addEventListener("click", () => aplicarIdioma("pt"));
-  $("idioma-en").addEventListener("click", () => aplicarIdioma("en"));
   function ocultarSenha() {
     campoSenha.type = "password";
-    atualizarBotaoSenha();
+    const botao = $("mostrar-senha");
+    botao.textContent = "Mostrar";
+    botao.setAttribute("aria-pressed", "false");
+  }
+  function recolherDominio() {
+    caixaDominio.hidden = true;
+    botaoDominio.setAttribute("aria-expanded", "false");
+  }
+  function limparTudo() {
+    geracao++;
+    limparResultado();
+    arquivoAtual = null;
+    inputArquivo.value = "";
+    campoSenha.value = "";
+    ocultarSenha();
+    campoDominio.value = "";
+    recolherDominio();
+    mostrarErro(null);
+    restaurarBotaoExtrair();
+    mostrarPainel(painelArquivo);
+    status.textContent = "Tudo limpo. Arquivo, senha e blocos removidos da tela.";
+    zona.focus();
+  }
+  function restaurarBotaoExtrair() {
+    botaoExtrair.disabled = false;
+    botaoExtrair.textContent = "Extrair os 2 blocos";
+  }
+  function mostrarErro(erro) {
+    caixaErro.replaceChildren();
+    caixaErro.hidden = !erro;
+    if (!erro) return;
+    caixaErro.appendChild(el("strong", null, erro.titulo));
+    caixaErro.appendChild(el("p", null, erro.acao));
+    if (erro.detalhe) {
+      const detalhes = el("details");
+      detalhes.appendChild(el("summary", null, "Ver detalhes do erro"));
+      const p = el("p");
+      p.appendChild(el("code", null, erro.detalhe));
+      detalhes.appendChild(p);
+      caixaErro.appendChild(detalhes);
+    }
+    status.textContent = `${erro.titulo} ${erro.acao}`;
+    caixaErro.focus();
+  }
+  function erroHumano(e) {
+    if (e instanceof ErroPfx && e.codigo === "algoritmo") {
+      return {
+        titulo: "Este arquivo usa uma prote\xE7\xE3o que ainda n\xE3o abro aqui.",
+        acao: "Tente com outro arquivo ou veja a alternativa nos detalhes do erro.",
+        detalhe: `${e.message} Alternativa local (sem site conversor), com o OpenSSL na sua m\xE1quina: openssl pkcs12 -in arquivo.pfx -noenc -out tudo.pem`
+      };
+    }
+    if (e instanceof ErroPfx && e.codigo === "limite") {
+      return {
+        titulo: "Este arquivo \xE9 grande demais para ser um .pfx.",
+        acao: "Um .pfx tem poucos KB. Confira se escolheu o arquivo certo.",
+        detalhe: e.message
+      };
+    }
+    if (e instanceof ErroPfx) {
+      return {
+        titulo: "N\xE3o consegui abrir este arquivo.",
+        acao: "Confira se a senha est\xE1 certa e tente de novo. Se o arquivo n\xE3o tiver senha, deixe o campo vazio.",
+        detalhe: e.message
+      };
+    }
+    return {
+      titulo: "N\xE3o consegui abrir este arquivo.",
+      acao: "Confira se a senha est\xE1 certa e tente de novo. Se o arquivo n\xE3o tiver senha, deixe o campo vazio.",
+      detalhe: "Erro inesperado ao abrir o arquivo."
+    };
   }
   function definirArquivo(arquivo) {
+    if (!arquivo) return;
     geracao++;
     limparResultado();
     campoSenha.value = "";
     ocultarSenha();
-    arquivoAtual = arquivo || null;
-    if (arquivoAtual) {
-      atualizarArquivoInfo();
-      status.textContent = `${t("statusArquivo")} ${arquivoAtual.name}`;
-      campoSenha.focus();
-    } else {
-      arquivoInfo.hidden = true;
-      arquivoInfo.textContent = "";
-    }
+    campoDominio.value = "";
+    recolherDominio();
     mostrarErro(null);
-    atualizarEtapas();
+    restaurarBotaoExtrair();
+    arquivoAtual = arquivo;
+    $("arquivo-nome").textContent = arquivo.name;
+    $("arquivo-tamanho").textContent = tamanhoLegivel(arquivo.size);
+    mostrarPainel(painelSenha);
+    status.textContent = `Arquivo selecionado: ${arquivo.name}`;
+    campoSenha.focus();
   }
   zona.addEventListener("click", () => inputArquivo.click());
-  zona.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      inputArquivo.click();
-    }
-  });
   inputArquivo.addEventListener("change", () => definirArquivo(inputArquivo.files[0]));
   for (const evento of ["dragenter", "dragover"]) {
     zona.addEventListener(evento, (e) => {
       e.preventDefault();
       zona.classList.add("arrastando");
+      zonaTitulo.textContent = ZONA_SOLTE;
     });
   }
-  for (const evento of ["dragleave", "drop"]) {
-    zona.addEventListener(evento, (e) => {
-      e.preventDefault();
-      zona.classList.remove("arrastando");
-    });
-  }
+  zona.addEventListener("dragleave", (e) => {
+    if (e.relatedTarget && zona.contains(e.relatedTarget)) return;
+    zona.classList.remove("arrastando");
+    zonaTitulo.textContent = ZONA_TITULO;
+  });
   zona.addEventListener("drop", (e) => {
+    e.preventDefault();
+    zona.classList.remove("arrastando");
+    zonaTitulo.textContent = ZONA_TITULO;
     const arquivo = e.dataTransfer.files && e.dataTransfer.files[0];
     if (arquivo) definirArquivo(arquivo);
   });
   document.addEventListener("dragover", (e) => e.preventDefault());
   document.addEventListener("drop", (e) => e.preventDefault());
+  $("trocar-arquivo").addEventListener("click", limparTudo);
+  $("limpar").addEventListener("click", limparTudo);
+  $("extrair-outro").addEventListener("click", limparTudo);
   $("mostrar-senha").addEventListener("click", () => {
-    campoSenha.type = campoSenha.type === "password" ? "text" : "password";
-    atualizarBotaoSenha();
+    const visivel = campoSenha.type === "password";
+    campoSenha.type = visivel ? "text" : "password";
+    const botao = $("mostrar-senha");
+    botao.textContent = visivel ? "Ocultar" : "Mostrar";
+    botao.setAttribute("aria-pressed", String(visivel));
     campoSenha.focus();
   });
+  botaoDominio.addEventListener("click", () => {
+    const abrir = caixaDominio.hidden;
+    caixaDominio.hidden = !abrir;
+    botaoDominio.setAttribute("aria-expanded", String(abrir));
+    if (abrir) campoDominio.focus();
+  });
+  function definirProcessando(ativo) {
+    extraindo = ativo;
+    painelSenha.setAttribute("aria-busy", String(ativo));
+    $("titulo-senha").textContent = ativo ? "Abrindo o arquivo\u2026" : TITULO_SENHA;
+    $("sub-senha").textContent = ativo ? "S\xF3 um instante. Tudo acontece aqui, neste computador." : SUB_SENHA;
+    for (const controle of [
+      campoSenha,
+      campoDominio,
+      botaoDominio,
+      $("mostrar-senha"),
+      $("trocar-arquivo"),
+      $("limpar")
+    ]) {
+      controle.disabled = ativo;
+    }
+    botaoExtrair.disabled = ativo;
+    if (ativo) {
+      botaoExtrair.replaceChildren(
+        el("span", "spinner"),
+        document.createTextNode("Abrindo o arquivo\u2026")
+      );
+      botaoExtrair.firstChild.setAttribute("aria-hidden", "true");
+    }
+  }
+  for (const campo of [campoSenha, campoDominio]) {
+    campo.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        botaoExtrair.click();
+      }
+    });
+  }
   botaoExtrair.addEventListener("click", async () => {
+    if (extraindo) return;
     mostrarErro(null);
     if (!arquivoAtual) {
-      mostrarErro({ pt: TEXTOS.pt.erroSemArquivo, en: TEXTOS.en.erroSemArquivo });
+      mostrarPainel(painelArquivo);
+      status.textContent = "Falta o arquivo .pfx. Escolha o arquivo do certificado.";
       zona.focus();
       return;
     }
     if (arquivoAtual.size > LIMITE_BYTES) {
-      mostrarErro({ pt: TEXTOS.pt.erroGrande, en: TEXTOS.en.erroGrande });
+      mostrarErro({
+        titulo: "Este arquivo \xE9 grande demais para ser um .pfx.",
+        acao: "Um .pfx tem poucos KB. Confira se escolheu o arquivo certo.",
+        detalhe: "Arquivo maior que 5 MiB. Um .pfx t\xEDpico tem poucos KB \u2014 confira se \xE9 o arquivo certo."
+      });
+      botaoExtrair.textContent = "Tentar de novo";
       return;
     }
-    extraindo = true;
-    botaoExtrair.disabled = true;
-    botaoExtrair.textContent = t("extraindo");
     const minhaGeracao = geracao;
     const arquivo = arquivoAtual;
     const senha = campoSenha.value;
     const dominio = campoDominio.value;
+    definirProcessando(true);
     try {
       const bytes = new Uint8Array(await arquivo.arrayBuffer());
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
       if (minhaGeracao !== geracao) return;
       partesAtuais = abrirPfx(bytes, senha);
       resultadoAtual = montarResultado(partesAtuais, {
         dominioEsperado: dominio,
-        idioma
+        idioma: "pt"
       });
-      desenharResultado();
-      atualizarEtapas();
-      status.textContent = t("statusExtraido");
-      if (secaoResultado.scrollIntoView) {
-        const reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        secaoResultado.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
-      }
+      desenharResultado({ focar: true });
+      campoSenha.value = "";
+      ocultarSenha();
+      status.textContent = "Pronto! Copie o bloco 1 e o bloco 2.";
     } catch (e) {
       if (minhaGeracao !== geracao) return;
       limparResultado();
-      atualizarEtapas();
-      if (e instanceof ErroPfx) {
-        const sufixo = e.codigo === "algoritmo" ? " openssl pkcs12 -in arquivo.pfx -noenc -out tudo.pem" : "";
-        mostrarErro({
-          pt: e.message + (sufixo ? ` ${TEXTOS.pt.alternativaOpenssl}${sufixo}` : ""),
-          en: traduzirErroNucleo(e.message) + (sufixo ? ` ${TEXTOS.en.alternativaOpenssl}${sufixo}` : "")
-        });
-      } else {
-        mostrarErro({ pt: TEXTOS.pt.erroGenerico, en: TEXTOS.en.erroGenerico });
-      }
+      mostrarPainel(painelSenha);
+      mostrarErro(erroHumano(e));
+      botaoExtrair.textContent = "Tentar de novo";
     } finally {
-      extraindo = false;
-      botaoExtrair.disabled = false;
-      botaoExtrair.textContent = t("extrair");
+      const houveErro = !caixaErro.hidden;
+      definirProcessando(false);
+      if (!houveErro && painelResultado.hidden) restaurarBotaoExtrair();
+      else if (houveErro) botaoExtrair.textContent = "Tentar de novo";
+      else restaurarBotaoExtrair();
     }
   });
   var temporizadorDominio = null;
@@ -10757,7 +10497,7 @@ ${linhas.join("\n")}
       resultadoAtual = montarResultado(partesAtuais, {
         dominioEsperado: campoDominio.value,
         indicePar: resultadoAtual ? resultadoAtual.indicePar : 0,
-        idioma
+        idioma: "pt"
       });
       desenharResultado();
     }, 350);
@@ -10767,20 +10507,54 @@ ${linhas.join("\n")}
     resultadoAtual = montarResultado(partesAtuais, {
       dominioEsperado: campoDominio.value,
       indicePar: Number(e.target.value),
-      idioma
+      idioma: "pt"
     });
     desenharResultado();
   });
   var ICONES = { ok: "\u2713", aviso: "!", erro: "\xD7", info: "i" };
   var CLASSES = { ok: "ok", aviso: "aviso", erro: "erro-item", info: "info" };
-  function desenharResultado() {
+  function encurtar(texto, limite) {
+    if (texto.length <= limite) return texto;
+    const fimFrase = texto.indexOf(". ");
+    const primeiraFrase = fimFrase >= 0 ? texto.slice(0, fimFrase + 1) : texto;
+    if (primeiraFrase.length <= limite) return primeiraFrase;
+    return `${texto.slice(0, limite - 1).replace(/\s+\S*$/, "").trimEnd()}\u2026`;
+  }
+  function desenharResultado({ focar = false } = {}) {
     const r = resultadoAtual;
-    secaoResultado.hidden = false;
-    const selo = $("selo-pronto");
-    const temErro = r.validacoes.some((v) => v.nivel === "erro");
-    const temAviso = r.validacoes.some((v) => v.nivel === "aviso");
-    selo.className = "selo " + (r.pronto && !temAviso ? "pronto" : temErro ? "erro-selo" : "atencao");
-    selo.textContent = temErro ? t("seloErro") : temAviso ? t("seloAvisos") : t("seloPronto");
+    mostrarPainel(painelResultado);
+    const resumo = $("resumo-cert");
+    resumo.replaceChildren();
+    if (r.folha) {
+      const nome = r.dominioPrincipal || r.folha.titular.cn || "Certificado";
+      resumo.appendChild(el("strong", null, nome));
+      if (r.folha.naoDepois && r.diasRestantes != null) {
+        const dias = Math.abs(r.diasRestantes);
+        const rotuloDias = dias === 1 ? "1 dia" : `${dias} dias`;
+        resumo.appendChild(document.createTextNode(r.diasRestantes >= 0 ? ` \xB7 v\xE1lido at\xE9 ${dataLegivel(r.folha.naoDepois)} (${rotuloDias})` : ` \xB7 venceu em ${dataLegivel(r.folha.naoDepois)} (h\xE1 ${rotuloDias})`));
+      }
+    }
+    const caixaAlertas = $("alertas");
+    caixaAlertas.replaceChildren();
+    for (const v of r.validacoes) {
+      if (v.nivel !== "aviso" && v.nivel !== "erro") continue;
+      const alerta = el("div", `alerta ${v.nivel === "erro" ? "erro-alerta" : "aviso"}`);
+      const icone = el("span", null, ICONES[v.nivel]);
+      icone.setAttribute("aria-hidden", "true");
+      alerta.appendChild(icone);
+      const texto = el("span");
+      if (v.nivel === "erro") {
+        texto.appendChild(el("strong", null, "N\xE3o instale ainda. "));
+        texto.appendChild(document.createTextNode(
+          `${encurtar(v.titulo, 90)} \u2014 ${encurtar(v.detalhe, 160)}`
+        ));
+      } else {
+        texto.appendChild(el("strong", null, `${encurtar(v.titulo, 90)}. `));
+        texto.appendChild(document.createTextNode(encurtar(v.detalhe, 160)));
+      }
+      alerta.appendChild(texto);
+      caixaAlertas.appendChild(alerta);
+    }
     const caixaPar = $("seletor-par");
     const selectPar = $("par");
     selectPar.replaceChildren();
@@ -10790,7 +10564,7 @@ ${linhas.join("\n")}
         const opcao = el(
           "option",
           null,
-          `${cert.titular.cn || cert.titular.texto} (${cert.sansDns.join(", ") || t("semSan")})`
+          `${cert.titular.cn || cert.titular.texto} (${cert.sansDns.join(", ") || "sem SAN"})`
         );
         opcao.value = String(idx);
         selectPar.appendChild(opcao);
@@ -10800,30 +10574,27 @@ ${linhas.join("\n")}
     } else {
       caixaPar.hidden = true;
     }
+    desenharBlocos(r);
+    desenharDetalhes(r);
+    if (focar) $("titulo-resultado").focus();
+  }
+  function desenharDetalhes(r) {
     const dl = $("identificacao");
     dl.replaceChildren();
     if (r.folha) {
       const f = r.folha;
-      const fmt = (d) => d ? d.toLocaleDateString(
-        idioma === "en" ? "en-US" : "pt-BR",
-        { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
-      ) : "\u2014";
-      const detalheChave = idioma === "en" ? f.detalheChave.replace("curva n\xE3o identificada", "unidentified curve") : f.detalheChave;
-      const algNome = idioma === "en" ? f.algAssinaturaNome.replace(" com ", " with ") : f.algAssinaturaNome;
       const itens = [
-        [t("idTitular"), f.titular.texto],
-        [t("idEmissor"), f.emissor.texto],
-        [t("idValidade"), `${fmt(f.naoAntes)} ${t("idAte")} ${fmt(f.naoDepois)}${r.diasRestantes != null && r.diasRestantes >= 0 ? ` (${r.diasRestantes} ${t("idDiasRestantes")})` : ""}`],
-        [t("idDominios"), [...f.sansDns, ...f.sansIp, ...f.sansOutros].join(", ") || "\u2014"],
-        [t("idChave"), `${detalheChave} \xB7 ${t("idAssinatura")} ${algNome}`],
-        [t("idSerial"), f.serialHex],
-        [t("idFingerprint"), f.fingerprintSha256, "mono"]
+        ["Titular", f.titular.texto],
+        ["Emissor", f.emissor.texto],
+        ["Validade", `${dataLegivel(f.naoAntes)} at\xE9 ${dataLegivel(f.naoDepois)}${r.diasRestantes != null && r.diasRestantes >= 0 ? ` (${r.diasRestantes} dias restantes)` : ""}`],
+        ["Dom\xEDnios", [...f.sansDns, ...f.sansIp, ...f.sansOutros].join(", ") || "\u2014"],
+        ["Chave", `${f.detalheChave} \xB7 assinatura ${f.algAssinaturaNome}`],
+        ["N\xFAmero de s\xE9rie", f.serialHex, "mono"],
+        ["Fingerprint", f.fingerprintSha256, "mono"]
       ];
       for (const [rotulo, valor, classe] of itens) {
-        const div = el("div");
-        div.appendChild(el("dt", null, rotulo));
-        div.appendChild(el("dd", classe || null, valor));
-        dl.appendChild(div);
+        dl.appendChild(el("dt", null, rotulo));
+        dl.appendChild(el("dd", classe || null, valor));
       }
     }
     const ul = $("validacoes");
@@ -10839,36 +10610,83 @@ ${linhas.join("\n")}
       li.appendChild(texto);
       ul.appendChild(li);
     }
-    desenharBlocos(r);
+    const caixaSeparados = $("blocos-separados");
+    caixaSeparados.replaceChildren();
+    if (r.blocos.cert) {
+      const detalhes = el("details", "detalhes");
+      detalhes.appendChild(el("summary", null, "Blocos separados (cert.pem e chain.pem)"));
+      const conteudo = el("div", "detalhes-corpo");
+      conteudo.appendChild(criarBloco({
+        titulo: "S\xF3 o certificado",
+        etiqueta: "cert.pem",
+        descricao: "Apenas o certificado do dom\xEDnio, sem a cadeia.",
+        conteudo: r.blocos.cert,
+        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "cert.pem"),
+        rotuloBaixar: "Baixar cert.pem"
+      }));
+      if (r.blocos.chain) {
+        conteudo.appendChild(criarBloco({
+          titulo: "S\xF3 a cadeia",
+          etiqueta: "chain.pem",
+          descricao: "Apenas a(s) intermedi\xE1ria(s), na ordem de emiss\xE3o.",
+          conteudo: r.blocos.chain,
+          nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "chain.pem"),
+          rotuloBaixar: "Baixar chain.pem"
+        }));
+      } else {
+        conteudo.appendChild(el(
+          "p",
+          "sem-intermediaria",
+          "chain.pem: n\xE3o h\xE1 intermedi\xE1rias neste arquivo."
+        ));
+      }
+      detalhes.appendChild(conteudo);
+      caixaSeparados.appendChild(detalhes);
+    }
   }
-  function criarBloco({ titulo, etiqueta, descricao, conteudo, nomeBaixar, segredo }) {
-    const secao = el("section", "cartao bloco" + (segredo ? " segredo" : ""));
+  function criarBloco({ titulo, etiqueta, descricao, conteudo, nomeBaixar, rotuloBaixar, segredo }) {
+    const secao = el("section", "bloco" + (segredo ? " segredo" : ""));
     const topo = el("div", "bloco-topo");
     topo.appendChild(el("h2", null, titulo));
-    topo.appendChild(el("span", "etiqueta", etiqueta));
-    if (segredo) topo.appendChild(el("span", "etiqueta segredo", t("etiquetaSegredo")));
+    topo.appendChild(el("span", "chip", etiqueta));
+    if (segredo) topo.appendChild(el("span", "chip segredo", "Segredo \u2014 n\xE3o compartilhe"));
     secao.appendChild(topo);
     secao.appendChild(el("p", "descricao", descricao));
     const area = el("textarea");
     area.readOnly = true;
     area.value = conteudo;
-    area.setAttribute("aria-label", titulo);
+    area.setAttribute("aria-label", `${titulo}, ${etiqueta}`);
     area.spellcheck = false;
     secao.appendChild(area);
     const acoes = el("div", "bloco-acoes");
-    const botaoCopiar = el("button", "botao-principal", t("copiar"));
+    const numero = titulo.startsWith("1") ? "1" : titulo.startsWith("2") ? "2" : null;
+    const rotuloCopiar = numero ? `Copiar bloco ${numero}` : `Copiar ${etiqueta}`;
+    const botaoCopiar = el("button", "botao-principal", rotuloCopiar);
     botaoCopiar.type = "button";
-    const retorno = el("span", "copiado");
+    const retorno = el("span", "copiado-retorno");
     retorno.setAttribute("aria-live", "polite");
+    let temporizador = null;
     botaoCopiar.addEventListener("click", async () => {
       const ok = await copiarTexto(conteudo, area);
-      retorno.textContent = ok ? t("copiado") : t("copieManual");
-      status.textContent = ok ? `${titulo} ${t("statusCopiado")}` : t("statusNaoCopiou");
-      setTimeout(() => {
+      clearTimeout(temporizador);
+      if (ok) {
         retorno.textContent = "";
-      }, 4e3);
+        botaoCopiar.textContent = "Copiado \u2713";
+        botaoCopiar.classList.add("copiado-ok");
+        status.textContent = `${titulo} copiado.`;
+        temporizador = setTimeout(() => {
+          botaoCopiar.textContent = rotuloCopiar;
+          botaoCopiar.classList.remove("copiado-ok");
+        }, 2500);
+      } else {
+        retorno.textContent = "Selecione o texto e copie com Ctrl+C";
+        status.textContent = "N\xE3o foi poss\xEDvel copiar automaticamente. Selecione o texto e copie com Ctrl+C.";
+        temporizador = setTimeout(() => {
+          retorno.textContent = "";
+        }, 4e3);
+      }
     });
-    const botaoBaixar = el("button", "botao-fantasma", `${t("baixar")} ${nomeBaixar}`);
+    const botaoBaixar = el("button", "botao-secundario", rotuloBaixar);
     botaoBaixar.type = "button";
     botaoBaixar.addEventListener("click", () => baixar(nomeBaixar, conteudo));
     acoes.appendChild(botaoCopiar);
@@ -10880,58 +10698,38 @@ ${linhas.join("\n")}
   function desenharBlocos(r) {
     const caixa = $("blocos");
     caixa.replaceChildren();
-    const dominio = r.dominioPrincipal;
     if (r.blocos.fullchain) {
       caixa.appendChild(criarBloco({
-        titulo: t("bloco1Titulo"),
+        titulo: "1 \xB7 Certificado",
         etiqueta: "fullchain.pem",
-        descricao: r.cadeia.length ? t("bloco1ComCadeia") : t("bloco1SemCadeia"),
+        descricao: "Cole no campo \u201Ccertificado\u201D do servidor.",
         conteudo: r.blocos.fullchain,
-        nomeBaixar: nomeArquivoSeguro(dominio, "fullchain.pem")
+        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "fullchain.pem"),
+        rotuloBaixar: "Baixar fullchain.pem"
       }));
     }
     if (r.blocos.key) {
       caixa.appendChild(criarBloco({
-        titulo: t("bloco2Titulo"),
+        titulo: "2 \xB7 Chave privada",
         etiqueta: "key.pem",
-        descricao: t("bloco2Descricao"),
+        descricao: "Cole no campo \u201Cchave privada\u201D. Trate como senha.",
         conteudo: r.blocos.key,
-        nomeBaixar: nomeArquivoSeguro(dominio, "key.pem"),
+        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "key.pem"),
+        rotuloBaixar: "Baixar key.pem",
         segredo: true
       }));
     } else if (r.blocos.fullchain) {
-      const aviso = el("section", "cartao bloco segredo");
+      const aviso = el("section", "bloco segredo");
       const topo = el("div", "bloco-topo");
-      topo.appendChild(el("h2", null, t("bloco2Titulo")));
-      topo.appendChild(el("span", "etiqueta", "key.pem"));
+      topo.appendChild(el("h2", null, "2 \xB7 Chave privada"));
+      topo.appendChild(el("span", "chip", "key.pem"));
       aviso.appendChild(topo);
-      aviso.appendChild(el("p", "descricao", t("bloco2Ausente")));
+      aviso.appendChild(el(
+        "p",
+        "descricao",
+        "Este arquivo n\xE3o trouxe a chave privada. Pe\xE7a o .pfx completo a quem emitiu o certificado."
+      ));
       caixa.appendChild(aviso);
-    }
-    if (r.blocos.cert) {
-      const detalhes = el("details", "cartao bloco");
-      detalhes.appendChild(el("summary", null, t("separadosTitulo")));
-      const conteudo = el("div", "conteudo-detalhe");
-      conteudo.appendChild(criarBloco({
-        titulo: t("certTitulo"),
-        etiqueta: "cert.pem",
-        descricao: t("certDescricao"),
-        conteudo: r.blocos.cert,
-        nomeBaixar: nomeArquivoSeguro(dominio, "cert.pem")
-      }));
-      if (r.blocos.chain) {
-        conteudo.appendChild(criarBloco({
-          titulo: t("chainTitulo"),
-          etiqueta: "chain.pem",
-          descricao: t("chainDescricao"),
-          conteudo: r.blocos.chain,
-          nomeBaixar: nomeArquivoSeguro(dominio, "chain.pem")
-        }));
-      } else {
-        conteudo.appendChild(el("p", "sem-intermediaria", t("semIntermediaria")));
-      }
-      detalhes.appendChild(conteudo);
-      caixa.appendChild(detalhes);
     }
   }
   async function copiarTexto(texto, area) {
@@ -10961,35 +10759,9 @@ ${linhas.join("\n")}
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4e3);
-    status.textContent = `${nome} ${t("statusBaixado")}`;
+    status.textContent = `${nome} baixado. Lembre de apagar a c\xF3pia depois de instalar.`;
   }
-  function limparResultado() {
-    partesAtuais = null;
-    resultadoAtual = null;
-    secaoResultado.hidden = true;
-    $("blocos").replaceChildren();
-    $("validacoes").replaceChildren();
-    $("identificacao").replaceChildren();
-    $("par").replaceChildren();
-    $("seletor-par").hidden = true;
-    $("selo-pronto").textContent = "";
-  }
-  $("limpar").addEventListener("click", () => {
-    geracao++;
-    limparResultado();
-    arquivoAtual = null;
-    inputArquivo.value = "";
-    campoSenha.value = "";
-    ocultarSenha();
-    campoDominio.value = "";
-    arquivoInfo.hidden = true;
-    arquivoInfo.textContent = "";
-    mostrarErro(null);
-    atualizarEtapas();
-    status.textContent = t("statusLimpo");
-    zona.focus();
-  });
-  atualizarEtapas();
+  mostrarPainel(painelArquivo);
 })();
 </script>
 </body>
