@@ -1,0 +1,79 @@
+// Stat panels da visão geral: um painel, uma pergunta (§8.3).
+// Clicar num stat filtra a tabela (atalho, não obrigação).
+import { el } from "./ui.js";
+import { formatPercent, formatDays, windowLabel } from "../format.js";
+
+function stat({ label, value, total = null, sub, tone = "", pressed = false, onClick = null, ariaLabel, filterKey = null }) {
+  const children = [
+    el("span", { class: "stat-label" }, label),
+    el("span", { class: "stat-value" }, [
+      String(value),
+      total != null ? el("span", { class: "stat-total" }, ` / ${total}`) : null,
+    ]),
+    el("span", { class: "stat-sub" }, sub),
+  ];
+  const cls = `panel stat ${tone}`.trim();
+  if (onClick) {
+    return el("button", {
+      class: cls, type: "button", "aria-pressed": String(pressed),
+      "aria-label": ariaLabel, title: "Filtrar a tabela por este estado",
+      dataset: filterKey ? { filter: filterKey } : null,
+      onclick: onClick,
+    }, children);
+  }
+  return el("section", { class: cls, "aria-label": ariaLabel }, children);
+}
+
+export function statPanels(summary, window, { activeFilter, onFilter }) {
+  const counts = summary.counts || {};
+  const up = counts.up || 0;
+  const down = counts.down || 0;
+  const degraded = counts.degraded || 0;
+  const certs = summary.certificates || { expiring: 0, min_days_remaining: null };
+  const avail = summary.availability_percent;
+
+  return el("div", { class: "grid-stats", role: "group", "aria-label": "Resumo dos monitores" }, [
+    stat({
+      label: "No ar", value: up, total: summary.total,
+      sub: avail != null
+        ? `disponibilidade ${formatPercent(avail)} (${windowLabel(window)})`
+        : "sem dados na janela",
+      tone: up > 0 ? "stat-ok" : "stat-zero",
+      pressed: activeFilter === "up", filterKey: "up",
+      onClick: () => onFilter(activeFilter === "up" ? null : "up"),
+      ariaLabel: `${up} de ${summary.total} monitores no ar`,
+    }),
+    stat({
+      label: "Fora do ar", value: down,
+      sub: summary.open_incidents
+        ? `${summary.open_incidents} incidente(s) aberto(s)`
+        : "nenhum incidente aberto",
+      tone: down > 0 ? "stat-bad" : "stat-zero",
+      pressed: activeFilter === "down", filterKey: "down",
+      onClick: () => onFilter(activeFilter === "down" ? null : "down"),
+      ariaLabel: `${down} monitores fora do ar`,
+    }),
+    stat({
+      label: "Instáveis", value: degraded,
+      sub: "lentos ou falhando, confirmando",
+      tone: degraded > 0 ? "stat-warn" : "stat-zero",
+      pressed: activeFilter === "degraded", filterKey: "degraded",
+      onClick: () => onFilter(activeFilter === "degraded" ? null : "degraded"),
+      ariaLabel: `${degraded} monitores instáveis`,
+    }),
+    stat({
+      label: "Certificados vencendo", value: certs.expiring,
+      sub: certs.expiring
+        ? `menor prazo: ${formatDays(certs.min_days_remaining)}`
+        : "nenhum no prazo de aviso",
+      tone: certs.expiring > 0 ? "stat-warn" : "stat-zero",
+      ariaLabel: `${certs.expiring} certificados vencendo`,
+    }),
+  ]);
+}
+
+/** Stats do detalhe do monitor (latência, uptime, certificado, última checagem). */
+export function detailStats(items) {
+  return el("div", { class: "grid-stats", role: "group", "aria-label": "Resumo do monitor" },
+    items.map((item) => stat({ ...item, onClick: null })));
+}

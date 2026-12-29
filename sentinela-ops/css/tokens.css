@@ -1,0 +1,40 @@
+/* Sentinela Ops — design tokens (arquitetura §8.2).
+   Base sóbria inspirada na densidade/contraste do Grafana dark.
+   Cor é só semântica de estado; hierarquia vem de tamanho e posição. */
+:root {
+  --bg: #111217;
+  --panel: #181b1f;
+  --panel-2: #1f2228;
+  --panel-3: #262a31;
+  --border: #2c3235;
+  --border-strong: #454d54;
+  --text: #d8d9da;
+  --text-strong: #f2f3f5;
+  --text-muted: #9fa7b3;
+  --accent: #5794f2;          /* links/foco/série — AA sobre fundo escuro */
+  --accent-solid: #3d71d9;    /* fundo de botão primário (texto branco) */
+  --accent-solid-hover: #3868cc; /* AA com texto branco */
+  --ok: #73bf69;
+  --warn: #ff9830;
+  --bad: #ff6b7a;             /* vermelho legível em texto pequeno (AA) */
+  --bad-solid: #f2495c;       /* preenchimento/gráfico */
+  --paused: #a8a8a8;
+  --unknown: #b8b3ff;
+  --ok-bg: rgba(115, 191, 105, 0.13);
+  --warn-bg: rgba(255, 152, 48, 0.13);
+  --bad-bg: rgba(242, 73, 92, 0.15);
+  --paused-bg: rgba(168, 168, 168, 0.12);
+  --unknown-bg: rgba(184, 179, 255, 0.13);
+  --radius: 4px;
+  --panel-pad: 12px;
+  --gap: 12px;
+  --topbar-h: 49px;
+  --font: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --fs-title: 20px;
+  --fs-panel: 13px;
+  --fs-body: 14px;
+  --fs-small: 12px;
+  --fs-stat: 32px;
+  --shadow-drawer: -8px 0 24px rgba(0, 0, 0, 0.45);
+}
