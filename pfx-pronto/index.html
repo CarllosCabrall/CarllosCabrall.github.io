@@ -5,365 +5,772 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nVLgpEpHSSnbnAsaUdPnLat8hfVMaH7S0f0ot/P3ArQ='; style-src 'sha256-rzwz9gdCIL1zOujqVBSAeUSfW/V4AAJ7F2zdDVeBXZg='; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'">
-<title>PFX Pronto — extrator local de certificado .pfx</title>
-<meta name="description" content="Extraia os blocos do certificado .pfx sem enviar nada para a internet. Tudo acontece neste computador.">
-<style>/* PFX Pronto — identidade "papel e lacre": documento quente e confiável.
-   Fundo creme, cartão branco, tinta marrom-escura, terracota como cor de
-   ação. Sem glass, sem glow, sem fontes nem imagens externas (CSP sem
-   rede): só fontes do sistema, SVG embutido e manchas radiais em CSS. */
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hy+ZxYSeE1A+/iz+4NPmMv0p7/SUChfgbk/segPB1mw='; style-src 'sha256-egkKdJgWln10K1KOj1CCkDODYiofxohOnxwPy32Mb+8='; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'">
+<title>PFX Pronto — console local de certificados</title>
+<meta name="description" content="Extraia o certificado e a chave do arquivo .pfx/.p12 sem enviar nada para a internet. Tudo acontece neste computador.">
+<style>/* PFX Pronto — console local de certificados (futurista corporativo).
+   Grafite + ciano elétrico + violeta; painéis sólidos sobre fundo animado
+   sutil (grade técnica + brilhos lentos só com transform). Sem fonte,
+   imagem ou rede externa (CSP). */
 :root {
-  --papel: #FBF6EE;
-  --cartao: #FFFFFF;
-  --superficie: #FFFDF9;
-  --tinta: #2B2118;
-  --tinta-2: #5C4A3A;
-  --terracota: #B44A1F;
-  --terracota-escura: #9A3B16;
-  --terracota-suave: #FBE9DC;
-  --terracota-texto: #7A2E0E;
-  --borda: #E3D5C3;
-  --borda-forte: #8A735E;
-  --placeholder: #7A6A5A;
-  --ok-fundo: #E6F2E8;
-  --ok-texto: #1F5C3D;
-  --aviso-fundo: #FFF3D6;
-  --aviso-texto: #6B4E00;
-  --aviso-borda: #E3C26B;
-  --erro-fundo: #FBE7E7;
-  --erro-texto: #8A1F1F;
-  --erro-borda: #E5A3A3;
-  --raio: 24px;
-  --sombra: 0 20px 45px rgba(90, 55, 25, .14), 0 2px 8px rgba(90, 55, 25, .08);
-  --serif: Georgia, "Times New Roman", serif;
+  --fundo: #05070D;
+  --painel: #0E1626;
+  --painel-2: #121D33;
+  --campo: #0A1220;
+  --texto: #EDF2FA;
+  --texto-2: #A9B8D0;
+  --texto-3: #8FA3C2;
+  --ciano: #38E1FF;
+  --ciano-hover: #6FEAFF;
+  --ciano-texto-escuro: #03222E;
+  --violeta: #A78BFA;
+  --borda: #22345A;
+  --borda-forte: #5B7FB8;
+  --ok: #3DDC97;
+  --ok-fundo: #0C2B22;
+  --aviso: #FFC24B;
+  --aviso-fundo: #2E230C;
+  --erro: #FF8A8A;
+  --erro-fundo: #33161C;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 * { box-sizing: border-box; }
-body {
-  margin: 0; background: var(--papel); color: var(--tinta);
-  font-family: var(--sans); line-height: 1.55; min-height: 100vh;
-}
 [hidden] { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-code { font-family: var(--mono); }
-:focus-visible { outline: 3px solid var(--terracota); outline-offset: 2px; border-radius: 6px; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+code { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--ciano); outline-offset: 2px; }
 
-/* Fundo animado leve: 3 manchas suaves, só transform (GPU), sem blur */
+/* ---------------------------------------------------------- fundo animado */
 .fundo { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.mancha { position: absolute; border-radius: 50%; will-change: transform; }
-.m1 { width: 560px; height: 560px; top: -220px; left: -140px; background: radial-gradient(circle, rgba(214, 120, 64, .34), transparent 65%); animation: deriva1 26s ease-in-out infinite alternate; }
-.m2 { width: 520px; height: 520px; top: -160px; right: -160px; background: radial-gradient(circle, rgba(140, 90, 200, .22), transparent 65%); animation: deriva2 32s ease-in-out infinite alternate; }
-.m3 { width: 640px; height: 640px; bottom: -340px; left: 38%; background: radial-gradient(circle, rgba(110, 160, 110, .20), transparent 65%); animation: deriva1 38s ease-in-out infinite alternate-reverse; }
-@keyframes deriva1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(70px, 45px) scale(1.08); } }
-@keyframes deriva2 { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(-60px, 60px) scale(.96); } }
+.grade {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 225, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 225, 255, .05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 100%);
+}
+.brilho { position: absolute; width: 720px; height: 720px; border-radius: 50%; }
+.brilho-ciano {
+  top: -360px; left: -240px;
+  background: radial-gradient(circle, rgba(34, 211, 238, .14), transparent 65%);
+  animation: deriva-ciano 48s ease-in-out infinite alternate;
+}
+.brilho-violeta {
+  top: -400px; right: -260px;
+  background: radial-gradient(circle, rgba(124, 92, 255, .16), transparent 65%);
+  animation: deriva-violeta 64s ease-in-out infinite alternate;
+}
+@keyframes deriva-ciano {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(90px, 50px) scale(1.12); }
+}
+@keyframes deriva-violeta {
+  from { transform: translate(0, 0) scale(1.08); }
+  to { transform: translate(-80px, 60px) scale(.96); }
+}
 
-.pagina { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 28px 18px 56px; }
+/* ---------------------------------------------------------- estrutura */
+.pagina {
+  position: relative; z-index: 1;
+  max-width: 1240px; margin: 0 auto; padding: 0 24px 40px;
+}
+.micro-rotulo {
+  margin: 0 0 2px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3);
+}
+h2 { margin: 0 0 16px; font-size: 1.05rem; font-weight: 700; }
+h3 { margin: 24px 0 12px; font-size: 1rem; font-weight: 700; }
+.dica { margin: 6px 0 0; font-size: .92rem; color: var(--texto-2); }
+.descricao-aba { margin: 0 0 4px; color: var(--texto-2); font-size: .95rem; }
 
-/* ---------------------------------------------------------- topo mínimo */
-.topo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+/* ---------------------------------------------------------- topo */
+.topo {
+  display: flex; align-items: center; gap: 16px 28px; flex-wrap: wrap;
+  padding: 18px 0 14px;
+}
+.marca-bloco { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .logo {
-  width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center;
-  border-radius: 14px; background: var(--terracota);
-  box-shadow: 0 8px 20px rgba(180, 74, 31, .35);
+  width: 44px; height: 44px; flex: none; border-radius: 12px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #7C5CFF, #22D3EE);
 }
-.marca { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; letter-spacing: .2px; }
-.marca span { color: var(--terracota); }
+.marca { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+.marca span { color: var(--ciano); }
+.marca-sub {
+  margin: 0; font-size: .68rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--texto-3);
+}
+.links-uteis {
+  display: flex; gap: 4px; margin-left: auto; min-width: 0;
+  overflow-x: auto; padding: 4px 2px; scrollbar-width: thin;
+}
+.links-uteis a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 8px 12px; border-radius: 10px; white-space: nowrap;
+  color: var(--texto-2); text-decoration: none; font-weight: 600; font-size: .95rem;
+}
+.links-uteis a:hover { color: var(--ciano); background: var(--painel-2); }
 .selo-local {
-  margin: 0 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
-  padding: 7px 13px; border-radius: 999px; background: var(--ok-fundo);
-  color: var(--ok-texto); font-size: .85rem; font-weight: 700; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  padding: 8px 14px; min-height: 44px; border-radius: 999px;
+  background: var(--ok-fundo); color: var(--ok);
+  border: 1px solid var(--ok); font-weight: 700; font-size: .9rem;
+}
+.selo-local .ponto {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none;
 }
 
-/* ---------------------------------------------------------- cartão único */
-.cartao {
-  background: var(--cartao); border: 1px solid var(--borda);
-  border-radius: var(--raio); box-shadow: var(--sombra); padding: 34px 34px 30px;
+/* ---------------------------------------------------------- hero */
+.hero { padding: 10px 0 20px; }
+.hero h1 {
+  margin: 0 0 6px; font-size: 1.9rem; line-height: 1.15;
+  font-weight: 800; letter-spacing: -.02em;
 }
-.progresso { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; color: var(--tinta-2); font-size: .9rem; font-weight: 600; }
-.trilha { flex: 1; height: 6px; border-radius: 99px; background: var(--terracota-suave); overflow: hidden; }
-.trilha i { display: block; height: 100%; border-radius: 99px; background: var(--terracota); transition: width .35s ease; }
-.trilha-50 { width: 50%; }
-.trilha-100 { width: 100%; }
-h1 { font-family: var(--serif); font-size: 2rem; line-height: 1.18; margin: 0 0 10px; font-weight: 700; }
-.sub { margin: 0 0 26px; color: var(--tinta-2); font-size: 1.05rem; max-width: 34em; }
+.hero-frase { margin: 0; max-width: 760px; color: var(--texto-2); font-size: 1rem; }
+.selos {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 14px 0 0; padding: 0; list-style: none;
+}
+.selos li {
+  padding: 5px 12px; border: 1px solid var(--borda); border-radius: 999px;
+  background: var(--painel); color: var(--texto-2);
+  font-size: .85rem; font-weight: 600;
+}
 
-/* ---------------------------------------------------------- passo 1 */
+/* ---------------------------------------------------------- console */
+.console, .painel-abas, .painel-registro {
+  background: var(--painel); border: 1px solid var(--borda);
+  border-radius: 18px; margin-bottom: 18px;
+}
+.console { position: relative; overflow: hidden; }
+.console::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #7C5CFF, #22D3EE);
+}
+.console-grade {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.entrada, .resumo { padding: 22px; min-width: 0; }
+.resumo { border-left: 1px solid var(--borda); }
+
 .zona {
-  display: block; width: 100%; text-align: center; cursor: pointer;
-  border: 2px dashed var(--borda-forte); border-radius: 18px;
-  background: var(--superficie); padding: 44px 22px 38px;
-  font: inherit; color: var(--tinta);
-  transition: border-color .15s, background .15s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 100%; padding: 26px 16px; margin-bottom: 16px;
+  background: var(--campo); color: var(--texto);
+  border: 2px dashed var(--borda-forte); border-radius: 14px;
+  font-family: var(--sans); cursor: pointer; text-align: center;
 }
-.zona:hover, .zona.arrastando { border-color: var(--terracota); background: var(--terracota-suave); }
-.zona .icone { margin-bottom: 12px; }
-.zona-titulo { display: block; font-size: 1.15rem; font-weight: 700; }
-.zona-dica { display: block; margin-top: 6px; color: var(--tinta-2); font-size: .95rem; }
-.nota-local { display: flex; gap: 9px; align-items: flex-start; margin: 20px 2px 0; color: var(--tinta-2); font-size: .94rem; }
-.nota-local svg { flex: 0 0 auto; margin-top: 2px; }
+.zona:hover { border-color: var(--ciano); }
+.zona.arrastando { border-color: var(--ciano); background: rgba(56, 225, 255, .07); }
+.zona-icone { color: var(--ciano); }
+.zona-titulo { font-size: 1.05rem; font-weight: 700; }
+.zona-dica { color: var(--texto-2); font-size: .92rem; }
 
-/* ---------------------------------------------------------- passo 2 */
 .arquivo-resumo {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 14px 16px; border: 1px solid var(--borda); border-radius: 14px;
-  background: var(--superficie); margin-bottom: 26px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; margin-bottom: 16px;
+  background: var(--painel-2); border: 1px solid var(--borda); border-radius: 14px;
+  min-width: 0;
 }
-.arquivo-texto { min-width: 0; }
-.arquivo-resumo .nome { display: block; font-family: var(--mono); font-size: .95rem; word-break: break-all; }
-.arquivo-resumo .tam { display: block; color: var(--tinta-2); font-size: .88rem; }
-.trocar { margin-left: auto; flex: 0 0 auto; }
-label.rotulo { display: block; font-weight: 700; margin: 0 0 8px; }
-.opcional { color: var(--tinta-2); font-weight: 400; }
+.arquivo-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.arquivo-nome { font-family: var(--mono); font-size: .92rem; overflow-wrap: anywhere; }
+.arquivo-tamanho { color: var(--texto-2); font-size: .88rem; }
+.botao-trocar { flex: none; }
+
+.rotulo { display: block; margin: 14px 0 6px; font-weight: 700; font-size: .95rem; }
+.rotulo .opcional { color: var(--texto-2); font-weight: 600; }
 input[type="password"], input[type="text"], select {
-  width: 100%; min-height: 52px; padding: 12px 15px;
-  border: 1.5px solid var(--borda-forte); border-radius: 12px;
-  font: inherit; font-size: 1.05rem; background: #fff; color: var(--tinta);
+  width: 100%; min-height: 48px; padding: 10px 14px;
+  background: var(--campo); color: var(--texto);
+  border: 1px solid var(--borda-forte); border-radius: 12px;
+  font-family: var(--sans); font-size: 1rem;
 }
-input::placeholder { color: var(--placeholder); }
-input:focus, select:focus { border-color: var(--terracota); outline: 3px solid rgba(180, 74, 31, .28); outline-offset: 0; }
-input:disabled, select:disabled { opacity: .65; }
-.campo-senha { display: flex; gap: 8px; }
+input::placeholder { color: var(--texto-3); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--ciano);
+  box-shadow: 0 0 0 3px rgba(56, 225, 255, .35);
+  outline: none;
+}
+input:disabled, select:disabled { opacity: .55; }
+.campo-senha { display: flex; gap: 10px; }
 .campo-senha input { flex: 1; min-width: 0; }
-.dica { color: var(--tinta-2); font-size: .9rem; margin: 8px 0 0; }
-#campo-dominio { margin-top: 6px; }
-.link-botao {
-  background: none; border: 0; padding: 10px 2px; min-height: 44px;
-  font: inherit; font-weight: 600; color: var(--terracota-texto);
-  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-}
-.link-botao:disabled { opacity: .65; cursor: wait; }
 
-/* ---------------------------------------------------------- botões */
-.acoes { margin-top: 26px; display: grid; gap: 8px; }
-.botao-principal {
-  min-height: 54px; padding: 14px 28px; border: 0; border-radius: 14px;
-  background: var(--terracota); color: #fff; font: inherit;
-  font-size: 1.08rem; font-weight: 700; cursor: pointer;
-  box-shadow: 0 10px 24px rgba(180, 74, 31, .30); transition: background .15s;
-}
-.botao-principal:hover { background: var(--terracota-escura); }
-.botao-principal:disabled { opacity: .65; cursor: wait; }
-.botao-secundario {
-  min-height: 48px; padding: 11px 22px; border-radius: 12px;
-  border: 1.5px solid var(--borda-forte); background: #fff; color: var(--tinta);
-  font: inherit; font-weight: 600; cursor: pointer;
-}
-.botao-secundario:disabled { opacity: .65; cursor: wait; }
-.botao-texto {
-  justify-self: center; background: none; border: 0; min-height: 44px;
-  padding: 10px 14px; font: inherit; font-weight: 600; color: var(--tinta-2);
-  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-}
-.botao-texto:disabled { opacity: .65; cursor: wait; }
-.spinner {
-  display: inline-block; width: 18px; height: 18px; margin-right: 10px;
-  vertical-align: -3px; border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, .4); border-top-color: #fff;
-  animation: gira .8s linear infinite;
-}
-@keyframes gira { to { transform: rotate(360deg); } }
-
-/* ---------------------------------------------------------- erro simples */
 .erro {
-  margin-top: 22px; padding: 16px 18px; border-radius: 14px;
-  background: var(--erro-fundo); color: var(--erro-texto);
-  border: 1px solid var(--erro-borda);
+  margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+  background: var(--erro-fundo); border: 1px solid var(--erro); color: var(--texto);
 }
-.erro strong { display: block; font-size: 1.02rem; margin-bottom: 2px; }
-.erro p { margin: 0; overflow-wrap: anywhere; }
+.erro strong { color: var(--erro); }
+.erro p { margin: 4px 0 0; }
 .erro details { margin-top: 10px; }
-.erro summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-.erro code { font-size: .85rem; word-break: break-all; }
-
-/* ---------------------------------------------------------- sucesso */
-.sucesso-topo { text-align: center; margin-bottom: 8px; }
-.selo-ok {
-  width: 64px; height: 64px; margin: 0 auto 16px; display: grid;
-  place-items: center; border-radius: 50%;
-  background: var(--ok-fundo); color: var(--ok-texto);
+.erro summary {
+  cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600;
 }
-.resumo-cert { text-align: center; color: var(--tinta-2); margin: 0 0 26px; overflow-wrap: anywhere; }
-.resumo-cert strong { color: var(--tinta); }
-.alerta { display: flex; gap: 11px; padding: 15px 17px; border-radius: 14px; margin-bottom: 22px; font-size: .98rem; }
-.alerta > span { min-width: 0; overflow-wrap: anywhere; }
-.alerta.aviso { background: var(--aviso-fundo); color: var(--aviso-texto); border: 1px solid var(--aviso-borda); }
-.alerta.erro-alerta { background: var(--erro-fundo); color: var(--erro-texto); border: 1px solid var(--erro-borda); }
-#seletor-par { margin-bottom: 22px; }
-.bloco { border: 1px solid var(--borda); border-radius: 18px; padding: 22px; margin-bottom: 18px; background: var(--superficie); }
-.bloco.segredo { border-color: var(--aviso-borda); background: #FFFDF4; }
-.bloco-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-.bloco h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0; }
+.erro code { overflow-wrap: anywhere; }
+
+.acoes { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+button { font-family: var(--sans); }
+.botao-principal, .botao-secundario, .botao-fantasma, .botao-texto {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 10px 22px; border-radius: 12px;
+  font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.botao-principal {
+  background: var(--ciano); color: var(--ciano-texto-escuro); border: 1px solid var(--ciano);
+}
+.botao-principal:hover:not(:disabled) { background: var(--ciano-hover); }
+#extrair { flex: 1; min-height: 52px; font-size: 1.05rem; }
+.botao-secundario {
+  background: var(--painel-2); color: var(--texto); border: 1px solid var(--borda-forte);
+}
+.botao-secundario:hover:not(:disabled) { border-color: var(--ciano); color: var(--ciano); }
+.botao-fantasma {
+  background: transparent; color: var(--texto-2); border: 1px solid var(--borda-forte);
+}
+.botao-fantasma:hover:not(:disabled) { color: var(--texto); border-color: var(--ciano); }
+.botao-texto { background: transparent; color: var(--ciano); border: none; padding: 10px 12px; }
+.botao-texto:hover:not(:disabled) { text-decoration: underline; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.botao-principal.copiado-ok, .botao-secundario.copiado-ok {
+  background: var(--ok-fundo); color: var(--ok); border-color: var(--ok);
+}
+.spinner {
+  width: 18px; height: 18px; flex: none; border-radius: 50%;
+  border: 3px solid rgba(3, 34, 46, .3); border-top-color: var(--ciano-texto-escuro);
+  animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------- cartões */
+.cartoes {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px; margin: 0;
+}
+.cartao {
+  background: var(--painel-2); border: 1px solid var(--borda);
+  border-radius: 14px; padding: 14px; min-width: 0;
+}
+.cartao dt {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--texto-3);
+}
+.cartao dt svg { color: var(--violeta); flex: none; }
+.cartao-valor {
+  margin: 8px 0 2px; font-size: 1.02rem; font-weight: 650;
+  overflow-wrap: anywhere; min-width: 0;
+}
+.cartao-valor.mono { font-family: var(--mono); font-size: .98rem; }
+.cartao-valor.vazio { color: var(--texto-3); }
+.cartao-sub { margin: 0; color: var(--texto-2); font-size: .88rem; overflow-wrap: anywhere; }
+.cartao-status-caixa.status-ok { border-color: var(--ok); }
+.cartao-status-caixa.status-aviso { border-color: var(--aviso); }
+.cartao-status-caixa.status-erro { border-color: var(--erro); }
 .chip {
-  padding: 3px 11px; border-radius: 999px; background: var(--terracota-suave);
-  color: var(--terracota-texto); font-family: var(--mono);
-  font-size: .82rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--borda-forte);
+  background: var(--campo); color: var(--texto-2);
+  font-family: var(--mono); font-size: .8rem; font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.chip.segredo { background: var(--aviso-fundo); color: var(--aviso-texto); font-family: var(--sans); }
-.bloco .descricao { color: var(--tinta-2); margin: 0 0 14px; font-size: .96rem; }
+.chip-arquivo { color: var(--ciano); border-color: var(--ciano); flex: none; }
+.chip.segredo {
+  background: var(--aviso-fundo); color: var(--aviso); border-color: var(--aviso);
+  font-family: var(--sans);
+}
+.chip.chip-ok { background: var(--ok-fundo); color: var(--ok); border-color: var(--ok); font-family: var(--sans); }
+.chip.chip-aviso { background: var(--aviso-fundo); color: var(--aviso); border-color: var(--aviso); font-family: var(--sans); }
+.chip.chip-erro { background: var(--erro-fundo); color: var(--erro); border-color: var(--erro); font-family: var(--sans); }
+.cartao-sub .chip { margin-top: 4px; }
+
+/* ---------------------------------------------------------- abas */
+.abas {
+  display: flex; gap: 2px; overflow-x: auto; padding: 8px 12px 0;
+  border-bottom: 1px solid var(--borda); scrollbar-width: thin;
+}
+.abas [role="tab"] {
+  min-height: 48px; padding: 10px 16px; flex: none;
+  background: transparent; color: var(--texto-2);
+  border: none; border-bottom: 2px solid transparent; border-radius: 10px 10px 0 0;
+  font-size: .98rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.abas [role="tab"]:hover { color: var(--texto); }
+.abas [role="tab"][aria-selected="true"] {
+  background: var(--painel-2); color: var(--texto);
+  border-bottom-color: var(--ciano);
+}
+.painel-aba { padding: 20px 22px 22px; min-width: 0; }
+.acoes-aba { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.estado-vazio {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 36px 20px; text-align: center; color: var(--texto-2);
+  border: 1px dashed var(--borda); border-radius: 14px; background: var(--painel-2);
+}
+.estado-vazio p { margin: 0; max-width: 520px; }
+.estado-vazio svg { color: var(--borda-forte); }
+
+/* ---------------------------------------------------------- alertas e blocos */
+.alerta {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; margin-bottom: 12px; border-radius: 12px;
+  border: 1px solid; overflow-wrap: anywhere; min-width: 0;
+}
+.alerta .alerta-icone { font-weight: 800; flex: none; }
+.alerta.aviso { background: var(--aviso-fundo); border-color: var(--aviso); }
+.alerta.aviso .alerta-icone { color: var(--aviso); }
+.alerta.erro-alerta { background: var(--erro-fundo); border-color: var(--erro); }
+.alerta.erro-alerta .alerta-icone { color: var(--erro); }
+#seletor-par { margin-bottom: 16px; max-width: 640px; }
+#blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.bloco {
+  background: var(--painel-2); border: 1px solid var(--borda);
+  border-radius: 14px; padding: 16px; min-width: 0;
+  display: flex; flex-direction: column;
+}
+.bloco.segredo { border-color: var(--aviso); }
+.bloco-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bloco-topo h3 { margin: 0; font-size: 1.02rem; }
+.bloco .descricao { margin: 8px 0 12px; color: var(--texto-2); font-size: .92rem; }
 .bloco textarea {
-  width: 100%; height: 118px; resize: vertical; padding: 13px 15px;
-  border: 1.5px solid var(--borda-forte); border-radius: 12px; background: var(--papel);
-  color: var(--tinta); font-family: var(--mono); font-size: .8rem;
-  line-height: 1.5; white-space: pre; overflow: auto;
+  width: 100%; height: 260px; resize: vertical; padding: 12px;
+  background: var(--campo); color: var(--texto);
+  border: 1px solid var(--borda-forte); border-radius: 12px;
+  font-family: var(--mono); font-size: .8rem; line-height: 1.55;
+  white-space: pre; overflow: auto;
 }
-.bloco textarea:focus { border-color: var(--terracota); outline: 3px solid rgba(180, 74, 31, .28); outline-offset: 0; }
-.bloco-acoes { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
-.bloco-acoes .botao-principal { flex: 1; min-width: 180px; min-height: 50px; font-size: 1rem; }
-.copiado-ok { background: var(--ok-texto) !important; box-shadow: none; }
-.copiado-retorno { color: var(--erro-texto); font-weight: 600; }
-.copiado-retorno:empty { display: none; }
-
-/* ---------------------------------------------------------- detalhes recolhidos */
-details.detalhes { border-top: 1px solid var(--borda); margin-top: 8px; }
-details.detalhes > summary {
-  cursor: pointer; font-weight: 700; min-height: 52px;
-  display: flex; align-items: center; gap: 8px; list-style: none;
+.bloco-acoes {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px;
 }
-details.detalhes > summary::-webkit-details-marker { display: none; }
-details.detalhes > summary::after { content: "▾"; margin-left: auto; color: var(--tinta-2); }
-details.detalhes[open] > summary::after { content: "▴"; }
-.detalhes-corpo { padding: 2px 0 18px; color: var(--tinta-2); font-size: .95rem; }
-.detalhes-corpo dl { display: grid; grid-template-columns: 170px 1fr; gap: 7px 16px; margin: 0 0 16px; }
-.detalhes-corpo dt { font-weight: 700; color: var(--tinta); }
-.detalhes-corpo dd { margin: 0; word-break: break-word; }
-.detalhes-corpo dd.mono { font-family: var(--mono); font-size: .82rem; word-break: break-all; }
-.validacoes { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 7px; }
-.validacoes li { display: flex; gap: 10px; align-items: flex-start; }
-.validacoes li > div { min-width: 0; overflow-wrap: anywhere; }
-.validacoes .icone { flex: 0 0 22px; text-align: center; font-weight: 800; }
-.validacoes li.ok .icone { color: var(--ok-texto); }
-.validacoes li.aviso .icone { color: var(--aviso-texto); }
-.validacoes li.erro-item .icone { color: var(--erro-texto); }
-.validacoes li.info .icone { color: var(--terracota-texto); }
-.validacoes strong { color: var(--tinta); }
-.validacoes .detalhe { display: block; word-break: break-word; }
-.detalhes-corpo .bloco { margin-bottom: 14px; }
-.sem-intermediaria { margin: 0; }
+.copiado-retorno { color: var(--aviso); font-size: .9rem; font-weight: 600; }
 
-/* ---------------------------------------------------------- rodapé mínimo */
-.rodape { margin-top: 22px; text-align: center; color: var(--tinta-2); font-size: .92rem; }
-.rodape details { text-align: left; max-width: 680px; margin: 0 auto; }
-.rodape .detalhes-corpo p { margin: 0 0 10px; }
+/* ---------------------------------------------------------- detalhes */
+.detalhes-grade {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 32px;
+}
+.identificacao { margin: 0; min-width: 0; }
+.detalhes-grade h3:first-child { margin-top: 0; }
+.identificacao dt {
+  margin-top: 14px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3);
+}
+.identificacao dd { margin: 3px 0 0; overflow-wrap: anywhere; min-width: 0; }
+.identificacao dd.mono { font-family: var(--mono); font-size: .85rem; }
+.botao-pequeno { min-height: 44px; padding: 8px 14px; font-size: .9rem; margin-top: 8px; }
+.cadeia-lista { margin: 0; padding-left: 22px; }
+.cadeia-lista li { margin: 6px 0; overflow-wrap: anywhere; }
+.papel {
+  display: inline-block; margin-right: 8px; padding: 1px 9px;
+  border-radius: 999px; border: 1px solid var(--violeta); color: var(--violeta);
+  font-size: .78rem; font-weight: 700;
+}
+.validacoes { margin: 0; padding: 0; list-style: none; }
+.validacoes li {
+  display: flex; gap: 12px; padding: 11px 0;
+  border-bottom: 1px solid var(--borda); min-width: 0;
+}
+.validacoes li:last-child { border-bottom: none; }
+.validacoes .icone {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .9rem;
+  border: 1px solid;
+}
+.validacoes li.ok .icone { color: var(--ok); background: var(--ok-fundo); border-color: var(--ok); }
+.validacoes li.aviso .icone { color: var(--aviso); background: var(--aviso-fundo); border-color: var(--aviso); }
+.validacoes li.erro-item .icone { color: var(--erro); background: var(--erro-fundo); border-color: var(--erro); }
+.validacoes li.info .icone { color: var(--ciano); background: var(--campo); border-color: var(--ciano); }
+.validacoes strong { display: block; overflow-wrap: anywhere; }
+.validacoes .detalhe { display: block; color: var(--texto-2); font-size: .92rem; overflow-wrap: anywhere; }
+.limite-honesto, .aviso-fixo {
+  margin: 18px 0 0; padding: 14px 16px; border-radius: 12px;
+  background: var(--painel-2); border: 1px solid var(--borda); color: var(--texto-2);
+}
+.aviso-fixo { margin: 0 0 16px; }
+#painel-exportacao .aviso-fixo { margin: 18px 0 0; }
 
-/* ---------------------------------------------------------- mobile */
-@media (max-width: 560px) {
-  .pagina { padding: 18px 12px 44px; }
-  .cartao { padding: 26px 20px 24px; border-radius: 20px; }
-  h1 { font-size: 1.65rem; }
-  .selo-local { font-size: .8rem; padding: 6px 10px; }
-  .marca { font-size: 1.2rem; }
-  .zona { padding: 36px 16px 30px; }
-  .bloco { padding: 18px; }
-  .bloco-acoes .botao-secundario { flex: 1; }
-  .detalhes-corpo dl { grid-template-columns: 1fr; gap: 2px; }
-  .detalhes-corpo dd { margin-bottom: 8px; }
+/* ---------------------------------------------------------- exportação */
+.exportacao-grade {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+}
+.arquivo-cartao {
+  background: var(--painel-2); border: 1px solid var(--borda);
+  border-radius: 14px; padding: 16px; min-width: 0;
+  display: flex; flex-direction: column;
+}
+.arquivo-cartao.segredo { border-color: var(--aviso); }
+.arquivo-cartao.indisponivel { opacity: .75; }
+.arquivo-cartao-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.arquivo-cartao-topo h3 {
+  margin: 0; font-family: var(--mono); font-size: 1rem; overflow-wrap: anywhere;
+}
+.arquivo-cartao p { margin: 8px 0 0; color: var(--texto-2); font-size: .92rem; }
+.arquivo-cartao .tamanho { color: var(--texto-3); font-family: var(--mono); font-size: .85rem; }
+.arquivo-cartao .bloco-acoes { margin-top: auto; padding-top: 14px; }
+
+/* ---------------------------------------------------------- utilitários */
+.comandos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+.comando-cartao {
+  background: var(--painel-2); border: 1px solid var(--borda);
+  border-radius: 14px; padding: 16px; min-width: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.comando-cartao code {
+  display: block; padding: 12px; border-radius: 10px;
+  background: var(--campo); border: 1px solid var(--borda);
+  font-size: .85rem; overflow-wrap: anywhere;
+}
+.comando-cartao p { margin: 0; color: var(--texto-2); font-size: .92rem; }
+.comando-cartao button { align-self: flex-start; margin-top: auto; }
+.check-item {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+}
+.check-item:hover { background: var(--painel-2); }
+.check-item input { width: 22px; height: 22px; flex: none; accent-color: var(--ciano); }
+.checklist-rodape {
+  display: flex; align-items: center; gap: 16px; margin-top: 8px; flex-wrap: wrap;
+}
+.checklist-rodape p { margin: 0; font-weight: 700; color: var(--ciano); }
+
+/* ---------------------------------------------------------- histórico */
+.historico-rolagem { overflow-x: auto; border: 1px solid var(--borda); border-radius: 14px; }
+.historico-tabela { width: 100%; border-collapse: collapse; min-width: 560px; }
+.historico-tabela th, .historico-tabela td {
+  padding: 10px 14px; text-align: left; vertical-align: top;
+  border-top: 1px solid var(--borda); overflow-wrap: anywhere;
+}
+.historico-tabela thead th {
+  border-top: none; background: var(--painel-2);
+  font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3);
+}
+.historico-tabela td.mono { font-family: var(--mono); font-size: .88rem; }
+
+/* ---------------------------------------------------------- registro */
+.painel-registro { padding: 18px 22px 20px; }
+.registro-topo {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.registro-topo h2 { margin-bottom: 10px; }
+.registro {
+  margin: 0; padding: 12px 14px; height: 132px; overflow-y: auto;
+  background: var(--painel-2); border: 1px solid var(--borda); border-radius: 12px;
+  list-style: none; font-family: var(--mono); font-size: .8rem; line-height: 1.55;
+}
+.registro li { overflow-wrap: anywhere; padding: 1px 0; }
+.registro .hora { color: var(--texto-3); margin-right: 10px; }
+
+/* ---------------------------------------------------------- rodapé */
+.rodape { margin-top: 6px; }
+.detalhes {
+  background: var(--painel); border: 1px solid var(--borda);
+  border-radius: 14px; margin-bottom: 12px; padding: 0 18px;
+}
+.detalhes summary {
+  display: flex; align-items: center; min-height: 52px;
+  font-weight: 700; cursor: pointer; padding: 8px 0;
+}
+.detalhes-corpo { padding: 0 0 16px; color: var(--texto-2); }
+.detalhes-corpo p { margin: 0 0 10px; }
+.rodape-linha { text-align: center; color: var(--texto-3); font-size: .9rem; margin: 18px 0 0; }
+
+/* ---------------------------------------------------------- responsivo */
+@media (max-width: 1023px) {
+  .console-grade { grid-template-columns: minmax(0, 1fr); }
+  .resumo { border-left: none; border-top: 1px solid var(--borda); }
+  #blocos { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+  .detalhes-grade { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .pagina { padding: 0 14px 32px; }
+  .hero h1 { font-size: 1.5rem; }
+  .topo { gap: 10px 14px; }
+  .links-uteis { order: 3; flex-basis: 100%; margin-left: 0; }
+  .selo-local { margin-left: auto; font-size: .82rem; padding: 8px 10px; }
+  .entrada, .resumo, .painel-aba { padding: 16px 14px; }
+  .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartao-status-caixa { grid-column: 1 / -1; }
+  #blocos, .exportacao-grade, .comandos { grid-template-columns: minmax(0, 1fr); }
+  .bloco textarea { height: 180px; }
+  .registro { height: 110px; }
+  .painel-registro { padding: 16px 14px; }
+  .acoes .botao-principal, .acoes .botao-fantasma { flex: 1 1 100%; }
+  .campo-senha { flex-wrap: wrap; }
+  .campo-senha input { flex: 1 1 100%; }
+  .campo-senha button { flex: 1; }
+  .arquivo-resumo { gap: 8px; }
+  .botao-trocar { padding: 10px 14px; }
 }
 
-/* ---------------------------------------------------------- movimento reduzido */
+/* ---------------------------------------------------------- movimento e cores forçadas */
 @media (prefers-reduced-motion: reduce) {
-  .mancha { animation: none; }
-  * { transition: none !important; }
+  html { scroll-behavior: auto; }
+  .brilho { animation: none; }
   .spinner { animation-duration: 2.4s; }
+  *, *::before, *::after { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .console, .painel-abas, .painel-registro, .cartao, .bloco,
+  .arquivo-cartao, .comando-cartao, .detalhes, .registro { border: 1px solid CanvasText; }
+  .abas [role="tab"][aria-selected="true"] { border-bottom: 3px solid Highlight; }
 }
 </style>
 </head>
 <body>
-<div class="fundo" aria-hidden="true"><div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div></div>
+<div class="fundo" aria-hidden="true"><div class="brilho brilho-ciano"></div><div class="brilho brilho-violeta"></div><div class="grade"></div></div>
 
-<main class="pagina">
+<div class="pagina">
   <header class="topo">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 48 48" width="28" height="28" fill="none"><rect x="9" y="7" width="24" height="32" rx="4" stroke="#fff" stroke-width="3"/><path d="M17 7v32" stroke="#fff" stroke-width="3"/><circle cx="28" cy="24" r="3.4" fill="#fff"/></svg>
+    <div class="marca-bloco">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="26" height="26" fill="none"><path d="M24 5 39 11v12c0 10-6.5 16.5-15 20C15.5 39.5 9 33 9 23V11Z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="21" r="4" fill="#fff"/><path d="M24 24v7" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <p class="marca">PFX <span>Pronto</span></p>
+        <p class="marca-sub">Console local de certificados</p>
+      </div>
     </div>
-    <div class="marca">PFX <span>Pronto</span></div>
-    <p class="selo-local">100% local · sem internet</p>
+    <nav class="links-uteis" aria-label="Links úteis">
+      <a href="#como-funciona" data-abrir-secao="como-funciona">Como funciona</a>
+      <a href="#seguranca" data-abrir-secao="seguranca">Segurança</a>
+      <a href="https://www.openssl.org/docs/" target="_blank" rel="noopener noreferrer">OpenSSL <span aria-hidden="true">↗</span><span class="sr-only">(abre em nova aba)</span></a>
+      <a href="https://ssl-config.mozilla.org/" target="_blank" rel="noopener noreferrer">Guia Mozilla <span aria-hidden="true">↗</span><span class="sr-only">(abre em nova aba)</span></a>
+    </nav>
+    <p class="selo-local"><span class="ponto" aria-hidden="true"></span>100% local — nada sai deste computador</p>
   </header>
 
-  <div class="cartao">
-    <!-- Passo 1 · arquivo -->
-    <section id="painel-arquivo" aria-labelledby="titulo-arquivo">
-      <div class="progresso"><span>Passo 1 de 2</span><span class="trilha" aria-hidden="true"><i class="trilha-50"></i></span></div>
-      <h1 id="titulo-arquivo">Separe seu certificado em 2 blocos prontos</h1>
-      <p class="sub">Solte o arquivo <strong>.pfx</strong> aqui e receba o certificado e a chave, prontos para colar no servidor.</p>
-      <button type="button" id="zona" class="zona" aria-label="Arraste o arquivo .pfx para cá ou clique para escolher no computador">
-        <svg class="icone" viewBox="0 0 48 48" width="46" height="46" fill="none" aria-hidden="true"><path d="M24 33V11m0 0-8 8m8-8 8 8" stroke="#B44A1F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 31v5a5 5 0 0 0 5 5h22a5 5 0 0 0 5-5v-5" stroke="#B44A1F" stroke-width="3.5" stroke-linecap="round"/></svg>
-        <span class="zona-titulo" id="zona-titulo">Arraste o arquivo .pfx para cá</span>
-        <span class="zona-dica">ou clique para escolher no computador</span>
-      </button>
-      <input id="arquivo" type="file" accept=".pfx,.p12,application/x-pkcs12" hidden>
-      <p class="nota-local"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#1F5C3D" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#1F5C3D" stroke-width="2"/></svg><span><strong>Nada sai deste computador.</strong> Sem internet, sem cadastro. O arquivo e a senha ficam só nesta aba.</span></p>
-    </section>
+  <section class="hero" aria-labelledby="titulo-principal">
+    <h1 id="titulo-principal">Extraia o certificado e a chave do .pfx</h1>
+    <p class="hero-frase">Console local para separar <code>fullchain.pem</code> e <code>key.pem</code>, conferir domínio, validade e cadeia — sem enviar o arquivo para lugar nenhum.</p>
+    <ul class="selos">
+      <li>Sem upload</li>
+      <li>Sem cadastro</li>
+      <li>Funciona offline</li>
+      <li>Senha só em memória</li>
+    </ul>
+  </section>
 
-    <!-- Passo 2 · senha (processando e erro são variações deste painel) -->
-    <section id="painel-senha" hidden aria-labelledby="titulo-senha" aria-busy="false">
-      <div class="progresso"><span>Passo 2 de 2</span><span class="trilha" aria-hidden="true"><i class="trilha-100"></i></span></div>
-      <h1 id="titulo-senha">Agora, a senha do arquivo</h1>
-      <p class="sub" id="sub-senha">É a senha que veio junto com o certificado.</p>
-      <div class="arquivo-resumo">
-        <span aria-hidden="true" class="chip">.pfx</span>
-        <span class="arquivo-texto"><span class="nome" id="arquivo-nome"></span><span class="tam" id="arquivo-tamanho"></span></span>
-        <button type="button" id="trocar-arquivo" class="link-botao trocar">Trocar arquivo</button>
-      </div>
-      <label class="rotulo" for="senha">Senha do .pfx</label>
-      <div class="campo-senha">
-        <input id="senha" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Digite a senha (deixe vazio se não tiver)">
-        <button type="button" id="mostrar-senha" class="botao-secundario" aria-pressed="false">Mostrar</button>
-      </div>
-      <button type="button" id="abrir-dominio" class="link-botao" aria-expanded="false" aria-controls="campo-dominio">+ Conferir um domínio (opcional)</button>
-      <div id="campo-dominio" hidden>
-        <label class="rotulo" for="dominio">Domínio esperado <span class="opcional">(opcional)</span></label>
-        <input id="dominio" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: www.exemplo.com.br">
-        <p class="dica">Conferimos se o certificado vale para esse domínio.</p>
-      </div>
-      <div id="erro" class="erro" role="alert" tabindex="-1" hidden></div>
-      <div class="acoes">
-        <button type="button" id="extrair" class="botao-principal">Extrair os 2 blocos</button>
-        <button type="button" id="limpar" class="botao-texto">Começar de novo</button>
-      </div>
-    </section>
+  <main>
+    <section class="console" id="console" aria-label="Console de extração" aria-busy="false">
+      <div class="console-grade">
+        <div class="entrada">
+          <p class="micro-rotulo">Entrada</p>
+          <h2>1 · Arquivo e senha</h2>
 
-    <!-- Sucesso · os 2 blocos -->
-    <section id="resultado" hidden aria-labelledby="titulo-resultado">
-      <div class="sucesso-topo">
-        <div class="selo-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none"><path d="m5 13 4.5 4.5L19 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <h1 id="titulo-resultado" tabindex="-1">Pronto! Copie os 2 blocos</h1>
-        <p class="resumo-cert" id="resumo-cert"></p>
-      </div>
-      <div id="alertas"></div>
-      <div id="seletor-par" hidden>
-        <label class="rotulo" for="par">Este arquivo tem mais de um certificado. Qual usar?</label>
-        <select id="par"></select>
-      </div>
-      <div id="blocos"></div>
-      <details class="detalhes" id="detalhes-certificado">
-        <summary>Ver detalhes do certificado</summary>
-        <div class="detalhes-corpo">
-          <dl id="identificacao"></dl>
-          <ul id="validacoes" class="validacoes"></ul>
-          <p>Sem internet, não dá para conferir revogação (OCSP/CRL). Conferimos o conteúdo do arquivo: senha, chave, validade, domínios e cadeia.</p>
-          <div id="blocos-separados"></div>
+          <button type="button" id="zona" class="zona" aria-label="Arraste o arquivo .pfx ou .p12 para cá ou clique para escolher no computador">
+            <svg class="zona-icone" viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true"><path d="M24 33V11m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 31v5a5 5 0 0 0 5 5h22a5 5 0 0 0 5-5v-5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+            <span class="zona-titulo" id="zona-titulo">Arraste o arquivo .pfx ou .p12</span>
+            <span class="zona-dica">ou clique para escolher no computador</span>
+          </button>
+          <div class="arquivo-resumo" id="arquivo-resumo" hidden>
+            <span class="chip chip-arquivo" id="arquivo-extensao" aria-hidden="true">.pfx</span>
+            <span class="arquivo-texto">
+              <span class="arquivo-nome" id="arquivo-nome"></span>
+              <span class="arquivo-tamanho" id="arquivo-tamanho"></span>
+            </span>
+            <button type="button" id="trocar-arquivo" class="botao-secundario botao-trocar">Trocar</button>
+          </div>
+          <input id="arquivo" type="file" accept=".pfx,.p12,application/x-pkcs12" hidden>
+
+          <label class="rotulo" for="senha">Senha do arquivo</label>
+          <div class="campo-senha">
+            <input id="senha" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Digite a senha (deixe vazio se não tiver)">
+            <button type="button" id="mostrar-senha" class="botao-secundario" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="dica">A senha fica só nesta aba e é apagada após extrair.</p>
+
+          <label class="rotulo" for="dominio">Domínio esperado <span class="opcional">(opcional)</span></label>
+          <input id="dominio" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: www.exemplo.com.br">
+          <p class="dica">Conferimos se o certificado cobre esse domínio (SAN/wildcard).</p>
+
+          <div id="erro" class="erro" role="alert" tabindex="-1" hidden></div>
+
+          <div class="acoes">
+            <button type="button" id="extrair" class="botao-principal">Extrair</button>
+            <button type="button" id="limpar" class="botao-fantasma" title="Limpa arquivo, senha e blocos. O histórico da sessão tem botão próprio.">Limpar</button>
+          </div>
+          <p class="dica" id="extrair-dica" hidden>Arquivo já extraído — use Limpar ou Trocar para outro arquivo.</p>
         </div>
-      </details>
-      <div class="acoes">
-        <button type="button" id="extrair-outro" class="botao-texto">Extrair outro arquivo</button>
+
+        <div class="resumo">
+          <p class="micro-rotulo">Certificado</p>
+          <h2>2 · Resumo</h2>
+          <dl class="cartoes" id="cartoes">
+            <div class="cartao" id="cartao-dominio-caixa">
+              <dt><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z" stroke="currentColor" stroke-width="2"/></svg>Domínio (CN)</dt>
+              <dd class="cartao-valor mono" id="cartao-dominio">—</dd>
+              <dd class="cartao-sub" id="cartao-dominio-sub">aguardando extração</dd>
+            </div>
+            <div class="cartao">
+              <dt><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 3 20 6v6c0 4.5-3.4 7.6-8 9-4.6-1.4-8-4.5-8-9V6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Emissor</dt>
+              <dd class="cartao-valor" id="cartao-emissor">—</dd>
+              <dd class="cartao-sub" id="cartao-emissor-sub">aguardando extração</dd>
+            </div>
+            <div class="cartao">
+              <dt><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="15" r="5" stroke="currentColor" stroke-width="2"/><path d="m12 11 8-8m-3 3 3 3m-6 0 2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Chave</dt>
+              <dd class="cartao-valor mono" id="cartao-chave">—</dd>
+              <dd class="cartao-sub" id="cartao-chave-sub">aguardando extração</dd>
+            </div>
+            <div class="cartao">
+              <dt><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4m8-4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Emissão</dt>
+              <dd class="cartao-valor mono" id="cartao-emissao">—</dd>
+              <dd class="cartao-sub" id="cartao-emissao-sub">aguardando extração</dd>
+            </div>
+            <div class="cartao">
+              <dt><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Validade</dt>
+              <dd class="cartao-valor mono" id="cartao-validade">—</dd>
+              <dd class="cartao-sub" id="cartao-validade-sub">aguardando extração</dd>
+            </div>
+            <div class="cartao cartao-status-caixa">
+              <dt><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Status</dt>
+              <dd class="cartao-valor" id="cartao-status">—</dd>
+              <dd class="cartao-sub" id="cartao-status-sub">aguardando extração</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </section>
-  </div>
 
-  <p id="status" class="sr-only" aria-live="polite"></p>
+    <section class="painel-abas" aria-label="Resultado e ferramentas">
+      <div class="abas" id="abas" role="tablist" aria-label="Seções do console">
+        <button type="button" role="tab" id="aba-extracao" aria-controls="painel-extracao" aria-selected="true">Extração</button>
+        <button type="button" role="tab" id="aba-detalhes" aria-controls="painel-detalhes" aria-selected="false" tabindex="-1">Detalhes</button>
+        <button type="button" role="tab" id="aba-exportacao" aria-controls="painel-exportacao" aria-selected="false" tabindex="-1">Exportação</button>
+        <button type="button" role="tab" id="aba-utilitarios" aria-controls="painel-utilitarios" aria-selected="false" tabindex="-1">Utilitários</button>
+        <button type="button" role="tab" id="aba-historico" aria-controls="painel-historico" aria-selected="false" tabindex="-1">Histórico da sessão</button>
+      </div>
+
+      <section role="tabpanel" id="painel-extracao" aria-labelledby="aba-extracao" class="painel-aba">
+        <h2 id="titulo-extracao" tabindex="-1" class="sr-only">Extração</h2>
+        <div id="alertas"></div>
+        <div id="seletor-par" hidden>
+          <label class="rotulo" for="par">Este arquivo tem mais de um certificado. Qual usar?</label>
+          <select id="par"></select>
+        </div>
+        <div id="blocos"></div>
+        <div class="acoes-aba">
+          <button type="button" id="extrair-outro" class="botao-texto">Extrair outro arquivo</button>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="painel-detalhes" aria-labelledby="aba-detalhes" class="painel-aba" hidden>
+        <h2 class="sr-only">Detalhes</h2>
+        <div id="detalhes-corpo"></div>
+      </section>
+
+      <section role="tabpanel" id="painel-exportacao" aria-labelledby="aba-exportacao" class="painel-aba" hidden>
+        <h2 class="sr-only">Exportação</h2>
+        <div id="exportacao-lista"></div>
+        <p class="aviso-fixo">Arquivos baixados ficam na pasta Downloads: instale, confira e apague — principalmente o <code>key.pem</code>.</p>
+      </section>
+
+      <section role="tabpanel" id="painel-utilitarios" aria-labelledby="aba-utilitarios" class="painel-aba" hidden>
+        <h2 class="sr-only">Utilitários</h2>
+        <p class="descricao-aba">Comandos para rodar no servidor ou na sua máquina. Nada aqui pede senha, chave ou PEM colado.</p>
+        <h3>Comandos de conferência no servidor</h3>
+        <div class="comandos">
+          <div class="comando-cartao">
+            <code>openssl x509 -in fullchain.pem -noout -subject -issuer -dates</code>
+            <p>Confere titular, emissor e validade do bloco 1.</p>
+            <button type="button" class="botao-secundario copiar-comando">Copiar comando</button>
+          </div>
+          <div class="comando-cartao">
+            <code>openssl pkey -in key.pem -noout -check</code>
+            <p>Confere se a chave privada está íntegra.</p>
+            <button type="button" class="botao-secundario copiar-comando">Copiar comando</button>
+          </div>
+          <div class="comando-cartao">
+            <code>diff &lt;(openssl x509 -in fullchain.pem -noout -pubkey) &lt;(openssl pkey -in key.pem -pubout)</code>
+            <p>Sem saída = chave e certificado combinam. (bash/Linux)</p>
+            <button type="button" class="botao-secundario copiar-comando">Copiar comando</button>
+          </div>
+          <div class="comando-cartao">
+            <code>chmod 600 key.pem</code>
+            <p>Permissão restrita para a chave no servidor.</p>
+            <button type="button" class="botao-secundario copiar-comando">Copiar comando</button>
+          </div>
+        </div>
+        <h3>Alternativa local com OpenSSL</h3>
+        <div class="comandos">
+          <div class="comando-cartao">
+            <code>openssl pkcs12 -in arquivo.pfx -noenc -out tudo.pem</code>
+            <p>Para algoritmo que esta página ainda não abre. Rode na sua máquina. Nunca envie o .pfx ou a senha para site conversor.</p>
+            <button type="button" class="botao-secundario copiar-comando">Copiar comando</button>
+          </div>
+        </div>
+        <h3>Checklist de instalação</h3>
+        <div id="checklist">
+          <label class="check-item"><input type="checkbox"> Conferi domínio e validade</label>
+          <label class="check-item"><input type="checkbox"> Copiei o fullchain</label>
+          <label class="check-item"><input type="checkbox"> Copiei a key</label>
+          <label class="check-item"><input type="checkbox"> <span><code>chmod 600</code> na chave</span></label>
+          <label class="check-item"><input type="checkbox"> Recarreguei/testei o serviço</label>
+          <label class="check-item"><input type="checkbox"> Apaguei as cópias baixadas</label>
+        </div>
+        <div class="checklist-rodape">
+          <p id="checklist-progresso">0 de 6</p>
+          <button type="button" id="desmarcar-tudo" class="botao-texto">Desmarcar tudo</button>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="painel-historico" aria-labelledby="aba-historico" class="painel-aba" hidden>
+        <h2 class="sr-only">Histórico da sessão</h2>
+        <p class="aviso-fixo">Só nesta aba: fechar ou recarregar apaga. Nada é salvo no computador. Registramos só metadados — nunca senha, chave ou PEM.</p>
+        <div id="historico-lista"></div>
+        <div class="acoes-aba">
+          <button type="button" id="limpar-historico" class="botao-secundario" disabled>Limpar histórico</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="painel-registro" aria-labelledby="titulo-registro">
+      <div class="registro-topo">
+        <div>
+          <p class="micro-rotulo">Registro local</p>
+          <h2 id="titulo-registro">Registro</h2>
+        </div>
+        <button type="button" id="limpar-registro" class="botao-texto">Limpar registro</button>
+      </div>
+      <ul id="registro" class="registro" role="log" aria-label="Registro local"></ul>
+    </section>
+  </main>
 
   <footer class="rodape">
-    <details class="detalhes">
+    <details class="detalhes" id="como-funciona">
       <summary>Como funciona? É seguro?</summary>
       <div class="detalhes-corpo">
         <p>Tudo acontece neste navegador: o arquivo e a senha nunca são enviados para a internet e somem ao fechar a aba. Para conferir, abra as ferramentas do navegador (F12) → aba Rede e extraia: ela fica vazia.</p>
-        <p><strong>Cuidados:</strong> a chave privada (bloco 2) é segredo — não envie por e-mail ou chat. Depois de instalar, apague as cópias baixadas. No servidor, deixe o arquivo da chave com permissão restrita (<code>chmod 600</code>) e lembre que copiar usa a área de transferência, que pode ter histórico ou sincronização.</p>
+        <p>Os links do topo abrem em nova aba e não recebem seu arquivo, senha ou chave. Nunca cole a chave privada em site nenhum — nem nesses.</p>
       </div>
     </details>
-    <p>PFX Pronto · funciona offline, com dois cliques no arquivo</p>
+    <details class="detalhes" id="seguranca">
+      <summary>Cuidados com a chave privada</summary>
+      <div class="detalhes-corpo">
+        <p>A chave privada (bloco 2) é segredo — não envie por e-mail ou chat. Depois de instalar, apague as cópias baixadas. No servidor, deixe o arquivo da chave com permissão restrita (<code>chmod 600</code>) e lembre que copiar usa a área de transferência, que pode ter histórico ou sincronização.</p>
+        <p>Os links externos abrem em nova aba e não recebem seu arquivo, senha ou chave. Nunca cole a chave privada em site nenhum — nem nesses.</p>
+      </div>
+    </details>
+    <p class="rodape-linha">PFX Pronto · funciona offline, com dois cliques no arquivo</p>
   </footer>
-</main>
+
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</div>
 <script>(() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
@@ -1617,7 +2024,7 @@ details.detalhes[open] > summary::after { content: "▴"; }
               done = type === "flash";
             }
             if (type === "web" || type === "both") {
-              args[0] = localStorage;
+              throw new Error("Armazenamento local desativado no PFX Pronto.");
               rval = func.apply(this, args);
               done = true;
             }
@@ -10223,28 +10630,30 @@ ${linhas.join("\n")}
 
   // src/main.js
   var $ = (id) => document.getElementById(id);
-  var painelArquivo = $("painel-arquivo");
-  var painelSenha = $("painel-senha");
-  var painelResultado = $("resultado");
+  var consoleEl = $("console");
   var zona = $("zona");
   var zonaTitulo = $("zona-titulo");
+  var arquivoResumo = $("arquivo-resumo");
   var inputArquivo = $("arquivo");
   var campoSenha = $("senha");
   var campoDominio = $("dominio");
-  var caixaDominio = $("campo-dominio");
-  var botaoDominio = $("abrir-dominio");
   var botaoExtrair = $("extrair");
+  var botaoLimpar = $("limpar");
   var caixaErro = $("erro");
   var status = $("status");
   var arquivoAtual = null;
   var partesAtuais = null;
   var resultadoAtual = null;
   var extraindo = false;
+  var extraido = false;
   var geracao = 0;
-  var ZONA_TITULO = "Arraste o arquivo .pfx para c\xE1";
+  var temporizadorDominio = null;
+  var historico = [];
+  var ZONA_TITULO = "Arraste o arquivo .pfx ou .p12";
   var ZONA_SOLTE = "Solte para usar este arquivo";
-  var TITULO_SENHA = "Agora, a senha do arquivo";
-  var SUB_SENHA = "\xC9 a senha que veio junto com o certificado.";
+  var ICONES = { ok: "\u2713", aviso: "!", erro: "\xD7", info: "i" };
+  var CLASSES = { ok: "ok", aviso: "aviso", erro: "erro-item", info: "info" };
+  var NIVEL_ROTULO = { ok: "Ok", aviso: "Aten\xE7\xE3o", erro: "Erro", info: "Informa\xE7\xE3o" };
   function el(tag, classe, texto) {
     const no = document.createElement(tag);
     if (classe) no.className = classe;
@@ -10258,23 +10667,121 @@ ${linhas.join("\n")}
   function dataLegivel(d) {
     return d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "\u2014";
   }
-  function mostrarPainel(painel) {
-    painelArquivo.hidden = painel !== painelArquivo;
-    painelSenha.hidden = painel !== painelSenha;
-    painelResultado.hidden = painel !== painelResultado;
+  function horaAgora() {
+    return (/* @__PURE__ */ new Date()).toLocaleTimeString("pt-BR", { hour12: false });
+  }
+  function encurtar(texto, limite) {
+    if (texto.length <= limite) return texto;
+    const fimFrase = texto.indexOf(". ");
+    const primeiraFrase = fimFrase >= 0 ? texto.slice(0, fimFrase + 1) : texto;
+    if (primeiraFrase.length <= limite) return primeiraFrase;
+    return `${texto.slice(0, limite - 1).replace(/\s+\S*$/, "").trimEnd()}\u2026`;
+  }
+  function piorValidacao(r) {
+    return r.validacoes.find((v) => v.nivel === "erro") || r.validacoes.find((v) => v.nivel === "aviso") || null;
+  }
+  function registrar(mensagem) {
+    const lista = $("registro");
+    const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 24;
+    const li = el("li");
+    li.appendChild(el("span", "hora", horaAgora()));
+    li.appendChild(document.createTextNode(mensagem));
+    lista.appendChild(li);
+    while (lista.children.length > 50) lista.firstChild.remove();
+    if (noFim) lista.scrollTop = lista.scrollHeight;
+  }
+  $("limpar-registro").addEventListener("click", () => {
+    $("registro").replaceChildren();
+    registrar("Registro limpo.");
+    status.textContent = "Registro limpo.";
+  });
+  var ABAS = ["extracao", "detalhes", "exportacao", "utilitarios", "historico"];
+  function ativarAba(nome, focar = false) {
+    for (const outra of ABAS) {
+      const aba = $(`aba-${outra}`);
+      const ativa = outra === nome;
+      aba.setAttribute("aria-selected", String(ativa));
+      aba.tabIndex = ativa ? 0 : -1;
+      $(`painel-${outra}`).hidden = !ativa;
+      if (ativa && focar) aba.focus();
+    }
+  }
+  for (const nome of ABAS) {
+    $(`aba-${nome}`).addEventListener("click", () => ativarAba(nome));
+  }
+  $("abas").addEventListener("keydown", (e) => {
+    const atual = ABAS.findIndex((nome) => $(`aba-${nome}`) === document.activeElement);
+    if (atual < 0) return;
+    let destino = null;
+    if (e.key === "ArrowRight") destino = (atual + 1) % ABAS.length;
+    else if (e.key === "ArrowLeft") destino = (atual - 1 + ABAS.length) % ABAS.length;
+    else if (e.key === "Home") destino = 0;
+    else if (e.key === "End") destino = ABAS.length - 1;
+    if (destino == null) return;
+    e.preventDefault();
+    ativarAba(ABAS[destino], true);
+  });
+  for (const link of document.querySelectorAll("[data-abrir-secao]")) {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const secao = $(link.getAttribute("data-abrir-secao"));
+      if (!secao) return;
+      secao.open = true;
+      const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      secao.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+      const sumario = secao.querySelector("summary");
+      if (sumario) sumario.focus({ preventScroll: true });
+    });
+  }
+  function estadoVazio(texto) {
+    const caixa = el("div", "estado-vazio");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 48 48");
+    svg.setAttribute("width", "44");
+    svg.setAttribute("height", "44");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    const caminho = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    caminho.setAttribute("d", "M14 5h14l8 8v30H14Z M28 5v8h8");
+    caminho.setAttribute("stroke", "currentColor");
+    caminho.setAttribute("stroke-width", "2.5");
+    caminho.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(caminho);
+    caixa.appendChild(svg);
+    caixa.appendChild(el("p", null, texto));
+    return caixa;
+  }
+  var CARTOES = ["dominio", "emissor", "chave", "emissao", "validade", "status"];
+  function cartoesVazios() {
+    for (const nome of CARTOES) {
+      const valor = $(`cartao-${nome}`);
+      valor.textContent = "\u2014";
+      valor.classList.add("vazio");
+      $(`cartao-${nome}-sub`).textContent = "aguardando extra\xE7\xE3o";
+    }
+    document.querySelector(".cartao-status-caixa").classList.remove("status-ok", "status-aviso", "status-erro");
+  }
+  function desenharVazio() {
+    cartoesVazios();
+    $("alertas").replaceChildren();
+    $("par").replaceChildren();
+    $("seletor-par").hidden = true;
+    $("blocos").replaceChildren(estadoVazio(
+      "Nenhum bloco ainda. Selecione o arquivo, informe a senha e clique em Extrair."
+    ));
+    $("detalhes-corpo").replaceChildren(estadoVazio(
+      "Os detalhes aparecem depois da extra\xE7\xE3o."
+    ));
+    $("exportacao-lista").replaceChildren(estadoVazio(
+      "Os arquivos para baixar aparecem depois da extra\xE7\xE3o."
+    ));
+    $("extrair-outro").hidden = true;
   }
   function limparResultado() {
     partesAtuais = null;
     resultadoAtual = null;
-    $("blocos").replaceChildren();
-    $("blocos-separados").replaceChildren();
-    $("alertas").replaceChildren();
-    $("validacoes").replaceChildren();
-    $("identificacao").replaceChildren();
-    $("resumo-cert").replaceChildren();
-    $("par").replaceChildren();
-    $("seletor-par").hidden = true;
-    $("detalhes-certificado").open = false;
+    extraido = false;
+    desenharVazio();
   }
   function ocultarSenha() {
     campoSenha.type = "password";
@@ -10282,30 +10789,32 @@ ${linhas.join("\n")}
     botao.textContent = "Mostrar";
     botao.setAttribute("aria-pressed", "false");
   }
-  function recolherDominio() {
-    caixaDominio.hidden = true;
-    botaoDominio.setAttribute("aria-expanded", "false");
+  function restaurarBotaoExtrair() {
+    botaoExtrair.disabled = false;
+    botaoExtrair.textContent = "Extrair";
+    $("extrair-dica").hidden = true;
   }
   function limparTudo() {
     geracao++;
+    clearTimeout(temporizadorDominio);
     limparResultado();
     arquivoAtual = null;
     inputArquivo.value = "";
     campoSenha.value = "";
     ocultarSenha();
     campoDominio.value = "";
-    recolherDominio();
-    mostrarErro(null);
+    mostrarErro(null, false);
     restaurarBotaoExtrair();
-    mostrarPainel(painelArquivo);
+    arquivoResumo.hidden = true;
+    zona.hidden = false;
+    ativarAba("extracao");
+    registrar("Tela limpa: arquivo, senha e blocos removidos.");
     status.textContent = "Tudo limpo. Arquivo, senha e blocos removidos da tela.";
     zona.focus();
   }
-  function restaurarBotaoExtrair() {
-    botaoExtrair.disabled = false;
-    botaoExtrair.textContent = "Extrair os 2 blocos";
-  }
-  function mostrarErro(erro) {
+  botaoLimpar.addEventListener("click", limparTudo);
+  $("extrair-outro").addEventListener("click", limparTudo);
+  function mostrarErro(erro, focar = true) {
     caixaErro.replaceChildren();
     caixaErro.hidden = !erro;
     if (!erro) return;
@@ -10320,7 +10829,7 @@ ${linhas.join("\n")}
       caixaErro.appendChild(detalhes);
     }
     status.textContent = `${erro.titulo} ${erro.acao}`;
-    caixaErro.focus();
+    if (focar) caixaErro.focus();
   }
   function erroHumano(e) {
     if (e instanceof ErroPfx && e.codigo === "algoritmo") {
@@ -10337,37 +10846,40 @@ ${linhas.join("\n")}
         detalhe: e.message
       };
     }
-    if (e instanceof ErroPfx) {
-      return {
-        titulo: "N\xE3o consegui abrir este arquivo.",
-        acao: "Confira se a senha est\xE1 certa e tente de novo. Se o arquivo n\xE3o tiver senha, deixe o campo vazio.",
-        detalhe: e.message
-      };
-    }
     return {
       titulo: "N\xE3o consegui abrir este arquivo.",
       acao: "Confira se a senha est\xE1 certa e tente de novo. Se o arquivo n\xE3o tiver senha, deixe o campo vazio.",
-      detalhe: "Erro inesperado ao abrir o arquivo."
+      detalhe: e instanceof ErroPfx ? e.message : "Erro inesperado ao abrir o arquivo."
     };
   }
   function definirArquivo(arquivo) {
     if (!arquivo) return;
     geracao++;
+    clearTimeout(temporizadorDominio);
     limparResultado();
     campoSenha.value = "";
     ocultarSenha();
     campoDominio.value = "";
-    recolherDominio();
-    mostrarErro(null);
+    mostrarErro(null, false);
     restaurarBotaoExtrair();
     arquivoAtual = arquivo;
+    const extensao = /\.p12$/i.test(arquivo.name) ? ".p12" : ".pfx";
+    $("arquivo-extensao").textContent = extensao;
     $("arquivo-nome").textContent = arquivo.name;
     $("arquivo-tamanho").textContent = tamanhoLegivel(arquivo.size);
-    mostrarPainel(painelSenha);
+    zona.hidden = true;
+    arquivoResumo.hidden = false;
+    ativarAba("extracao");
+    registrar(`Arquivo selecionado: ${arquivo.name} (${tamanhoLegivel(arquivo.size)}).`);
     status.textContent = `Arquivo selecionado: ${arquivo.name}`;
     campoSenha.focus();
   }
-  zona.addEventListener("click", () => inputArquivo.click());
+  function abrirSeletor() {
+    inputArquivo.value = "";
+    inputArquivo.click();
+  }
+  zona.addEventListener("click", abrirSeletor);
+  $("trocar-arquivo").addEventListener("click", abrirSeletor);
   inputArquivo.addEventListener("change", () => definirArquivo(inputArquivo.files[0]));
   for (const evento of ["dragenter", "dragover"]) {
     zona.addEventListener(evento, (e) => {
@@ -10390,9 +10902,6 @@ ${linhas.join("\n")}
   });
   document.addEventListener("dragover", (e) => e.preventDefault());
   document.addEventListener("drop", (e) => e.preventDefault());
-  $("trocar-arquivo").addEventListener("click", limparTudo);
-  $("limpar").addEventListener("click", limparTudo);
-  $("extrair-outro").addEventListener("click", limparTudo);
   $("mostrar-senha").addEventListener("click", () => {
     const visivel = campoSenha.type === "password";
     campoSenha.type = visivel ? "text" : "password";
@@ -10401,34 +10910,23 @@ ${linhas.join("\n")}
     botao.setAttribute("aria-pressed", String(visivel));
     campoSenha.focus();
   });
-  botaoDominio.addEventListener("click", () => {
-    const abrir = caixaDominio.hidden;
-    caixaDominio.hidden = !abrir;
-    botaoDominio.setAttribute("aria-expanded", String(abrir));
-    if (abrir) campoDominio.focus();
-  });
   function definirProcessando(ativo) {
     extraindo = ativo;
-    painelSenha.setAttribute("aria-busy", String(ativo));
-    $("titulo-senha").textContent = ativo ? "Abrindo o arquivo\u2026" : TITULO_SENHA;
-    $("sub-senha").textContent = ativo ? "S\xF3 um instante. Tudo acontece aqui, neste computador." : SUB_SENHA;
+    consoleEl.setAttribute("aria-busy", String(ativo));
     for (const controle of [
       campoSenha,
       campoDominio,
-      botaoDominio,
       $("mostrar-senha"),
       $("trocar-arquivo"),
-      $("limpar")
+      botaoLimpar
     ]) {
       controle.disabled = ativo;
     }
     botaoExtrair.disabled = ativo;
     if (ativo) {
-      botaoExtrair.replaceChildren(
-        el("span", "spinner"),
-        document.createTextNode("Abrindo o arquivo\u2026")
-      );
-      botaoExtrair.firstChild.setAttribute("aria-hidden", "true");
+      const spinner = el("span", "spinner");
+      spinner.setAttribute("aria-hidden", "true");
+      botaoExtrair.replaceChildren(spinner, document.createTextNode("Extraindo\u2026"));
     }
   }
   for (const campo of [campoSenha, campoDominio]) {
@@ -10439,12 +10937,38 @@ ${linhas.join("\n")}
       }
     });
   }
+  function statusDoResultado(r) {
+    const pior = piorValidacao(r);
+    if (!r.folha || pior && pior.nivel === "erro") {
+      return { nivel: "erro", texto: "N\xE3o instale ainda", icone: "\xD7" };
+    }
+    if (pior && pior.nivel === "aviso") return { nivel: "aviso", texto: "Aten\xE7\xE3o", icone: "!" };
+    return { nivel: "ok", texto: "Pronto para instalar", icone: "\u2713" };
+  }
+  function registrarHistorico(item) {
+    historico.unshift(item);
+    if (historico.length > 20) historico.length = 20;
+    desenharHistorico();
+  }
+  function historicoFalha() {
+    registrarHistorico({
+      hora: horaAgora(),
+      arquivo: arquivoAtual ? arquivoAtual.name : "\u2014",
+      dominio: "\u2014",
+      validade: "\u2014",
+      intermediarias: "\u2014",
+      nivel: "erro",
+      statusTexto: "Falha ao abrir"
+    });
+  }
   botaoExtrair.addEventListener("click", async () => {
-    if (extraindo) return;
-    mostrarErro(null);
+    if (extraindo || extraido) return;
+    mostrarErro(null, false);
     if (!arquivoAtual) {
-      mostrarPainel(painelArquivo);
-      status.textContent = "Falta o arquivo .pfx. Escolha o arquivo do certificado.";
+      mostrarErro({
+        titulo: "Falta o arquivo .pfx.",
+        acao: "Escolha o arquivo do certificado para extrair."
+      }, false);
       zona.focus();
       return;
     }
@@ -10455,51 +10979,92 @@ ${linhas.join("\n")}
         detalhe: "Arquivo maior que 5 MiB. Um .pfx t\xEDpico tem poucos KB \u2014 confira se \xE9 o arquivo certo."
       });
       botaoExtrair.textContent = "Tentar de novo";
+      registrar("Falha ao abrir o arquivo (senha ou formato).");
+      historicoFalha();
       return;
     }
     const minhaGeracao = geracao;
     const arquivo = arquivoAtual;
-    const senha = campoSenha.value;
+    let senha = campoSenha.value;
     const dominio = campoDominio.value;
     definirProcessando(true);
+    registrar("Extraindo\u2026");
+    status.textContent = "Extraindo o certificado\u2026";
     try {
       const bytes = new Uint8Array(await arquivo.arrayBuffer());
-      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      await new Promise((r2) => requestAnimationFrame(() => setTimeout(r2, 0)));
       if (minhaGeracao !== geracao) return;
       partesAtuais = abrirPfx(bytes, senha);
       resultadoAtual = montarResultado(partesAtuais, {
         dominioEsperado: dominio,
         idioma: "pt"
       });
-      desenharResultado({ focar: true });
+      extraido = true;
+      desenharResultado();
+      ativarAba("extracao");
       campoSenha.value = "";
       ocultarSenha();
-      status.textContent = "Pronto! Copie o bloco 1 e o bloco 2.";
+      botaoExtrair.textContent = "Extrair";
+      botaoExtrair.disabled = true;
+      $("extrair-dica").hidden = false;
+      const r = resultadoAtual;
+      const nome = r.dominioPrincipal || r.folha && r.folha.titular.cn || arquivo.name;
+      const validade = r.folha && r.folha.naoDepois ? dataLegivel(r.folha.naoDepois) : "\u2014";
+      const qtdInter = r.cadeia.length;
+      registrar(`Extra\xE7\xE3o conclu\xEDda: ${nome}, v\xE1lido at\xE9 ${validade}, ${qtdInter} intermedi\xE1ria${qtdInter === 1 ? "" : "s"}.`);
+      const st = statusDoResultado(r);
+      const pior = piorValidacao(r);
+      if (st.nivel === "erro" && pior) {
+        registrar(`N\xE3o instale ainda: ${encurtar(pior.titulo, 90)}.`);
+      } else if (st.nivel === "aviso" && pior) {
+        registrar(`Aten\xE7\xE3o: ${encurtar(pior.titulo, 90)}.`);
+      }
+      registrarHistorico({
+        hora: horaAgora(),
+        arquivo: arquivo.name,
+        dominio: nome,
+        validade,
+        intermediarias: String(qtdInter),
+        nivel: st.nivel,
+        statusTexto: st.nivel === "ok" ? "Pronto" : st.texto
+      });
+      status.textContent = pior ? `Extra\xE7\xE3o conclu\xEDda. ${st.texto}: ${encurtar(pior.titulo, 90)}.` : "Pronto! Copie o bloco 1 e o bloco 2.";
+      $("titulo-extracao").focus();
     } catch (e) {
       if (minhaGeracao !== geracao) return;
       limparResultado();
-      mostrarPainel(painelSenha);
       mostrarErro(erroHumano(e));
       botaoExtrair.textContent = "Tentar de novo";
+      registrar("Falha ao abrir o arquivo (senha ou formato).");
+      historicoFalha();
     } finally {
-      const houveErro = !caixaErro.hidden;
+      senha = "";
       definirProcessando(false);
-      if (!houveErro && painelResultado.hidden) restaurarBotaoExtrair();
-      else if (houveErro) botaoExtrair.textContent = "Tentar de novo";
-      else restaurarBotaoExtrair();
+      if (extraido) {
+        botaoExtrair.disabled = true;
+        botaoExtrair.textContent = "Extrair";
+      } else if (caixaErro.hidden && botaoExtrair.textContent === "Extraindo\u2026") {
+        restaurarBotaoExtrair();
+      }
     }
   });
-  var temporizadorDominio = null;
   campoDominio.addEventListener("input", () => {
     if (!partesAtuais) return;
     clearTimeout(temporizadorDominio);
     temporizadorDominio = setTimeout(() => {
+      if (!partesAtuais) return;
       resultadoAtual = montarResultado(partesAtuais, {
         dominioEsperado: campoDominio.value,
         indicePar: resultadoAtual ? resultadoAtual.indicePar : 0,
         idioma: "pt"
       });
       desenharResultado();
+      if (campoDominio.value.trim() && resultadoAtual.folha) {
+        const coberto = resultadoAtual.validacoes.some(
+          (v) => v.titulo.startsWith("Dom\xEDnio esperado coberto")
+        );
+        registrar(`Dom\xEDnio esperado conferido: ${coberto ? "coberto" : "n\xE3o coberto"}.`);
+      }
     }, 350);
   });
   $("par").addEventListener("change", (e) => {
@@ -10510,39 +11075,103 @@ ${linhas.join("\n")}
       idioma: "pt"
     });
     desenharResultado();
+    const cn = resultadoAtual.folha ? resultadoAtual.folha.titular.cn || resultadoAtual.dominioPrincipal || "certificado" : "certificado";
+    registrar(`Par selecionado: ${cn}.`);
+    status.textContent = `Par selecionado: ${cn}.`;
   });
-  var ICONES = { ok: "\u2713", aviso: "!", erro: "\xD7", info: "i" };
-  var CLASSES = { ok: "ok", aviso: "aviso", erro: "erro-item", info: "info" };
-  function encurtar(texto, limite) {
-    if (texto.length <= limite) return texto;
-    const fimFrase = texto.indexOf(". ");
-    const primeiraFrase = fimFrase >= 0 ? texto.slice(0, fimFrase + 1) : texto;
-    if (primeiraFrase.length <= limite) return primeiraFrase;
-    return `${texto.slice(0, limite - 1).replace(/\s+\S*$/, "").trimEnd()}\u2026`;
+  function preencherCartao(nome, valor, sub) {
+    const valorEl = $(`cartao-${nome}`);
+    valorEl.textContent = valor;
+    valorEl.classList.toggle("vazio", valor === "\u2014");
+    const subEl = $(`cartao-${nome}-sub`);
+    subEl.replaceChildren();
+    if (sub instanceof Node) subEl.appendChild(sub);
+    else subEl.textContent = sub;
   }
-  function desenharResultado({ focar = false } = {}) {
-    const r = resultadoAtual;
-    mostrarPainel(painelResultado);
-    const resumo = $("resumo-cert");
-    resumo.replaceChildren();
-    if (r.folha) {
-      const nome = r.dominioPrincipal || r.folha.titular.cn || "Certificado";
-      resumo.appendChild(el("strong", null, nome));
-      if (r.folha.naoDepois && r.diasRestantes != null) {
-        const dias = Math.abs(r.diasRestantes);
-        const rotuloDias = dias === 1 ? "1 dia" : `${dias} dias`;
-        resumo.appendChild(document.createTextNode(r.diasRestantes >= 0 ? ` \xB7 v\xE1lido at\xE9 ${dataLegivel(r.folha.naoDepois)} (${rotuloDias})` : ` \xB7 venceu em ${dataLegivel(r.folha.naoDepois)} (h\xE1 ${rotuloDias})`));
+  function desenharCartoes(r) {
+    const f = r.folha;
+    if (f) {
+      const totalSan = f.sansDns.length + f.sansIp.length + f.sansOutros.length;
+      preencherCartao(
+        "dominio",
+        r.dominioPrincipal || f.titular.cn || "\u2014",
+        totalSan ? `${totalSan} dom\xEDnio(s) no SAN` : "sem SAN"
+      );
+      preencherCartao(
+        "emissor",
+        f.emissor.cn || f.emissor.texto || "\u2014",
+        "autoridade emissora"
+      );
+      preencherCartao(
+        "chave",
+        f.detalheChave || "\u2014",
+        f.algAssinaturaNome || "assinatura n\xE3o identificada"
+      );
+      preencherCartao("emissao", dataLegivel(f.naoAntes), "in\xEDcio da validade");
+      let chip = null;
+      if (f.naoAntes && Date.now() < f.naoAntes.getTime()) {
+        chip = el("span", "chip chip-erro", "\xD7 ainda n\xE3o v\xE1lido");
+      } else if (r.diasRestantes != null) {
+        const d = r.diasRestantes;
+        if (d < 0) {
+          const dias = Math.abs(d);
+          chip = el(
+            "span",
+            "chip chip-erro",
+            `\xD7 vencido h\xE1 ${dias} dia${dias === 1 ? "" : "s"}`
+          );
+        } else if (d === 0) {
+          chip = el("span", "chip chip-aviso", "! vence hoje");
+        } else if (d <= 30) {
+          chip = el(
+            "span",
+            "chip chip-aviso",
+            `! vence em ${d} dia${d === 1 ? "" : "s"}`
+          );
+        } else {
+          chip = el("span", "chip chip-ok", `\u2713 ${d} dias restantes`);
+        }
       }
+      preencherCartao(
+        "validade",
+        dataLegivel(f.naoDepois),
+        chip || "fim da validade"
+      );
+    } else {
+      preencherCartao("dominio", "\u2014", "sem certificado no arquivo");
+      preencherCartao("emissor", "\u2014", "sem certificado no arquivo");
+      preencherCartao(
+        "chave",
+        r.chave ? r.chave.tipo : "\u2014",
+        "chave sem certificado"
+      );
+      preencherCartao("emissao", "\u2014", "sem certificado no arquivo");
+      preencherCartao("validade", "\u2014", "sem certificado no arquivo");
     }
+    const st = statusDoResultado(r);
+    const pior = piorValidacao(r);
+    preencherCartao(
+      "status",
+      `${st.icone} ${st.texto}`,
+      !r.folha ? "arquivo sem certificado" : pior ? encurtar(pior.titulo, 80) : "cadeia e chave conferidas"
+    );
+    const caixa = document.querySelector(".cartao-status-caixa");
+    caixa.classList.remove("status-ok", "status-aviso", "status-erro");
+    caixa.classList.add(`status-${st.nivel}`);
+  }
+  function desenharResultado() {
+    const r = resultadoAtual;
+    desenharCartoes(r);
     const caixaAlertas = $("alertas");
     caixaAlertas.replaceChildren();
     for (const v of r.validacoes) {
       if (v.nivel !== "aviso" && v.nivel !== "erro") continue;
       const alerta = el("div", `alerta ${v.nivel === "erro" ? "erro-alerta" : "aviso"}`);
-      const icone = el("span", null, ICONES[v.nivel]);
+      const icone = el("span", "alerta-icone", ICONES[v.nivel]);
       icone.setAttribute("aria-hidden", "true");
       alerta.appendChild(icone);
       const texto = el("span");
+      texto.appendChild(el("span", "sr-only", `${NIVEL_ROTULO[v.nivel]}: `));
       if (v.nivel === "erro") {
         texto.appendChild(el("strong", null, "N\xE3o instale ainda. "));
         texto.appendChild(document.createTextNode(
@@ -10576,78 +11205,13 @@ ${linhas.join("\n")}
     }
     desenharBlocos(r);
     desenharDetalhes(r);
-    if (focar) $("titulo-resultado").focus();
+    desenharExportacao(r);
+    $("extrair-outro").hidden = false;
   }
-  function desenharDetalhes(r) {
-    const dl = $("identificacao");
-    dl.replaceChildren();
-    if (r.folha) {
-      const f = r.folha;
-      const itens = [
-        ["Titular", f.titular.texto],
-        ["Emissor", f.emissor.texto],
-        ["Validade", `${dataLegivel(f.naoAntes)} at\xE9 ${dataLegivel(f.naoDepois)}${r.diasRestantes != null && r.diasRestantes >= 0 ? ` (${r.diasRestantes} dias restantes)` : ""}`],
-        ["Dom\xEDnios", [...f.sansDns, ...f.sansIp, ...f.sansOutros].join(", ") || "\u2014"],
-        ["Chave", `${f.detalheChave} \xB7 assinatura ${f.algAssinaturaNome}`],
-        ["N\xFAmero de s\xE9rie", f.serialHex, "mono"],
-        ["Fingerprint", f.fingerprintSha256, "mono"]
-      ];
-      for (const [rotulo, valor, classe] of itens) {
-        dl.appendChild(el("dt", null, rotulo));
-        dl.appendChild(el("dd", classe || null, valor));
-      }
-    }
-    const ul = $("validacoes");
-    ul.replaceChildren();
-    for (const v of r.validacoes) {
-      const li = el("li", CLASSES[v.nivel]);
-      const icone = el("span", "icone", ICONES[v.nivel]);
-      icone.setAttribute("aria-hidden", "true");
-      li.appendChild(icone);
-      const texto = el("div");
-      texto.appendChild(el("strong", null, v.titulo));
-      texto.appendChild(el("span", "detalhe", v.detalhe));
-      li.appendChild(texto);
-      ul.appendChild(li);
-    }
-    const caixaSeparados = $("blocos-separados");
-    caixaSeparados.replaceChildren();
-    if (r.blocos.cert) {
-      const detalhes = el("details", "detalhes");
-      detalhes.appendChild(el("summary", null, "Blocos separados (cert.pem e chain.pem)"));
-      const conteudo = el("div", "detalhes-corpo");
-      conteudo.appendChild(criarBloco({
-        titulo: "S\xF3 o certificado",
-        etiqueta: "cert.pem",
-        descricao: "Apenas o certificado do dom\xEDnio, sem a cadeia.",
-        conteudo: r.blocos.cert,
-        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "cert.pem"),
-        rotuloBaixar: "Baixar cert.pem"
-      }));
-      if (r.blocos.chain) {
-        conteudo.appendChild(criarBloco({
-          titulo: "S\xF3 a cadeia",
-          etiqueta: "chain.pem",
-          descricao: "Apenas a(s) intermedi\xE1ria(s), na ordem de emiss\xE3o.",
-          conteudo: r.blocos.chain,
-          nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "chain.pem"),
-          rotuloBaixar: "Baixar chain.pem"
-        }));
-      } else {
-        conteudo.appendChild(el(
-          "p",
-          "sem-intermediaria",
-          "chain.pem: n\xE3o h\xE1 intermedi\xE1rias neste arquivo."
-        ));
-      }
-      detalhes.appendChild(conteudo);
-      caixaSeparados.appendChild(detalhes);
-    }
-  }
-  function criarBloco({ titulo, etiqueta, descricao, conteudo, nomeBaixar, rotuloBaixar, segredo }) {
+  function criarBloco({ titulo, etiqueta, descricao, conteudo, nomeBaixar, rotuloBaixar, segredo, principal }) {
     const secao = el("section", "bloco" + (segredo ? " segredo" : ""));
     const topo = el("div", "bloco-topo");
-    topo.appendChild(el("h2", null, titulo));
+    topo.appendChild(el("h3", null, titulo));
     topo.appendChild(el("span", "chip", etiqueta));
     if (segredo) topo.appendChild(el("span", "chip segredo", "Segredo \u2014 n\xE3o compartilhe"));
     secao.appendChild(topo);
@@ -10659,24 +11223,351 @@ ${linhas.join("\n")}
     area.spellcheck = false;
     secao.appendChild(area);
     const acoes = el("div", "bloco-acoes");
-    const numero = titulo.startsWith("1") ? "1" : titulo.startsWith("2") ? "2" : null;
-    const rotuloCopiar = numero ? `Copiar bloco ${numero}` : `Copiar ${etiqueta}`;
-    const botaoCopiar = el("button", "botao-principal", rotuloCopiar);
+    const botaoCopiar = el("button", principal ? "botao-principal" : "botao-secundario", "Copiar");
     botaoCopiar.type = "button";
+    botaoCopiar.setAttribute("aria-label", `Copiar ${etiqueta}`);
     const retorno = el("span", "copiado-retorno");
     retorno.setAttribute("aria-live", "polite");
+    ligarCopiar(botaoCopiar, retorno, conteudo, area, etiqueta);
+    const botaoBaixar = el("button", "botao-secundario", rotuloBaixar);
+    botaoBaixar.type = "button";
+    botaoBaixar.addEventListener("click", () => baixar(nomeBaixar, conteudo, etiqueta));
+    acoes.appendChild(botaoCopiar);
+    acoes.appendChild(botaoBaixar);
+    acoes.appendChild(retorno);
+    secao.appendChild(acoes);
+    return secao;
+  }
+  function blocoAviso(titulo, etiqueta, texto, segredo) {
+    const secao = el("section", "bloco" + (segredo ? " segredo" : ""));
+    const topo = el("div", "bloco-topo");
+    topo.appendChild(el("h3", null, titulo));
+    topo.appendChild(el("span", "chip", etiqueta));
+    secao.appendChild(topo);
+    secao.appendChild(el("p", "descricao", texto));
+    return secao;
+  }
+  function desenharBlocos(r) {
+    const caixa = $("blocos");
+    caixa.replaceChildren();
+    if (r.blocos.fullchain) {
+      caixa.appendChild(criarBloco({
+        titulo: "Bloco 1 \u2014 Certificado (cadeia completa)",
+        etiqueta: "fullchain.pem",
+        descricao: "Cole no campo \u201Ccertificado\u201D do servidor. J\xE1 inclui a(s) intermedi\xE1ria(s) na ordem certa.",
+        conteudo: r.blocos.fullchain,
+        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "fullchain.pem"),
+        rotuloBaixar: "Baixar fullchain.pem",
+        principal: true
+      }));
+    } else {
+      caixa.appendChild(blocoAviso(
+        "Bloco 1 \u2014 Certificado (cadeia completa)",
+        "fullchain.pem",
+        "Este arquivo n\xE3o trouxe certificado."
+      ));
+    }
+    if (r.blocos.key) {
+      caixa.appendChild(criarBloco({
+        titulo: "Bloco 2 \u2014 Chave privada",
+        etiqueta: "key.pem",
+        descricao: "Cole no campo \u201Cchave privada\u201D. Trate como senha: n\xE3o envie por e-mail ou chat.",
+        conteudo: r.blocos.key,
+        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "key.pem"),
+        rotuloBaixar: "Baixar key.pem",
+        segredo: true
+      }));
+    } else {
+      caixa.appendChild(blocoAviso(
+        "Bloco 2 \u2014 Chave privada",
+        "key.pem",
+        "Este arquivo n\xE3o trouxe a chave privada. Pe\xE7a o .pfx completo a quem emitiu o certificado.",
+        true
+      ));
+    }
+  }
+  function desenharDetalhes(r) {
+    const corpo = $("detalhes-corpo");
+    corpo.replaceChildren();
+    const grade = el("div", "detalhes-grade");
+    const colunaId = el("div");
+    colunaId.appendChild(el("h3", null, "Identifica\xE7\xE3o"));
+    if (r.folha) {
+      const f = r.folha;
+      const dl = el("dl", "identificacao");
+      dl.id = "identificacao";
+      const itens = [
+        ["Titular", f.titular.texto],
+        ["Emissor", f.emissor.texto],
+        ["Validade", `${dataLegivel(f.naoAntes)} at\xE9 ${dataLegivel(f.naoDepois)}` + (r.diasRestantes != null && r.diasRestantes >= 0 ? ` (${r.diasRestantes} dias restantes)` : "")],
+        ["Dom\xEDnios (SAN)", [...f.sansDns, ...f.sansIp, ...f.sansOutros].join(", ") || "\u2014"],
+        ["Chave", `${f.detalheChave} \xB7 assinatura ${f.algAssinaturaNome}`],
+        ["N\xFAmero de s\xE9rie", f.serialHex, "mono"],
+        ["Fingerprint SHA-256", f.fingerprintSha256, "mono"]
+      ];
+      for (const [rotulo, valor, classe] of itens) {
+        dl.appendChild(el("dt", null, rotulo));
+        dl.appendChild(el("dd", classe || null, valor));
+      }
+      colunaId.appendChild(dl);
+      const botaoFp = el("button", "botao-secundario botao-pequeno", "Copiar fingerprint");
+      botaoFp.type = "button";
+      const retornoFp = el("span", "copiado-retorno");
+      retornoFp.setAttribute("aria-live", "polite");
+      ligarCopiar(botaoFp, retornoFp, f.fingerprintSha256, null, "Fingerprint", false);
+      colunaId.appendChild(botaoFp);
+      colunaId.appendChild(retornoFp);
+    } else {
+      colunaId.appendChild(el(
+        "p",
+        "descricao-aba",
+        "Este arquivo n\xE3o trouxe certificado para identificar."
+      ));
+    }
+    colunaId.appendChild(el("h3", null, "Cadeia montada"));
+    if (r.folha) {
+      const lista = el("ol", "cadeia-lista");
+      lista.id = "cadeia";
+      const itemFolha = el("li");
+      itemFolha.appendChild(el("span", "papel", "Folha"));
+      itemFolha.appendChild(document.createTextNode(
+        r.folha.titular.cn || r.folha.titular.texto
+      ));
+      lista.appendChild(itemFolha);
+      for (const inter of r.cadeia) {
+        const item = el("li");
+        item.appendChild(el("span", "papel", "Intermedi\xE1ria"));
+        item.appendChild(document.createTextNode(inter.titular.cn || inter.titular.texto));
+        lista.appendChild(item);
+      }
+      if (r.raizOmitida) {
+        const item = el("li");
+        item.appendChild(el("span", "papel", "Raiz omitida"));
+        item.appendChild(document.createTextNode(
+          `${r.raizOmitida.titular.cn || r.raizOmitida.titular.texto} (n\xE3o vai no fullchain)`
+        ));
+        lista.appendChild(item);
+      }
+      colunaId.appendChild(lista);
+      if (r.naoUsados.length) {
+        const aviso = el(
+          "p",
+          "descricao-aba",
+          `Fora da cadeia: ${r.naoUsados.map((c) => c.titular.cn || c.titular.texto).join(", ")}. N\xE3o entraram nos blocos.`
+        );
+        colunaId.appendChild(aviso);
+      }
+    } else {
+      colunaId.appendChild(el("p", "descricao-aba", "Sem certificado, n\xE3o h\xE1 cadeia."));
+    }
+    colunaId.appendChild(el("h3", null, "Prote\xE7\xE3o do arquivo"));
+    const protecao = el("dl", "identificacao");
+    const algoritmos = partesAtuais && partesAtuais.algoritmos.length ? partesAtuais.algoritmos.join(", ") : "sem cifra";
+    protecao.appendChild(el("dt", null, "Algoritmos"));
+    protecao.appendChild(el("dd", null, algoritmos));
+    protecao.appendChild(el("dt", null, "MAC de integridade"));
+    protecao.appendChild(el(
+      "dd",
+      null,
+      partesAtuais && partesAtuais.mac ? partesAtuais.mac : "sem MAC"
+    ));
+    if (partesAtuais && partesAtuais.legado) {
+      protecao.appendChild(el("dt", null, "Formato"));
+      const dd = el("dd");
+      dd.appendChild(el("span", "chip chip-aviso", "! legado"));
+      protecao.appendChild(dd);
+    }
+    colunaId.appendChild(protecao);
+    grade.appendChild(colunaId);
+    const colunaVal = el("div");
+    colunaVal.appendChild(el("h3", null, "Valida\xE7\xF5es"));
+    const ul = el("ul", "validacoes");
+    ul.id = "validacoes";
+    for (const v of r.validacoes) {
+      const li = el("li", CLASSES[v.nivel]);
+      const icone = el("span", "icone", ICONES[v.nivel]);
+      icone.setAttribute("aria-hidden", "true");
+      li.appendChild(icone);
+      const texto = el("div");
+      const titulo = el("strong");
+      titulo.appendChild(el("span", "sr-only", `${NIVEL_ROTULO[v.nivel]}: `));
+      titulo.appendChild(document.createTextNode(v.titulo));
+      texto.appendChild(titulo);
+      texto.appendChild(el("span", "detalhe", v.detalhe));
+      li.appendChild(texto);
+      ul.appendChild(li);
+    }
+    colunaVal.appendChild(ul);
+    grade.appendChild(colunaVal);
+    corpo.appendChild(grade);
+    corpo.appendChild(el(
+      "p",
+      "limite-honesto",
+      "Sem internet, n\xE3o d\xE1 para conferir revoga\xE7\xE3o (OCSP/CRL). Conferimos o conte\xFAdo do arquivo: senha, chave, validade, dom\xEDnios e cadeia."
+    ));
+  }
+  function desenharExportacao(r) {
+    const caixa = $("exportacao-lista");
+    caixa.replaceChildren();
+    const grade = el("div", "exportacao-grade");
+    const arquivos = [
+      {
+        nome: "fullchain.pem",
+        conteudo: r.blocos.fullchain,
+        principal: true,
+        descricao: "Certificado + cadeia. \xC9 o bloco 1 \u2014 o que a maioria dos servidores pede.",
+        motivo: "Este arquivo n\xE3o trouxe certificado."
+      },
+      {
+        nome: "key.pem",
+        conteudo: r.blocos.key,
+        segredo: true,
+        descricao: "Chave privada (segredo). Bloco 2. Apague c\xF3pias depois de instalar.",
+        motivo: "Este arquivo n\xE3o trouxe a chave privada."
+      },
+      {
+        nome: "cert.pem",
+        conteudo: r.blocos.cert,
+        descricao: "S\xF3 o certificado do dom\xEDnio, sem a cadeia.",
+        motivo: "Este arquivo n\xE3o trouxe certificado."
+      },
+      {
+        nome: "chain.pem",
+        conteudo: r.blocos.chain,
+        descricao: "S\xF3 a(s) intermedi\xE1ria(s), na ordem de emiss\xE3o.",
+        motivo: "N\xE3o h\xE1 intermedi\xE1rias neste arquivo \u2014 o fullchain j\xE1 est\xE1 completo."
+      }
+    ];
+    for (const arq of arquivos) {
+      const disponivel = Boolean(arq.conteudo);
+      const cartao = el(
+        "section",
+        "arquivo-cartao" + (arq.segredo ? " segredo" : "") + (disponivel ? "" : " indisponivel")
+      );
+      const topo = el("div", "arquivo-cartao-topo");
+      topo.appendChild(el("h3", null, arq.nome));
+      if (arq.segredo) topo.appendChild(el("span", "chip segredo", "Segredo \u2014 n\xE3o compartilhe"));
+      cartao.appendChild(topo);
+      cartao.appendChild(el("p", null, disponivel ? arq.descricao : arq.motivo));
+      if (disponivel) {
+        cartao.appendChild(el(
+          "p",
+          "tamanho",
+          `tamanho aproximado: ${tamanhoLegivel(arq.conteudo.length)}`
+        ));
+      }
+      const acoes = el("div", "bloco-acoes");
+      const botaoCopiar = el(
+        "button",
+        arq.principal ? "botao-principal" : "botao-secundario",
+        "Copiar"
+      );
+      botaoCopiar.type = "button";
+      botaoCopiar.setAttribute("aria-label", `Copiar ${arq.nome}`);
+      botaoCopiar.disabled = !disponivel;
+      const retorno = el("span", "copiado-retorno");
+      retorno.setAttribute("aria-live", "polite");
+      if (disponivel) ligarCopiar(botaoCopiar, retorno, arq.conteudo, null, arq.nome);
+      const botaoBaixar = el("button", "botao-secundario", `Baixar ${arq.nome}`);
+      botaoBaixar.type = "button";
+      botaoBaixar.disabled = !disponivel;
+      if (disponivel) {
+        botaoBaixar.addEventListener("click", () => baixar(
+          nomeArquivoSeguro(r.dominioPrincipal, arq.nome),
+          arq.conteudo,
+          arq.nome
+        ));
+      }
+      acoes.appendChild(botaoCopiar);
+      acoes.appendChild(botaoBaixar);
+      acoes.appendChild(retorno);
+      cartao.appendChild(acoes);
+      grade.appendChild(cartao);
+    }
+    caixa.appendChild(grade);
+  }
+  function desenharHistorico() {
+    const caixa = $("historico-lista");
+    caixa.replaceChildren();
+    $("aba-historico").textContent = historico.length ? `Hist\xF3rico da sess\xE3o \xB7 ${historico.length}` : "Hist\xF3rico da sess\xE3o";
+    $("limpar-historico").disabled = historico.length === 0;
+    if (!historico.length) {
+      caixa.appendChild(estadoVazio("Nenhuma extra\xE7\xE3o nesta sess\xE3o ainda."));
+      return;
+    }
+    const rolagem = el("div", "historico-rolagem");
+    const tabela = el("table", "historico-tabela");
+    const cabecalho = el("thead");
+    const linhaCab = el("tr");
+    for (const titulo of ["Hora", "Arquivo", "Dom\xEDnio", "Validade", "Intermedi\xE1rias", "Status"]) {
+      const th = el("th", null, titulo);
+      th.scope = "col";
+      linhaCab.appendChild(th);
+    }
+    cabecalho.appendChild(linhaCab);
+    tabela.appendChild(cabecalho);
+    const corpoTabela = el("tbody");
+    for (const item of historico) {
+      const linha = el("tr");
+      linha.appendChild(el("td", "mono", item.hora));
+      linha.appendChild(el("td", "mono", item.arquivo));
+      linha.appendChild(el("td", "mono", item.dominio));
+      linha.appendChild(el("td", "mono", item.validade));
+      linha.appendChild(el("td", null, item.intermediarias));
+      const tdStatus = el("td");
+      const classeChip = item.nivel === "ok" ? "chip-ok" : item.nivel === "aviso" ? "chip-aviso" : "chip-erro";
+      tdStatus.appendChild(el(
+        "span",
+        `chip ${classeChip}`,
+        `${ICONES[item.nivel]} ${item.statusTexto}`
+      ));
+      linha.appendChild(tdStatus);
+      corpoTabela.appendChild(linha);
+    }
+    tabela.appendChild(corpoTabela);
+    rolagem.appendChild(tabela);
+    caixa.appendChild(rolagem);
+  }
+  $("limpar-historico").addEventListener("click", () => {
+    historico.length = 0;
+    desenharHistorico();
+    registrar("Hist\xF3rico da sess\xE3o limpo.");
+    status.textContent = "Hist\xF3rico da sess\xE3o limpo.";
+  });
+  for (const botao of document.querySelectorAll(".copiar-comando")) {
+    const cartao = botao.closest(".comando-cartao");
+    const comando = cartao ? cartao.querySelector("code").textContent : "";
+    const retorno = el("span", "copiado-retorno");
+    retorno.setAttribute("aria-live", "polite");
+    botao.after(retorno);
+    ligarCopiar(botao, retorno, comando, null, "Comando", false);
+  }
+  var caixasChecklist = [...document.querySelectorAll('#checklist input[type="checkbox"]')];
+  function atualizarChecklist() {
+    const marcadas = caixasChecklist.filter((c) => c.checked).length;
+    $("checklist-progresso").textContent = `${marcadas} de ${caixasChecklist.length}`;
+  }
+  for (const caixa of caixasChecklist) caixa.addEventListener("change", atualizarChecklist);
+  $("desmarcar-tudo").addEventListener("click", () => {
+    for (const caixa of caixasChecklist) caixa.checked = false;
+    atualizarChecklist();
+    status.textContent = "Checklist desmarcado.";
+  });
+  function ligarCopiar(botao, retorno, texto, area, rotulo, registrarLog = true) {
+    const rotuloOriginal = botao.textContent;
     let temporizador = null;
-    botaoCopiar.addEventListener("click", async () => {
-      const ok = await copiarTexto(conteudo, area);
+    botao.addEventListener("click", async () => {
+      const ok = await copiarTexto(texto, area);
       clearTimeout(temporizador);
       if (ok) {
         retorno.textContent = "";
-        botaoCopiar.textContent = "Copiado \u2713";
-        botaoCopiar.classList.add("copiado-ok");
-        status.textContent = `${titulo} copiado.`;
+        botao.textContent = "Copiado \u2713";
+        botao.classList.add("copiado-ok");
+        status.textContent = `${rotulo} copiado.`;
+        if (registrarLog) registrar(`${rotulo} copiado.`);
         temporizador = setTimeout(() => {
-          botaoCopiar.textContent = rotuloCopiar;
-          botaoCopiar.classList.remove("copiado-ok");
+          botao.textContent = rotuloOriginal;
+          botao.classList.remove("copiado-ok");
         }, 2500);
       } else {
         retorno.textContent = "Selecione o texto e copie com Ctrl+C";
@@ -10686,51 +11577,6 @@ ${linhas.join("\n")}
         }, 4e3);
       }
     });
-    const botaoBaixar = el("button", "botao-secundario", rotuloBaixar);
-    botaoBaixar.type = "button";
-    botaoBaixar.addEventListener("click", () => baixar(nomeBaixar, conteudo));
-    acoes.appendChild(botaoCopiar);
-    acoes.appendChild(botaoBaixar);
-    acoes.appendChild(retorno);
-    secao.appendChild(acoes);
-    return secao;
-  }
-  function desenharBlocos(r) {
-    const caixa = $("blocos");
-    caixa.replaceChildren();
-    if (r.blocos.fullchain) {
-      caixa.appendChild(criarBloco({
-        titulo: "1 \xB7 Certificado",
-        etiqueta: "fullchain.pem",
-        descricao: "Cole no campo \u201Ccertificado\u201D do servidor.",
-        conteudo: r.blocos.fullchain,
-        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "fullchain.pem"),
-        rotuloBaixar: "Baixar fullchain.pem"
-      }));
-    }
-    if (r.blocos.key) {
-      caixa.appendChild(criarBloco({
-        titulo: "2 \xB7 Chave privada",
-        etiqueta: "key.pem",
-        descricao: "Cole no campo \u201Cchave privada\u201D. Trate como senha.",
-        conteudo: r.blocos.key,
-        nomeBaixar: nomeArquivoSeguro(r.dominioPrincipal, "key.pem"),
-        rotuloBaixar: "Baixar key.pem",
-        segredo: true
-      }));
-    } else if (r.blocos.fullchain) {
-      const aviso = el("section", "bloco segredo");
-      const topo = el("div", "bloco-topo");
-      topo.appendChild(el("h2", null, "2 \xB7 Chave privada"));
-      topo.appendChild(el("span", "chip", "key.pem"));
-      aviso.appendChild(topo);
-      aviso.appendChild(el(
-        "p",
-        "descricao",
-        "Este arquivo n\xE3o trouxe a chave privada. Pe\xE7a o .pfx completo a quem emitiu o certificado."
-      ));
-      caixa.appendChild(aviso);
-    }
   }
   async function copiarTexto(texto, area) {
     try {
@@ -10740,16 +11586,24 @@ ${linhas.join("\n")}
       }
       throw new Error("clipboard indispon\xEDvel");
     } catch {
+      const alvo = area || document.createElement("textarea");
       try {
-        area.focus();
-        area.select();
+        if (!area) {
+          alvo.value = texto;
+          alvo.className = "sr-only";
+          document.body.appendChild(alvo);
+        }
+        alvo.focus();
+        alvo.select();
         return document.execCommand("copy");
       } catch {
         return false;
+      } finally {
+        if (!area) alvo.remove();
       }
     }
   }
-  function baixar(nome, conteudo) {
+  function baixar(nome, conteudo, rotulo) {
     const blob = new Blob([conteudo], { type: "application/x-pem-file" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -10759,9 +11613,14 @@ ${linhas.join("\n")}
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4e3);
+    registrar(`${rotulo} baixado \u2014 apague a c\xF3pia ap\xF3s instalar.`);
     status.textContent = `${nome} baixado. Lembre de apagar a c\xF3pia depois de instalar.`;
   }
-  mostrarPainel(painelArquivo);
+  desenharVazio();
+  desenharHistorico();
+  atualizarChecklist();
+  ativarAba("extracao");
+  registrar("Pronto. Aguardando arquivo .pfx/.p12.");
 })();
 </script>
 </body>
