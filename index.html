@@ -623,7 +623,7 @@
       <ul class="proof-grid">
         <li><b>2 anos e 5 meses</b><span>cloud na TOTVS</span></li>
         <li><b>Linux pleno</b><span>operação em produção</span></li>
-        <li><b>7 projetos</b><span>ciclo DevOps + ferramentas</span></li>
+        <li><b>8 projetos</b><span>ciclo DevOps + ferramentas</span></li>
         <li><b>111/111</b><span>testes locais aprovados</span></li>
         <li><b>4 runbooks</b><span>um por alerta</span></li>
       </ul>
@@ -634,7 +634,7 @@
       <dl>
         <div><dt>Alvo</dt><dd>Cloud/DevOps<span>vagas remotas na LatAm</span></dd></div>
         <div><dt>Experiência</dt><dd>TOTVS · 2 anos e 5 meses<span>serviço cloud · Linux pleno</span></dd></div>
-        <div><dt>Prova</dt><dd>7 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
+        <div><dt>Prova</dt><dd>8 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
         <div><dt>Base</dt><dd>Brasil · UTC−3<span>pipeline, Kubernetes, observabilidade, backup</span></dd></div>
       </dl>
     </div>
@@ -646,7 +646,7 @@
       <div class="sec-head reveal">
         <p class="sec-tag">01 · projetos devops</p>
         <h2>DevOps: Build → Ship → Run → Protect</h2>
-        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto e o Sentinela Ops nasceram de dores reais da operação cloud.</p>
+        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops e a automação de certificado do PIMS nasceram de dores reais da operação cloud.</p>
       </div>
 
       <div class="devops-flow reveal" role="img" aria-label="Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.">
@@ -757,6 +757,20 @@
           </ul>
           <div class="pf-tags"><span>Python</span><span>monitoramento</span><span>incidentes</span><span>anti-SSRF</span><span>Prometheus</span></div>
           <a class="repo-link" href="https://carlloscabrall.github.io/sentinela-ops/" target="_blank" rel="noopener noreferrer" aria-label="Ver demonstração do Sentinela Ops (dados fictícios, somente leitura)">Ver demonstração <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card devops-card reveal d1">
+          <div class="devops-top"><span class="stage-pill">Automação · operação real</span><span class="test-badge">validado em ticket real</span></div>
+          <h3>Automação de certificado PIMS — do manual a um comando</h3>
+          <p class="repo mono">automacao-certificado-pims</p>
+          <p class="result">Importar o certificado público do Protheus no truststore cacerts do PIMS Connector era baixar pelo navegador, transferir por WinSCP e montar o keytool na mão. Virou um comando interativo em Bash no servidor.</p>
+          <ul class="judge">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Raciocínio: se a URL do web service já entrega o certificado público, o script pode obtê-lo direto do endpoint — sem navegador, sem WinSCP e sem arquivo solto no servidor</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Um comando pergunta só o nome do cliente (rótulo do chamado) e a URL do web service, valida certificado, hostname e fingerprint e mostra o resumo antes de mexer em qualquer coisa</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Segurança em camadas: dry-run automático, confirmação explícita, backup datado do cacerts, validação pós-importação, log de auditoria e rollback pelo backup — sem reiniciar o serviço</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Validado por mim num ticket real e compartilhado com o meu time; no fim, entrega um bloco pronto para colar no chamado</li>
+          </ul>
+          <div class="pf-tags"><span>Bash</span><span>Linux</span><span>keytool</span><span>cacerts</span><span>TLS</span><span>automação</span></div>
+          <a class="repo-link" href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/automacao-certificado-pims" target="_blank" rel="noopener noreferrer" aria-label="Ver a automação de certificado PIMS no GitHub (scripts e README)">Ver scripts e README <span aria-hidden="true">↗</span></a>
         </article>
       </div>
 
@@ -1029,6 +1043,7 @@
       <li><strong><a href="https://github.com/CarllosCabrall/backup-guardian-projeto-Protect" target="_blank" rel="noopener noreferrer">backup-guardian</a></strong> — backup e disaster recovery em Python e Bash, restore provado por hash em drill automatizado; módulo Terraform para o destino (exemplo AWS S3 desenhado, validação pendente, nunca aplicado) · 36 testes</li>
       <li><strong><a href="https://carlloscabrall.github.io/pfx-pronto/" target="_blank" rel="noopener noreferrer">PFX Pronto</a></strong> — ferramenta 100% local no navegador que extrai fullchain + chave privada de certificado .pfx com senha, sem enviar arquivo nem senha para a internet</li>
       <li><strong><a href="https://carlloscabrall.github.io/sentinela-ops/" target="_blank" rel="noopener noreferrer">Sentinela Ops</a></strong> — monitoramento externo de disponibilidade de URLs (status HTTP, latência por fase, certificado, incidentes com linha do tempo e proteção anti-SSRF); demonstração pública somente leitura com dados fictícios</li>
+      <li><strong><a href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/automacao-certificado-pims" target="_blank" rel="noopener noreferrer">Automação de certificado PIMS</a></strong> — comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time</li>
         <li>Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado.</li>
     </ul>
 
@@ -1256,6 +1271,7 @@
       {b:"lgtm-observability-lab - Prometheus, Grafana, Loki and Alertmanager via Docker Compose, RED dashboard and a runbook per alert · 20 tests · github.com/CarllosCabrall/lgtm-observability-lab-projeto-Run"},
       {b:"backup-guardian - backup and disaster recovery in Python and Bash, hash-proven restore in an automated drill; Terraform module for the target (AWS S3 example designed, validation pending, never applied) · 36 tests · github.com/CarllosCabrall/backup-guardian-projeto-Protect"},
       {b:"AssetWatch - full-stack expiry monitoring for TLS certificates, domains, URLs and licenses (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, Argo CD GitOps, SLO burn-rate alerts, supply chain) · 47 backend tests · github.com/CarllosCabrall/AssetWatch"},
+      {b:"PIMS certificate automation - interactive Bash command that imports the Protheus public certificate into the PIMS Connector cacerts truststore (dry-run, fingerprint check, dated backup, rollback and audit log), replacing the manual browser/WinSCP/keytool process; validated on a real ticket and shared with my team - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/automacao-certificado-pims)"},
       {b:"Method: 111/111 local tests (Level 1) passed independent review; Level 2 validation (Docker/Helm/Terraform) is still to be run on my machine; no production deployment is claimed."},
       {h:"Product - Nexo"},
       {p:"Mobile-first personal finance system (my own product, in development and testing): fast entry, vault with savings pots, recurring bills, limits, credit card, due-date alerts, bank statement import, invite-only login with per-user data isolation, export to spreadsheet and PDF. Architecture: installable web app (PWA), API/server, SQLite database."},
@@ -1288,6 +1304,7 @@
       {b:"lgtm-observability-lab - Prometheus, Grafana, Loki e Alertmanager via Docker Compose, dashboard RED e runbook por alerta · 20 testes · github.com/CarllosCabrall/lgtm-observability-lab-projeto-Run"},
       {b:"backup-guardian - backup e disaster recovery em Python e Bash, restore provado por hash em drill automatizado; módulo Terraform para o destino (exemplo AWS S3 desenhado, validação pendente, nunca aplicado) · 36 testes · github.com/CarllosCabrall/backup-guardian-projeto-Protect"},
       {b:"AssetWatch - monitoramento full stack de vencimentos de certificados TLS, domínios, URLs e licenças (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, GitOps Argo CD, SLO/burn rate, supply chain) · 47 testes backend · github.com/CarllosCabrall/AssetWatch"},
+      {b:"Automação de certificado PIMS - comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, conferência de fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/automacao-certificado-pims)"},
       {b:"Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado."},
       {h:"Produto - Nexo"},
       {p:"Sistema de controle financeiro pessoal mobile-first (produto próprio, em desenvolvimento e teste): lançamento rápido, cofre com caixinhas, contas recorrentes, limites, cartão, avisos de vencimento, importação de extrato bancário, login por convite com dados isolados por usuário, exportação para planilha e PDF. Arquitetura: aplicação web instalável (PWA), API/servidor, banco de dados SQLite."},
@@ -1423,12 +1440,12 @@
     "Ver projetos DevOps":"View DevOps projects","Baixar currículo":"Download résumé",
     "2 anos e 5 meses":"2 years 5 months","cloud na TOTVS":"cloud at TOTVS",
     "Linux pleno":"Linux, mid-level","operação em produção":"production operations",
-    "7 projetos":"7 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
+    "8 projetos":"8 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
     "testes locais aprovados":"local tests passing",
     "4 runbooks":"4 runbooks","um por alerta":"one per alert",
     "01 · projetos devops":"01 · devops projects",
-    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto e o Sentinela Ops nasceram de dores reais da operação cloud.":
-      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto and Sentinela Ops came from real cloud-operations pain points.",
+    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops e a automação de certificado do PIMS nasceram de dores reais da operação cloud.":
+      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto, Sentinela Ops and the PIMS certificate automation came from real cloud-operations pain points.",
     "CI/CD e imagem":"CI/CD and image","Kubernetes com Helm":"Kubernetes with Helm",
     "Métricas, logs e alertas":"Metrics, logs and alerts","Backup e recuperação":"Backup and recovery",
     "28 testes":"28 tests","27 testes":"27 tests","20 testes":"20 tests","36 testes":"36 tests",
@@ -1607,7 +1624,7 @@
     "Resumo em 30 segundos":"30-second summary","Alvo":"Target","Prova":"Proof","Base":"Based in",
     "vagas remotas na LatAm":"remote roles across LatAm",
     "serviço cloud · Linux pleno":"cloud service · mid-level Linux",
-    "7 projetos publicados":"7 published projects",
+    "8 projetos publicados":"8 published projects",
     "111/111 testes locais · Nexo em teste":"111/111 local tests · Nexo in testing",
     "pipeline, Kubernetes, observabilidade, backup":"pipelines, Kubernetes, observability, backups",
     "Monitoramento":"Monitoring","66+23 testes":"66+23 tests",
@@ -1626,6 +1643,23 @@
     "Ver demonstração":"View demo",
     "— monitoramento externo de disponibilidade de URLs (status HTTP, latência por fase, certificado, incidentes com linha do tempo e proteção anti-SSRF); demonstração pública somente leitura com dados fictícios":
       "— external URL uptime monitoring (HTTP status, per-phase latency, certificates, incidents with timeline and anti-SSRF protection); public read-only demo with fictional data",
+    "Automação · operação real":"Automation · real operations","validado em ticket real":"validated on a real ticket",
+    "Automação de certificado PIMS — do manual a um comando":"PIMS certificate automation — from manual steps to one command",
+    "Importar o certificado público do Protheus no truststore cacerts do PIMS Connector era baixar pelo navegador, transferir por WinSCP e montar o keytool na mão. Virou um comando interativo em Bash no servidor.":
+      "Importing the Protheus public certificate into the PIMS Connector cacerts truststore used to mean downloading it in the browser, transferring it over WinSCP and hand-building the keytool command. Now it is one interactive Bash command on the server.",
+    "Raciocínio: se a URL do web service já entrega o certificado público, o script pode obtê-lo direto do endpoint — sem navegador, sem WinSCP e sem arquivo solto no servidor":
+      "Reasoning: if the web service URL already serves the public certificate, the script can fetch it straight from the endpoint — no browser, no WinSCP and no loose file on the server",
+    "Um comando pergunta só o nome do cliente (rótulo do chamado) e a URL do web service, valida certificado, hostname e fingerprint e mostra o resumo antes de mexer em qualquer coisa":
+      "One command asks only for the customer name (a label for the ticket) and the web service URL, validates the certificate, hostname and fingerprint, and shows a summary before touching anything",
+    "Segurança em camadas: dry-run automático, confirmação explícita, backup datado do cacerts, validação pós-importação, log de auditoria e rollback pelo backup — sem reiniciar o serviço":
+      "Layered safety: automatic dry-run, explicit confirmation, dated cacerts backup, post-import validation, audit log and rollback from the backup — with no service restart",
+    "Validado por mim num ticket real e compartilhado com o meu time; no fim, entrega um bloco pronto para colar no chamado":
+      "Validated by me on a real ticket and shared with my team; at the end it hands over a ready-to-paste block for the ticket",
+    "automação":"automation",
+    "Ver scripts e README":"View scripts and README",
+    "Automação de certificado PIMS":"PIMS certificate automation",
+    "— comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time":
+      "— interactive Bash command that imports the Protheus public certificate into the PIMS Connector cacerts truststore (dry-run, fingerprint, dated backup, rollback and audit log), replacing the manual browser, WinSCP and keytool process; validated on a real ticket and shared with my team",
     "Projetos":"Projects","Currículo":"Résumé","TOTVS · 2 anos e 5 meses":"TOTVS · 2 years 5 months","Brasil · UTC−3":"Brazil · UTC−3"
   };
   var ATTRS = {
@@ -1648,6 +1682,7 @@
     "Ver demo ao vivo do AssetWatch":"View the AssetWatch live demo",
     "Abrir o PFX Pronto (extração 100% local no navegador)":"Open PFX Pronto (100% local in-browser extraction)",
     "Ver demonstração do Sentinela Ops (dados fictícios, somente leitura)":"View the Sentinela Ops demo (fictional data, read-only)",
+    "Ver a automação de certificado PIMS no GitHub (scripts e README)":"View the PIMS certificate automation on GitHub (scripts and README)",
     "Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.":
       "Pulse API flow: Build with pulse-api-cicd, Ship with pulse-api-helm-chart, Run with lgtm-observability-lab and Protect with backup-guardian."
   };
