@@ -13,7 +13,17 @@
     --border:#24344f; --text:#e8eef7; --muted:#aebdd2; --accent:#2dd4ee;
     --accent-ink:#06202a; --ok:#3ddc97; --warn:#fbbf24; --radius:16px;
     --sidebar-w:248px;
+    --violet:#a78bfa; --violet-ink:#1a0b33; --ok-ink:#04241a;
+    --border-soft:rgba(120,150,195,.16);
+    --ease-out:cubic-bezier(.22,1,.36,1);
+    --ease-spring:cubic-bezier(.34,1.4,.64,1);
+    --t-fast:160ms; --t-med:240ms; --t-slow:360ms;
+    --shadow-rest:0 1px 2px rgba(0,0,0,.28),0 10px 28px -12px rgba(2,6,16,.55),inset 0 1px 0 rgba(255,255,255,.04);
   }
+  /* Cor por projeto (ícone/borda/brilho/botão; texto segue --text/--muted) */
+  [data-project]{--c:#2dd4ee; --c-rgb:45,212,238; --c-ink:#06202a}
+  [data-project="pfx-pronto"]{--c:var(--violet); --c-rgb:167,139,250; --c-ink:var(--violet-ink)}
+  [data-project="sentinela-ops"]{--c:var(--ok); --c-rgb:61,220,151; --c-ink:var(--ok-ink)}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
@@ -22,12 +32,48 @@
     line-height:1.55;
   }
   a{color:var(--accent)}
-  :focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:6px}
+  h1,h2{letter-spacing:-.02em}
+  :focus-visible{
+    outline:3px solid var(--accent); outline-offset:2px; border-radius:6px;
+    box-shadow:0 0 0 6px rgba(45,212,238,.22);
+  }
+  [data-project] :focus-visible,.nav-link[data-project]:focus-visible{
+    outline-color:var(--c); box-shadow:0 0 0 6px rgba(var(--c-rgb),.25);
+  }
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
   .skip{
     position:absolute; left:-9999px; top:0; background:var(--accent); color:var(--accent-ink);
     padding:.6rem 1rem; font-weight:700; z-index:50;
   }
   .skip:focus{left:.5rem; top:.5rem}
+
+  /* ---------- Fundo tech sutil (decorativo) ---------- */
+  .bg-decor{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .bg-decor::before{ /* grade 44px com máscara radial */
+    content:""; position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(90,130,190,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(90,130,190,.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 72% at 66% 0%,#000 28%,transparent 76%);
+    mask-image:radial-gradient(ellipse 90% 72% at 66% 0%,#000 28%,transparent 76%);
+  }
+  .bg-decor::after{ /* aurora ciano/violeta fraca */
+    content:""; position:absolute; inset:-18%;
+    background:
+      radial-gradient(560px 380px at 82% 4%,rgba(45,212,238,.10),transparent 70%),
+      radial-gradient(640px 460px at 8% 96%,rgba(167,139,250,.09),transparent 70%);
+    animation:aurora 18s ease-in-out infinite alternate;
+  }
+  @keyframes aurora{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,2%,0) scale(1.05)}}
+  .bg-nodes{position:absolute; top:22px; right:30px; width:264px; max-width:34vw; opacity:.55}
+  .bg-nodes .wire{stroke:rgba(120,160,220,.35); stroke-width:1.4}
+  .bg-node{transform-box:fill-box; transform-origin:center; animation:node-pulse 3.2s ease-in-out infinite}
+  .bg-node.n2{animation-delay:.7s} .bg-node.n3{animation-delay:1.4s} .bg-node.n4{animation-delay:2.1s}
+  @keyframes node-pulse{0%,100%{transform:scale(1); opacity:.65}50%{transform:scale(1.45); opacity:1}}
 
   /* ---------- Sidebar ---------- */
   .sidebar{
@@ -36,79 +82,160 @@
     border-right:1px solid var(--border);
     display:flex; flex-direction:column; padding:1.25rem 1rem; gap:1.5rem;
   }
+  .sidebar::before{ /* fio de luz no topo */
+    content:""; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(45,212,238,.75),rgba(167,139,250,.75),rgba(61,220,151,.75),transparent);
+  }
   .brand{display:flex; align-items:center; gap:.7rem; padding:.25rem .35rem}
   .brand svg{flex:none}
-  .brand strong{display:block; font-size:1.08rem; letter-spacing:.01em}
+  .brand strong{display:block; font-size:1.08rem; letter-spacing:-.02em}
   .brand span{display:block; color:var(--muted); font-size:.78rem}
+  .logo-node{animation:logo-pulse 2.4s ease-in-out infinite}
+  .logo-node.n2{animation-delay:.4s} .logo-node.n3{animation-delay:.8s}
+  @keyframes logo-pulse{0%,100%{opacity:.55}50%{opacity:1}}
   nav ul{list-style:none; margin:0; padding:0; display:grid; gap:.35rem}
   .nav-link{
+    position:relative; overflow:hidden; isolation:isolate;
     display:flex; align-items:center; gap:.75rem; padding:.72rem .8rem;
     border-radius:12px; color:var(--muted); text-decoration:none; font-weight:600;
-    border:1px solid transparent; transition:background .18s ease,color .18s ease;
+    border:1px solid transparent;
+    transition:background var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out),
+      border-color var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out);
   }
-  .nav-link svg{flex:none}
-  .nav-link:hover{background:var(--surface); color:var(--text)}
+  .nav-link svg{flex:none; transition:transform var(--t-med) var(--ease-spring),color var(--t-fast) var(--ease-out)}
+  .nav-link::before{ /* barra do item ativo */
+    content:""; position:absolute; left:0; top:18%; bottom:18%; width:3px; border-radius:3px;
+    background:var(--c); box-shadow:0 0 12px rgba(var(--c-rgb),.85);
+    transform:scaleY(0); transform-origin:center;
+    transition:transform 280ms var(--ease-spring);
+  }
+  .nav-link::after{ /* varredura de luz no hover */
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(105deg,transparent 32%,rgba(var(--c-rgb),.16) 50%,transparent 68%);
+    transform:translateX(-110%); transition:transform 550ms var(--ease-out);
+  }
   .nav-link[aria-current="page"]{
-    background:var(--surface-2); color:var(--text); border-color:var(--border);
-    box-shadow:inset 3px 0 0 var(--accent);
+    background:linear-gradient(90deg,rgba(var(--c-rgb),.17),rgba(var(--c-rgb),.045));
+    color:var(--text); border-color:rgba(var(--c-rgb),.38);
   }
+  .nav-link[aria-current="page"]::before{transform:scaleY(1)}
+  .nav-link[aria-current="page"] svg{color:var(--c)}
+  .nav-link:active,.btn:active,.btn-ghost:active{transform:scale(.985)}
   .sidebar-note{
     margin-top:auto; color:var(--muted); font-size:.78rem;
-    border-top:1px solid var(--border); padding-top:1rem;
+    border-top:1px solid var(--border-soft); padding-top:1rem;
   }
 
   /* ---------- Main ---------- */
-  main{margin-left:var(--sidebar-w); min-height:100dvh; display:flex; flex-direction:column}
+  main{margin-left:var(--sidebar-w); min-height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1}
   .topbar{
+    position:sticky; top:0; z-index:15;
     display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;
-    padding:1.1rem clamp(1rem,3vw,2.25rem); border-bottom:1px solid var(--border);
-    background:rgba(17,28,48,.55);
+    padding:1.1rem clamp(1rem,3vw,2.25rem); border-bottom:1px solid var(--border-soft);
+    background:rgba(12,19,34,.88);
+    -webkit-backdrop-filter:blur(14px) saturate(1.35);
+    backdrop-filter:blur(14px) saturate(1.35);
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .topbar{background:rgba(17,28,48,.97)}
   }
   .topbar h1{font-size:1.25rem; margin:0}
   .topbar p{margin:.15rem 0 0; color:var(--muted); font-size:.9rem}
+  .title-enter{animation:title-in 240ms var(--ease-out) backwards}
+  @keyframes title-in{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
   .badge{
     display:inline-flex; align-items:center; gap:.45rem; flex:none;
     border:1px solid var(--border); border-radius:999px; padding:.32rem .8rem;
     color:var(--muted); font-size:.8rem; background:var(--surface);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums;
   }
-  .badge::before{content:""; width:.5rem; height:.5rem; border-radius:50%; background:var(--warn)}
+  .badge::before{
+    content:""; width:.5rem; height:.5rem; border-radius:50%; background:var(--warn);
+    animation:ring-warn 2.6s ease-out infinite;
+  }
+  @keyframes ring-warn{0%{box-shadow:0 0 0 0 rgba(251,191,36,.45)}70%,100%{box-shadow:0 0 0 7px rgba(251,191,36,0)}}
   .content{padding:clamp(1rem,3vw,2.25rem); width:100%; max-width:1180px; margin:0 auto; flex:1; display:flex; flex-direction:column}
   [hidden]{display:none !important}
   main:focus,#page-title:focus{outline:none}
+  .view-enter{animation:view-in 320ms var(--ease-out) backwards}
+  @keyframes view-in{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+
+  /* Entrada em cascata (estado inicial só com JS: html.js) */
+  html.js .reveal:not(.is-visible){opacity:0; transform:translateY(14px)}
+  html.js .reveal.is-visible{animation:reveal-in var(--t-slow) var(--ease-out) var(--d,0ms) backwards}
+  @keyframes reveal-in{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
 
   /* Status strip */
   .status{
     display:flex; flex-wrap:wrap; gap:.6rem 2rem; align-items:center;
-    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--border-soft); border-radius:var(--radius);
+    box-shadow:var(--shadow-rest);
     padding:1rem 1.25rem; margin-bottom:1.5rem;
   }
-  .status .dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--ok);display:inline-block;margin-right:.5rem}
+  .status .dot{
+    width:.65rem;height:.65rem;border-radius:50%;background:var(--ok);display:inline-block;margin-right:.5rem;
+    animation:ring-ok 2.6s ease-out infinite;
+  }
+  @keyframes ring-ok{0%{box-shadow:0 0 0 0 rgba(61,220,151,.5)}70%,100%{box-shadow:0 0 0 8px rgba(61,220,151,0)}}
   .status strong{font-size:1rem}
   .status span{color:var(--muted); font-size:.9rem}
+  .status .last-check{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums;
+  }
 
   /* Cards */
   .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:1.25rem}
   .card{
+    position:relative; isolation:isolate; overflow:hidden;
     background:linear-gradient(180deg,var(--surface-2),var(--surface));
-    border:1px solid var(--border); border-radius:var(--radius); padding:1.4rem;
+    border:1px solid var(--border-soft); border-radius:var(--radius); padding:1.4rem;
+    box-shadow:var(--shadow-rest);
     display:flex; flex-direction:column; gap:.9rem;
+    transition:transform var(--t-med) var(--ease-out),border-color var(--t-med) var(--ease-out),
+      box-shadow var(--t-med) var(--ease-out);
+  }
+  .card>*{position:relative; z-index:1}
+  .card::before{ /* fio de gradiente no topo */
+    content:""; position:absolute; top:0; left:0; right:0; height:2px; z-index:2;
+    background:linear-gradient(90deg,transparent,var(--c),transparent);
+    transform:scaleX(0); transform-origin:left;
+    transition:transform 420ms var(--ease-out);
+  }
+  .card::after{ /* spotlight que segue o mouse (--mx/--my via JS) */
+    content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--c-rgb),.14),transparent 70%);
+    transition:opacity var(--t-med) var(--ease-out);
   }
   .card .icon{
     width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
-    background:rgba(45,212,238,.12); color:var(--accent); border:1px solid var(--border);
+    background:rgba(var(--c-rgb),.12); color:var(--c); border:1px solid rgba(var(--c-rgb),.35);
+    transition:transform var(--t-med) var(--ease-spring),box-shadow var(--t-med) var(--ease-out);
   }
   .card h2{margin:0; font-size:1.15rem}
   .card p{margin:0; color:var(--muted)}
   .numbers{display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-top:auto}
-  .numbers div{background:rgba(8,16,30,.55); border:1px solid var(--border); border-radius:12px; padding:.6rem .5rem; text-align:center}
-  .numbers b{display:block; font-size:1.05rem}
+  .numbers div{background:rgba(8,16,30,.55); border:1px solid var(--border-soft); border-radius:12px; padding:.6rem .5rem; text-align:center}
+  .numbers b{
+    display:block; font-size:1.05rem; font-variant-numeric:tabular-nums;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
   .numbers small{color:var(--muted); font-size:.7rem; line-height:1.3; display:block}
   .btn{
+    position:relative; overflow:hidden; isolation:isolate;
     display:inline-flex; justify-content:center; align-items:center; gap:.5rem;
-    background:var(--accent); color:var(--accent-ink); font-weight:700; text-decoration:none;
-    border-radius:12px; padding:.75rem 1rem; transition:filter .18s ease;
+    background:linear-gradient(135deg,rgba(255,255,255,.20),transparent 55%),var(--c);
+    color:var(--c-ink); font-weight:700; text-decoration:none;
+    border-radius:12px; padding:.75rem 1rem;
+    transition:transform var(--t-fast) var(--ease-out),filter var(--t-fast) var(--ease-out),
+      box-shadow var(--t-med) var(--ease-out);
   }
-  .btn:hover{filter:brightness(1.1)}
+  .btn::after{ /* shine sweep */
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);
+    transform:translateX(-120%); transition:transform 550ms var(--ease-out);
+  }
+  .btn-arrow{transition:transform var(--t-med) var(--ease-spring)}
   .foot{color:var(--muted); font-size:.82rem; margin-top:1.75rem}
 
   /* Project pages (iframe) */
@@ -119,26 +246,72 @@
     display:inline-flex; align-items:center; gap:.45rem; flex:none;
     border:1px solid var(--border); border-radius:12px; padding:.6rem .95rem;
     color:var(--text); text-decoration:none; font-weight:600; background:var(--surface);
+    transition:border-color var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out),box-shadow var(--t-med) var(--ease-out);
   }
-  .btn-ghost:hover{border-color:var(--accent)}
   .frame-wrap{
     position:relative; flex:1; min-height:65dvh;
-    border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--surface);
+    border:1px solid var(--border-soft); border-radius:var(--radius); overflow:hidden;
+    background:var(--surface); box-shadow:var(--shadow-rest);
   }
-  .frame-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+  .frame-wrap iframe{
+    position:absolute; inset:0; width:100%; height:100%; border:0;
+    opacity:0; transition:opacity var(--t-slow) var(--ease-out);
+  }
+  .frame-wrap iframe.is-loaded{opacity:1}
   .loading{
     position:absolute; inset:0; display:grid; place-items:center; gap:.8rem; text-align:center;
-    color:var(--muted); background:var(--surface); z-index:2; padding:1rem;
+    color:var(--muted); background:var(--surface); z-index:2; padding:1rem; overflow:hidden;
   }
+  .loading::before{ /* shimmer */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(105deg,transparent 35%,rgba(120,160,220,.10) 50%,transparent 65%);
+    transform:translateX(-100%); animation:shimmer 1.6s var(--ease-out) infinite;
+  }
+  @keyframes shimmer{to{transform:translateX(100%)}}
+  .loading>*{position:relative; z-index:1}
   .spinner{
     width:38px;height:38px;border-radius:50%;margin:0 auto;
-    border:4px solid var(--border); border-top-color:var(--accent);
+    border:4px solid var(--border); border-top-color:var(--c,#2dd4ee);
     animation:spin .9s linear infinite;
   }
   @keyframes spin{to{transform:rotate(360deg)}}
 
+  /* ---------- Hover só onde há mouse fino ---------- */
+  @media (hover:hover) and (pointer:fine){
+    .card:hover,.card:focus-within{
+      transform:translateY(-5px); will-change:transform;
+      border-color:rgba(var(--c-rgb),.55);
+      box-shadow:0 18px 42px -18px rgba(var(--c-rgb),.45),var(--shadow-rest);
+    }
+    .card:hover::before,.card:focus-within::before{transform:scaleX(1)}
+    .card:hover::after,.card:focus-within::after{opacity:1}
+    .card:hover .icon,.card:focus-within .icon{
+      transform:translateY(-2px) scale(1.06) rotate(-3deg);
+      box-shadow:0 0 0 6px rgba(var(--c-rgb),.12),0 0 24px rgba(var(--c-rgb),.35);
+    }
+    .card:hover .btn,.card:focus-within .btn{
+      filter:brightness(1.07);
+      box-shadow:0 10px 26px -10px rgba(var(--c-rgb),.65);
+    }
+    .card:hover .btn::after,.card:focus-within .btn::after,
+    .btn:hover::after,.btn:focus-visible::after{transform:translateX(120%)}
+    .card:hover .btn-arrow,.card:focus-within .btn-arrow{transform:translateX(4px)}
+    .card:active{transform:translateY(-2px) scale(.98)}
+    .btn-ghost:hover{border-color:var(--c); color:var(--c); box-shadow:0 8px 22px -12px rgba(var(--c-rgb),.55)}
+  }
+  @media (hover:hover) and (pointer:fine) and (min-width:861px){
+    .nav-link:hover{
+      background:linear-gradient(90deg,rgba(var(--c-rgb),.18),rgba(var(--c-rgb),.04));
+      color:var(--text);
+    }
+    .nav-link:hover::after{transform:translateX(110%)}
+    .nav-link:hover svg{color:var(--c); transform:translateX(2px) scale(1.08)}
+  }
+
   /* ---------- Mobile: sidebar vira barra inferior ---------- */
   @media (max-width:860px){
+    .bg-nodes{display:none}
     .sidebar{
       inset:auto 0 0 0; width:auto; flex-direction:row; align-items:center;
       padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom));
@@ -147,8 +320,15 @@
     .brand,.sidebar-note{display:none}
     nav{flex:1}
     nav ul{display:grid; grid-template-columns:repeat(4,1fr); gap:.25rem}
-    .nav-link{flex-direction:column; justify-content:center; height:100%; gap:.2rem; padding:.5rem .2rem; font-size:.72rem; text-align:center}
-    .nav-link[aria-current="page"]{box-shadow:inset 0 3px 0 var(--accent)}
+    .nav-link{
+      flex-direction:column; justify-content:center; height:100%; min-height:56px;
+      gap:.2rem; padding:.5rem .2rem; font-size:.72rem; text-align:center;
+    }
+    .nav-link::before{ /* indicador superior */
+      left:50%; top:0; bottom:auto; width:28px; height:3px; margin-left:-14px;
+      transform:scaleX(0);
+    }
+    .nav-link[aria-current="page"]::before{transform:scaleX(1)}
     main{margin-left:0; padding-bottom:calc(108px + env(safe-area-inset-bottom))}
     .frame-wrap{min-height:62dvh}
   }
@@ -156,17 +336,35 @@
     html{scroll-behavior:auto}
     *,*::before,*::after{transition:none !important; animation:none !important}
     .spinner{animation:none !important; border-top-color:var(--border)}
+    html.js .reveal:not(.is-visible){opacity:1; transform:none}
+    .card:hover,.card:focus-within,.card:active,.card:hover .icon,.card:focus-within .icon,
+    .card:hover .btn-arrow,.card:focus-within .btn-arrow,.nav-link:hover svg,
+    .nav-link:active,.btn:active,.btn-ghost:active{transform:none}
   }
 </style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
+<div class="bg-decor" aria-hidden="true">
+  <svg class="bg-nodes" viewBox="0 0 264 150" fill="none" focusable="false">
+    <path class="wire" d="M28 118 84 62l52 34 58-58 46 40M84 62l10-40 42 74M136 96l-6 36M194 38l4 62"/>
+    <circle class="bg-node" cx="28" cy="118" r="4" fill="#3ddc97"/>
+    <circle class="bg-node n2" cx="84" cy="62" r="5" fill="#2dd4ee"/>
+    <circle class="bg-node n3" cx="136" cy="96" r="4" fill="#a78bfa"/>
+    <circle class="bg-node n4" cx="194" cy="38" r="5" fill="#2dd4ee"/>
+    <circle class="bg-node n2" cx="240" cy="78" r="4" fill="#3ddc97"/>
+    <circle class="bg-node n3" cx="94" cy="22" r="3.5" fill="#a78bfa"/>
+    <circle class="bg-node n4" cx="130" cy="132" r="3.5" fill="#2dd4ee"/>
+    <circle class="bg-node" cx="198" cy="100" r="3.5" fill="#a78bfa"/>
+  </svg>
+</div>
+
 <aside class="sidebar">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <circle cx="20" cy="8" r="4" fill="#2dd4ee"/><circle cx="8" cy="28" r="4" fill="#3ddc97"/>
-      <circle cx="32" cy="28" r="4" fill="#a78bfa"/>
+      <circle class="logo-node" cx="20" cy="8" r="4" fill="#2dd4ee"/><circle class="logo-node n2" cx="8" cy="28" r="4" fill="#3ddc97"/>
+      <circle class="logo-node n3" cx="32" cy="28" r="4" fill="#a78bfa"/>
       <path d="M17 11 10.5 24.5M23 11l6.5 13.5M12 28h16" stroke="#5b7aa6" stroke-width="2"/>
     </svg>
     <div><strong>Central Ops</strong><span>Operações em um só lugar</span></div>
@@ -174,16 +372,16 @@
 
   <nav aria-label="Navegação principal">
     <ul>
-      <li><a class="nav-link" href="#inicio" data-route="inicio">
+      <li><a class="nav-link" href="#inicio" data-route="inicio" data-project="inicio">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         Início</a></li>
-      <li><a class="nav-link" href="#assetwatch" data-route="assetwatch">
+      <li><a class="nav-link" href="#assetwatch" data-route="assetwatch" data-project="assetwatch">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
         AssetWatch</a></li>
-      <li><a class="nav-link" href="#pfx-pronto" data-route="pfx-pronto">
+      <li><a class="nav-link" href="#pfx-pronto" data-route="pfx-pronto" data-project="pfx-pronto">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>
         PFX Pronto</a></li>
-      <li><a class="nav-link" href="#sentinela-ops" data-route="sentinela-ops">
+      <li><a class="nav-link" href="#sentinela-ops" data-route="sentinela-ops" data-project="sentinela-ops">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
         Sentinela Ops</a></li>
     </ul>
@@ -205,61 +403,61 @@
 
   <!-- ============ INÍCIO ============ -->
   <section class="content" id="view-inicio" aria-labelledby="page-title">
-    <div class="status" role="status">
+    <div class="status reveal" style="--d:0ms" role="status">
       <strong><span class="dot" aria-hidden="true"></span>3 sistemas operacionais</strong>
       <span>AssetWatch, PFX Pronto e Sentinela Ops</span>
-      <span>Última verificação: agora (demonstração)</span>
+      <span class="last-check">Última verificação: agora (demonstração)</span>
     </div>
 
     <div class="cards">
-      <article class="card">
+      <article class="card reveal" style="--d:70ms" data-project="assetwatch">
         <div class="icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
         </div>
         <h2>AssetWatch</h2>
         <p>Monitora certificados TLS, domínios, URLs e licenças antes de vencerem.</p>
-        <div class="numbers" aria-label="Números de demonstração do AssetWatch">
-          <div><b>72</b><small>ativos monitorados</small></div>
-          <div><b>3</b><small>vencem em 30 dias</small></div>
-          <div><b>98,6%</b><small>saudáveis</small></div>
+        <div class="numbers" role="group" aria-label="Números de demonstração do AssetWatch">
+          <div><b><span class="sr-only">72</span><span class="count" aria-hidden="true" data-count="72">72</span></b><small>ativos monitorados</small></div>
+          <div><b><span class="sr-only">3</span><span class="count" aria-hidden="true" data-count="3">3</span></b><small>vencem em 30 dias</small></div>
+          <div><b><span class="sr-only">98,6%</span><span class="count" aria-hidden="true" data-count="98.6" data-decimals="1" data-suffix="%">98,6%</span></b><small>saudáveis</small></div>
         </div>
-        <a class="btn" href="#assetwatch">Abrir AssetWatch</a>
+        <a class="btn" href="#assetwatch">Abrir AssetWatch <span class="btn-arrow" aria-hidden="true">→</span></a>
       </article>
 
-      <article class="card">
+      <article class="card reveal" style="--d:140ms" data-project="pfx-pronto">
         <div class="icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>
         </div>
         <h2>PFX Pronto</h2>
         <p>Extrai fullchain e chave privada de um .pfx, 100% local no navegador.</p>
-        <div class="numbers" aria-label="Números de demonstração do PFX Pronto">
-          <div><b>100%</b><small>local no navegador</small></div>
-          <div><b>0</b><small>uploads enviados</small></div>
-          <div><b>2</b><small>blocos prontos</small></div>
+        <div class="numbers" role="group" aria-label="Números de demonstração do PFX Pronto">
+          <div><b><span class="sr-only">100%</span><span class="count" aria-hidden="true" data-count="100" data-suffix="%">100%</span></b><small>local no navegador</small></div>
+          <div><b><span class="sr-only">0</span><span class="count" aria-hidden="true" data-count="0">0</span></b><small>uploads enviados</small></div>
+          <div><b><span class="sr-only">2</span><span class="count" aria-hidden="true" data-count="2">2</span></b><small>blocos prontos</small></div>
         </div>
-        <a class="btn" href="#pfx-pronto">Abrir PFX Pronto</a>
+        <a class="btn" href="#pfx-pronto">Abrir PFX Pronto <span class="btn-arrow" aria-hidden="true">→</span></a>
       </article>
 
-      <article class="card">
+      <article class="card reveal" style="--d:210ms" data-project="sentinela-ops">
         <div class="icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
         </div>
         <h2>Sentinela Ops</h2>
         <p>Verifica a disponibilidade de muitas URLs e sinaliza erros como 404 e 502.</p>
-        <div class="numbers" aria-label="Números de demonstração do Sentinela Ops">
-          <div><b>128</b><small>URLs verificadas</small></div>
-          <div><b>99,2%</b><small>disponibilidade</small></div>
-          <div><b>2</b><small>alertas abertos</small></div>
+        <div class="numbers" role="group" aria-label="Números de demonstração do Sentinela Ops">
+          <div><b><span class="sr-only">128</span><span class="count" aria-hidden="true" data-count="128">128</span></b><small>URLs verificadas</small></div>
+          <div><b><span class="sr-only">99,2%</span><span class="count" aria-hidden="true" data-count="99.2" data-decimals="1" data-suffix="%">99,2%</span></b><small>disponibilidade</small></div>
+          <div><b><span class="sr-only">2</span><span class="count" aria-hidden="true" data-count="2">2</span></b><small>alertas abertos</small></div>
         </div>
-        <a class="btn" href="#sentinela-ops">Abrir Sentinela Ops</a>
+        <a class="btn" href="#sentinela-ops">Abrir Sentinela Ops <span class="btn-arrow" aria-hidden="true">→</span></a>
       </article>
     </div>
 
-    <p class="foot">Projeto de estudo e portfólio. Todos os números acima são fictícios, só para demonstração. As páginas originais de cada projeto continuam funcionando separadas.</p>
+    <p class="foot reveal" style="--d:280ms">Projeto de estudo e portfólio. Todos os números acima são fictícios, só para demonstração. As páginas originais de cada projeto continuam funcionando separadas.</p>
   </section>
 
   <!-- ============ PROJETOS (iframe preguiçoso) ============ -->
-  <section class="content" id="view-assetwatch" hidden aria-label="AssetWatch">
+  <section class="content" id="view-assetwatch" hidden aria-label="AssetWatch" data-project="assetwatch">
     <div class="project-head">
       <div><h2>AssetWatch</h2><p>Certificados, domínios, URLs e licenças sob controle.</p></div>
       <a class="btn-ghost" href="../assetwatch/" target="_blank" rel="noopener">Abrir em nova guia
@@ -271,7 +469,7 @@
     </div>
   </section>
 
-  <section class="content" id="view-pfx-pronto" hidden aria-label="PFX Pronto">
+  <section class="content" id="view-pfx-pronto" hidden aria-label="PFX Pronto" data-project="pfx-pronto">
     <div class="project-head">
       <div><h2>PFX Pronto</h2><p>Continua 100% local: senha e chave nunca saem do seu navegador.</p></div>
       <a class="btn-ghost" href="../pfx-pronto/" target="_blank" rel="noopener">Abrir em nova guia
@@ -283,7 +481,7 @@
     </div>
   </section>
 
-  <section class="content" id="view-sentinela-ops" hidden aria-label="Sentinela Ops">
+  <section class="content" id="view-sentinela-ops" hidden aria-label="Sentinela Ops" data-project="sentinela-ops">
     <div class="project-head">
       <div><h2>Sentinela Ops</h2><p>Disponibilidade das URLs em tempo real (dados fictícios).</p></div>
       <a class="btn-ghost" href="../sentinela-ops/" target="_blank" rel="noopener">Abrir em nova guia
@@ -299,6 +497,12 @@
 <script>
 (function(){
   "use strict";
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+  // Estado inicial do reveal só existe com JS (e sem reduced-motion)
+  if (!reducedMotion.matches && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("js");
+  }
   var ROUTES = {
     "inicio":        { title:"Início",        subtitle:"Visão geral dos seus projetos de operações." },
     "assetwatch":    { title:"AssetWatch",    subtitle:"Certificados, domínios, URLs e licenças." },
@@ -328,6 +532,7 @@
     }, 15000);
     frame.addEventListener("load", function(){
       clearTimeout(timer);
+      frame.classList.add("is-loaded"); // fade-in do iframe
       if (loading) loading.hidden = true;
     });
     frame.src = frame.getAttribute("data-src"); // só carrega ao abrir a aba
@@ -342,12 +547,89 @@
       if (link.getAttribute("data-route") === route) link.setAttribute("aria-current","page");
       else link.removeAttribute("aria-current");
     });
-    document.getElementById("page-title").textContent = ROUTES[route].title;
+    var title = document.getElementById("page-title");
+    title.textContent = ROUTES[route].title;
     document.getElementById("page-subtitle").textContent = ROUTES[route].subtitle;
     document.title = ROUTES[route].title + " · Central Ops";
+    // Transição de página (só visual; foco/hash/lazy inalterados)
+    var view = document.getElementById("view-" + route);
+    view.classList.remove("view-enter");
+    title.classList.remove("title-enter");
+    void view.offsetWidth; // reinicia a animação
+    view.classList.add("view-enter");
+    title.classList.add("title-enter");
     if (route !== "inicio") loadFrame(route);
     window.scrollTo(0,0);
-    if (moveFocus) document.getElementById("page-title").focus({ preventScroll: true });
+    if (moveFocus) title.focus({ preventScroll: true });
+  }
+
+  /* ---------- Contadores (900ms, easeOutExpo, pt-BR, uma vez) ---------- */
+  function formatCount(value, decimals, suffix){
+    return value.toLocaleString("pt-BR", {
+      minimumFractionDigits: decimals, maximumFractionDigits: decimals
+    }) + suffix;
+  }
+  function animateCount(el){
+    if (el.getAttribute("data-done")) return;
+    el.setAttribute("data-done", "1");
+    var target = parseFloat(el.getAttribute("data-count")) || 0;
+    var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
+    var suffix = el.getAttribute("data-suffix") || "";
+    if (reducedMotion.matches) { // valor final direto
+      el.textContent = formatCount(target, decimals, suffix);
+      return;
+    }
+    var duration = 900, start = null;
+    function step(now){
+      if (start === null) start = now;
+      var t = Math.min((now - start) / duration, 1);
+      var eased = t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); // easeOutExpo
+      el.textContent = formatCount(target * eased, decimals, suffix);
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = formatCount(target, decimals, suffix);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- Reveal em cascata (uma vez) ---------- */
+  function initReveal(){
+    var items = document.querySelectorAll(".reveal");
+    if (reducedMotion.matches || !("IntersectionObserver" in window)) {
+      items.forEach(function(el){
+        el.classList.add("is-visible");
+        el.querySelectorAll(".count").forEach(animateCount);
+      });
+      return;
+    }
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        entry.target.querySelectorAll(".count").forEach(animateCount);
+        observer.unobserve(entry.target); // uma vez só
+      });
+    }, { threshold: 0.15 });
+    items.forEach(function(el){ observer.observe(el); });
+  }
+
+  /* ---------- Spotlight dos cards (um listener delegado + rAF) ---------- */
+  function initSpotlight(){
+    if (reducedMotion.matches || !fineHover.matches) return;
+    var ticking = false, lastEvent = null;
+    document.addEventListener("pointermove", function(e){
+      lastEvent = e;
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function(){
+        ticking = false;
+        if (!lastEvent || !lastEvent.target.closest) return;
+        var card = lastEvent.target.closest(".card");
+        if (!card) return;
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (lastEvent.clientX - rect.left) + "px");
+        card.style.setProperty("--my", (lastEvent.clientY - rect.top) + "px");
+      });
+    }, { passive: true });
   }
 
   window.addEventListener("hashchange", function(){ render(true); }); // voltar/avançar
@@ -358,6 +640,8 @@
     window.scrollTo(0,0);
   });
   render(false);
+  initReveal();
+  initSpotlight();
 })();
 </script>
 </body>
