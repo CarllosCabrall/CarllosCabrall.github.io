@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fincore-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fincore
+      POSTGRES_PASSWORD: fincore_dev_password
+      POSTGRES_DB: fincore
+    ports:
+      - "5432:5432"
+    volumes:
+      - fincore_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fincore -d fincore"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: fincore-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fincore:fincore_dev_password@db:5432/fincore?schema=public
+      JWT_SECRET: troque-esta-chave-em-producao
+      PORT: "3333"
+      WEB_ORIGIN: http://localhost:5173
+    ports:
+      - "3333:3333"
+    command: sh -c "npx prisma migrate deploy && node dist/main.js"
+
+volumes:
+  fincore_pgdata:
