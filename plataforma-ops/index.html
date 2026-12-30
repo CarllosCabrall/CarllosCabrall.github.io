@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Ops — AssetWatch, PFX Pronto e Sentinela Ops</title>
+<meta name="theme-color" content="#0c1322">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%278%27 r=%275%27 fill=%27%232dd4ee%27/%3E%3Ccircle cx=%278%27 cy=%2728%27 r=%275%27 fill=%27%233ddc97%27/%3E%3Ccircle cx=%2732%27 cy=%2728%27 r=%275%27 fill=%27%23a78bfa%27/%3E%3C/svg%3E">
+<meta name="description" content="Central Ops: AssetWatch, PFX Pronto e Sentinela Ops em um só lugar. Demonstração com dados fictícios.">
+<style>
+  :root{
+    --bg:#0c1322; --sidebar:#08101e; --surface:#111c30; --surface-2:#16243d;
+    --border:#24344f; --text:#e8eef7; --muted:#aebdd2; --accent:#2dd4ee;
+    --accent-ink:#06202a; --ok:#3ddc97; --warn:#fbbf24; --radius:16px;
+    --sidebar-w:248px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif;
+    line-height:1.55;
+  }
+  a{color:var(--accent)}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:6px}
+  .skip{
+    position:absolute; left:-9999px; top:0; background:var(--accent); color:var(--accent-ink);
+    padding:.6rem 1rem; font-weight:700; z-index:50;
+  }
+  .skip:focus{left:.5rem; top:.5rem}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:fixed; inset:0 auto 0 0; width:var(--sidebar-w); z-index:20;
+    background:linear-gradient(180deg,#0a1526,var(--sidebar));
+    border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:1.25rem 1rem; gap:1.5rem;
+  }
+  .brand{display:flex; align-items:center; gap:.7rem; padding:.25rem .35rem}
+  .brand svg{flex:none}
+  .brand strong{display:block; font-size:1.08rem; letter-spacing:.01em}
+  .brand span{display:block; color:var(--muted); font-size:.78rem}
+  nav ul{list-style:none; margin:0; padding:0; display:grid; gap:.35rem}
+  .nav-link{
+    display:flex; align-items:center; gap:.75rem; padding:.72rem .8rem;
+    border-radius:12px; color:var(--muted); text-decoration:none; font-weight:600;
+    border:1px solid transparent; transition:background .18s ease,color .18s ease;
+  }
+  .nav-link svg{flex:none}
+  .nav-link:hover{background:var(--surface); color:var(--text)}
+  .nav-link[aria-current="page"]{
+    background:var(--surface-2); color:var(--text); border-color:var(--border);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .sidebar-note{
+    margin-top:auto; color:var(--muted); font-size:.78rem;
+    border-top:1px solid var(--border); padding-top:1rem;
+  }
+
+  /* ---------- Main ---------- */
+  main{margin-left:var(--sidebar-w); min-height:100dvh; display:flex; flex-direction:column}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+    padding:1.1rem clamp(1rem,3vw,2.25rem); border-bottom:1px solid var(--border);
+    background:rgba(17,28,48,.55);
+  }
+  .topbar h1{font-size:1.25rem; margin:0}
+  .topbar p{margin:.15rem 0 0; color:var(--muted); font-size:.9rem}
+  .badge{
+    display:inline-flex; align-items:center; gap:.45rem; flex:none;
+    border:1px solid var(--border); border-radius:999px; padding:.32rem .8rem;
+    color:var(--muted); font-size:.8rem; background:var(--surface);
+  }
+  .badge::before{content:""; width:.5rem; height:.5rem; border-radius:50%; background:var(--warn)}
+  .content{padding:clamp(1rem,3vw,2.25rem); width:100%; max-width:1180px; margin:0 auto; flex:1; display:flex; flex-direction:column}
+  [hidden]{display:none !important}
+  main:focus,#page-title:focus{outline:none}
+
+  /* Status strip */
+  .status{
+    display:flex; flex-wrap:wrap; gap:.6rem 2rem; align-items:center;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:1rem 1.25rem; margin-bottom:1.5rem;
+  }
+  .status .dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--ok);display:inline-block;margin-right:.5rem}
+  .status strong{font-size:1rem}
+  .status span{color:var(--muted); font-size:.9rem}
+
+  /* Cards */
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:1.25rem}
+  .card{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--border); border-radius:var(--radius); padding:1.4rem;
+    display:flex; flex-direction:column; gap:.9rem;
+  }
+  .card .icon{
+    width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(45,212,238,.12); color:var(--accent); border:1px solid var(--border);
+  }
+  .card h2{margin:0; font-size:1.15rem}
+  .card p{margin:0; color:var(--muted)}
+  .numbers{display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-top:auto}
+  .numbers div{background:rgba(8,16,30,.55); border:1px solid var(--border); border-radius:12px; padding:.6rem .5rem; text-align:center}
+  .numbers b{display:block; font-size:1.05rem}
+  .numbers small{color:var(--muted); font-size:.7rem; line-height:1.3; display:block}
+  .btn{
+    display:inline-flex; justify-content:center; align-items:center; gap:.5rem;
+    background:var(--accent); color:var(--accent-ink); font-weight:700; text-decoration:none;
+    border-radius:12px; padding:.75rem 1rem; transition:filter .18s ease;
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .foot{color:var(--muted); font-size:.82rem; margin-top:1.75rem}
+
+  /* Project pages (iframe) */
+  .project-head{display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1rem}
+  .project-head h2{margin:0; font-size:1.2rem}
+  .project-head p{margin:.15rem 0 0; color:var(--muted); font-size:.9rem}
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:.45rem; flex:none;
+    border:1px solid var(--border); border-radius:12px; padding:.6rem .95rem;
+    color:var(--text); text-decoration:none; font-weight:600; background:var(--surface);
+  }
+  .btn-ghost:hover{border-color:var(--accent)}
+  .frame-wrap{
+    position:relative; flex:1; min-height:65dvh;
+    border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--surface);
+  }
+  .frame-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+  .loading{
+    position:absolute; inset:0; display:grid; place-items:center; gap:.8rem; text-align:center;
+    color:var(--muted); background:var(--surface); z-index:2; padding:1rem;
+  }
+  .spinner{
+    width:38px;height:38px;border-radius:50%;margin:0 auto;
+    border:4px solid var(--border); border-top-color:var(--accent);
+    animation:spin .9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Mobile: sidebar vira barra inferior ---------- */
+  @media (max-width:860px){
+    .sidebar{
+      inset:auto 0 0 0; width:auto; flex-direction:row; align-items:center;
+      padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom));
+      border-right:0; border-top:1px solid var(--border); gap:0;
+    }
+    .brand,.sidebar-note{display:none}
+    nav{flex:1}
+    nav ul{display:grid; grid-template-columns:repeat(4,1fr); gap:.25rem}
+    .nav-link{flex-direction:column; justify-content:center; height:100%; gap:.2rem; padding:.5rem .2rem; font-size:.72rem; text-align:center}
+    .nav-link[aria-current="page"]{box-shadow:inset 0 3px 0 var(--accent)}
+    main{margin-left:0; padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+    .frame-wrap{min-height:62dvh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none !important; animation:none !important}
+    .spinner{animation:none !important; border-top-color:var(--border)}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<aside class="sidebar">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <circle cx="20" cy="8" r="4" fill="#2dd4ee"/><circle cx="8" cy="28" r="4" fill="#3ddc97"/>
+      <circle cx="32" cy="28" r="4" fill="#a78bfa"/>
+      <path d="M17 11 10.5 24.5M23 11l6.5 13.5M12 28h16" stroke="#5b7aa6" stroke-width="2"/>
+    </svg>
+    <div><strong>Central Ops</strong><span>Operações em um só lugar</span></div>
+  </div>
+
+  <nav aria-label="Navegação principal">
+    <ul>
+      <li><a class="nav-link" href="#inicio" data-route="inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Início</a></li>
+      <li><a class="nav-link" href="#assetwatch" data-route="assetwatch">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        AssetWatch</a></li>
+      <li><a class="nav-link" href="#pfx-pronto" data-route="pfx-pronto">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>
+        PFX Pronto</a></li>
+      <li><a class="nav-link" href="#sentinela-ops" data-route="sentinela-ops">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+        Sentinela Ops</a></li>
+    </ul>
+  </nav>
+
+  <p class="sidebar-note">Demonstração pública com dados fictícios. Nenhum dado real de cliente.</p>
+</aside>
+
+<main id="conteudo" tabindex="-1">
+  <header class="topbar">
+    <div>
+      <h1 id="page-title" tabindex="-1">Início</h1>
+      <p id="page-subtitle">Visão geral dos seus projetos de operações.</p>
+    </div>
+    <span class="badge">Demonstração · dados fictícios</span>
+  </header>
+
+  <noscript><section class="content"><p>Esta demonstração precisa de JavaScript para navegar entre os projetos. Você pode abrir cada um direto: <a href="../assetwatch/">AssetWatch</a>, <a href="../pfx-pronto/">PFX Pronto</a> e <a href="../sentinela-ops/">Sentinela Ops</a>.</p></section></noscript>
+
+  <!-- ============ INÍCIO ============ -->
+  <section class="content" id="view-inicio" aria-labelledby="page-title">
+    <div class="status" role="status">
+      <strong><span class="dot" aria-hidden="true"></span>3 sistemas operacionais</strong>
+      <span>AssetWatch, PFX Pronto e Sentinela Ops</span>
+      <span>Última verificação: agora (demonstração)</span>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h2>AssetWatch</h2>
+        <p>Monitora certificados TLS, domínios, URLs e licenças antes de vencerem.</p>
+        <div class="numbers" aria-label="Números de demonstração do AssetWatch">
+          <div><b>72</b><small>ativos monitorados</small></div>
+          <div><b>3</b><small>vencem em 30 dias</small></div>
+          <div><b>98,6%</b><small>saudáveis</small></div>
+        </div>
+        <a class="btn" href="#assetwatch">Abrir AssetWatch</a>
+      </article>
+
+      <article class="card">
+        <div class="icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <h2>PFX Pronto</h2>
+        <p>Extrai fullchain e chave privada de um .pfx, 100% local no navegador.</p>
+        <div class="numbers" aria-label="Números de demonstração do PFX Pronto">
+          <div><b>100%</b><small>local no navegador</small></div>
+          <div><b>0</b><small>uploads enviados</small></div>
+          <div><b>2</b><small>blocos prontos</small></div>
+        </div>
+        <a class="btn" href="#pfx-pronto">Abrir PFX Pronto</a>
+      </article>
+
+      <article class="card">
+        <div class="icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+        </div>
+        <h2>Sentinela Ops</h2>
+        <p>Verifica a disponibilidade de muitas URLs e sinaliza erros como 404 e 502.</p>
+        <div class="numbers" aria-label="Números de demonstração do Sentinela Ops">
+          <div><b>128</b><small>URLs verificadas</small></div>
+          <div><b>99,2%</b><small>disponibilidade</small></div>
+          <div><b>2</b><small>alertas abertos</small></div>
+        </div>
+        <a class="btn" href="#sentinela-ops">Abrir Sentinela Ops</a>
+      </article>
+    </div>
+
+    <p class="foot">Projeto de estudo e portfólio. Todos os números acima são fictícios, só para demonstração. As páginas originais de cada projeto continuam funcionando separadas.</p>
+  </section>
+
+  <!-- ============ PROJETOS (iframe preguiçoso) ============ -->
+  <section class="content" id="view-assetwatch" hidden aria-label="AssetWatch">
+    <div class="project-head">
+      <div><h2>AssetWatch</h2><p>Certificados, domínios, URLs e licenças sob controle.</p></div>
+      <a class="btn-ghost" href="../assetwatch/" target="_blank" rel="noopener">Abrir em nova guia
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></a>
+    </div>
+    <div class="frame-wrap">
+      <div class="loading" role="status"><div><div class="spinner" aria-hidden="true"></div><p>Carregando AssetWatch…</p></div></div>
+      <iframe title="Demonstração do AssetWatch" data-src="../assetwatch/" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <section class="content" id="view-pfx-pronto" hidden aria-label="PFX Pronto">
+    <div class="project-head">
+      <div><h2>PFX Pronto</h2><p>Continua 100% local: senha e chave nunca saem do seu navegador.</p></div>
+      <a class="btn-ghost" href="../pfx-pronto/" target="_blank" rel="noopener">Abrir em nova guia
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></a>
+    </div>
+    <div class="frame-wrap">
+      <div class="loading" role="status"><div><div class="spinner" aria-hidden="true"></div><p>Carregando PFX Pronto…</p></div></div>
+      <iframe title="PFX Pronto — extrator local de certificado .pfx" data-src="../pfx-pronto/" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <section class="content" id="view-sentinela-ops" hidden aria-label="Sentinela Ops">
+    <div class="project-head">
+      <div><h2>Sentinela Ops</h2><p>Disponibilidade das URLs em tempo real (dados fictícios).</p></div>
+      <a class="btn-ghost" href="../sentinela-ops/" target="_blank" rel="noopener">Abrir em nova guia
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></a>
+    </div>
+    <div class="frame-wrap">
+      <div class="loading" role="status"><div><div class="spinner" aria-hidden="true"></div><p>Carregando Sentinela Ops…</p></div></div>
+      <iframe title="Demonstração do Sentinela Ops" data-src="../sentinela-ops/" loading="lazy"></iframe>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var ROUTES = {
+    "inicio":        { title:"Início",        subtitle:"Visão geral dos seus projetos de operações." },
+    "assetwatch":    { title:"AssetWatch",    subtitle:"Certificados, domínios, URLs e licenças." },
+    "pfx-pronto":    { title:"PFX Pronto",    subtitle:"Extrator de .pfx 100% local no navegador." },
+    "sentinela-ops": { title:"Sentinela Ops", subtitle:"Monitoramento de disponibilidade de URLs." }
+  };
+  var loaded = {}; // iframe já carregado (não recarrega ao trocar de aba)
+
+  function currentRoute(){
+    var h = (location.hash || "").replace(/^#\/?/, "").replace(/\/$/, "").toLowerCase();
+    return ROUTES[h] ? h : "inicio";
+  }
+
+  function loadFrame(route){
+    if (loaded[route]) return;
+    var view = document.getElementById("view-" + route);
+    if (!view) return;
+    var frame = view.querySelector("iframe[data-src]");
+    if (!frame) return;
+    loaded[route] = true;
+    var loading = view.querySelector(".loading");
+    var timer = setTimeout(function(){
+      if (loading && !loading.hidden) {
+        var p = loading.querySelector("p");
+        if (p) p.textContent = "Demorando mais que o esperado. Tente \u201cAbrir em nova guia\u201d acima.";
+      }
+    }, 15000);
+    frame.addEventListener("load", function(){
+      clearTimeout(timer);
+      if (loading) loading.hidden = true;
+    });
+    frame.src = frame.getAttribute("data-src"); // só carrega ao abrir a aba
+  }
+
+  function render(moveFocus){
+    var route = currentRoute();
+    Object.keys(ROUTES).forEach(function(r){
+      document.getElementById("view-" + r).hidden = (r !== route);
+    });
+    document.querySelectorAll(".nav-link").forEach(function(link){
+      if (link.getAttribute("data-route") === route) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    });
+    document.getElementById("page-title").textContent = ROUTES[route].title;
+    document.getElementById("page-subtitle").textContent = ROUTES[route].subtitle;
+    document.title = ROUTES[route].title + " · Central Ops";
+    if (route !== "inicio") loadFrame(route);
+    window.scrollTo(0,0);
+    if (moveFocus) document.getElementById("page-title").focus({ preventScroll: true });
+  }
+
+  window.addEventListener("hashchange", function(){ render(true); }); // voltar/avançar
+  // Skip-link: foca o conteúdo sem mudar o hash (senão trocaria de rota)
+  document.querySelector(".skip").addEventListener("click", function(e){
+    e.preventDefault();
+    document.getElementById("conteudo").focus({ preventScroll: true });
+    window.scrollTo(0,0);
+  });
+  render(false);
+})();
+</script>
+</body>
+</html>
