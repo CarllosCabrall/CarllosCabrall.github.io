@@ -2,7 +2,9 @@
 
 Foto diagnóstica de uma VM Linux em português, direto no terminal: CPU,
 memória e sua configuração, disco/inode, maiores consumidores, processos
-Fluig/WildFly/Java e Protheus em destaque, rede resumida, serviços falhos,
+Fluig/WildFly/Java e Protheus em destaque, **configurações do Fluig lidas
+do `domain.xml`** (pool do banco, timeout de transação, threads/limites
+web e heap configurado), rede resumida, serviços falhos,
 OOM recente — com **veredito no topo** (semáforo OK / ATENÇÃO / CRÍTICO +
 CPU, memória, disco, aplicação principal e principal atenção, legível em
 10 segundos), alertas por cor **e** rótulo textual, barras de uso e
@@ -51,9 +53,10 @@ altera nada** e roda sem root (degradando com aviso do que ficou limitado).
 | 4) Disco e inode | Tabela de montagens locais e de rede (barra quando a largura permite, %, GB livres), **% de inodes**; no rápido, as 8 de maior uso (sempre incluindo `/`); no `--completo`, todas + maiores diretórios (profundidade 1, um filesystem, com timeout) e arquivos **apagados mas ainda abertos** |
 | 5) Processos que mais consomem | Top 5 (rápido) ou top 10 (completo) por **CPU agora** (delta real de ticks na janela; 100% = 1 núcleo — não é a média de vida do `ps`) e por memória RSS, com usuário, tempo de vida e estado (R/S/D/Z) |
 | 6) Aplicações em destaque | Um cartão por aplicação com **nome amigável que distingue instâncias** (ex.: *Fluig principal* na porta 8983 × *Fluig realtime* na 8888; sem porta conhecida, *instância 1/2* com PID e porta): PID, portas, usuário, tempo no ar, RSS e % da RAM, CPU agora, threads, arquivos abertos × limite, e para JVM: **-Xms/-Xmx/MaxMetaspace extraídos**, GC e diretório-base. A linha de comando completa **nunca** é exibida |
-| 7) Rede (resumo) | Interfaces ativas (todas no `--completo`), estado, IP, taxa aproximada na janela, erros/drops, conexões TCP (estabelecidas/TIME-WAIT/escutando), gateway e DNS; RX/TX acumulados no `--completo` com terminal de 110+ colunas |
-| 8) Serviços, OOM, usuários e limites | Unidades systemd falhas, eventos de OOM killer (24h; 7 dias no completo), sessões logadas, `ulimit` da sessão, sincronização NTP e coletas indisponíveis (nomes no rápido, motivos no completo) |
-| 9) Próximos passos | Passos **de investigação somente leitura**, derivados dos alertas (máx. 3 no rápido, 4 no completo) |
+| 7) Configurações do Fluig (domain.xml) | Limites **configurados** do Fluig, em linguagem simples e sem segredo: **pool de conexões do banco** (mínimo/máximo e, no `--completo`, tempos de espera, validação e cache de consultas), datasource identificado só se o nome for genérico conhecido (ex.: `FluigDS`; senão, nome omitido e só presença/tipo/driver aparecem), **timeout de transação**, **threads/limites do servidor web** (Undertow: envio/cabeçalho máximos, sessões, portas configuradas http/https/ajp; worker IO e pools EJB/JCA) e **heap configurado** do grupo de servidores (`heap`/`permgen` e opções `-Xms`/`-Xmx`/metaspace/GC da lista branca). No rápido, resumo em poucas linhas; no completo, grupo a grupo com explicação curta. É configuração, não uso ao vivo — compare com o processo na seção 6 |
+| 8) Rede (resumo) | Interfaces ativas (todas no `--completo`), estado, IP, taxa aproximada na janela, erros/drops, conexões TCP (estabelecidas/TIME-WAIT/escutando), gateway e DNS; RX/TX acumulados no `--completo` com terminal de 110+ colunas |
+| 9) Serviços, OOM, usuários e limites | Unidades systemd falhas, eventos de OOM killer (24h; 7 dias no completo), sessões logadas, `ulimit` da sessão, sincronização NTP e coletas indisponíveis (nomes no rápido, motivos no completo) |
+| 10) Próximos passos | Passos **de investigação somente leitura**, derivados dos alertas (máx. 3 no rápido, 4 no completo) |
 
 A largura de exibição vem de `COLUMNS` ou do terminal (`tput cols`), com
 piso de 80 e teto de 120 colunas; sem terminal (pipe/arquivo) usa 100.
@@ -67,7 +70,7 @@ meio (`/opt/…/standalone`), mantendo o alinhamento das tabelas.
 | `--rapido` | Padrão. Janela de amostragem de 1s, sem varredura de diretórios, saída enxuta (top 5 processos, até 6 alertas no resumo, detalhe técnico omitido). Meta: poucos segundos |
 | `--completo` | Janela de 2s, top 10 processos exibidos, todos os alertas do resumo, PSI/detalhe de memória/configuração completa, maiores diretórios, apagados-abertos e OOM de 7 dias. Meta: até ~30s, com tetos de tempo por etapa |
 | `--sem-cor` | Desliga cores e emojis (rótulos `[OK]`/`[ATENÇÃO]`/`[CRÍTICO]` continuam). Útil para colar em chamado |
-| `--anonimo` | Oculta hostname, IPs, usuários e caminhos `/home/<usuario>`; diretório-base da aplicação também é ocultado. Para compartilhar a saída |
+| `--anonimo` | Oculta hostname, IPs, usuários e caminhos `/home/<usuario>`; diretório-base da aplicação também é ocultado e o caminho do `domain.xml` só aparece se for o padrão genérico. Para compartilhar a saída |
 | `--json` | Um único objeto JSON no stdout (implica `--sem-cor`), chaves estáveis e números crus; campo desconhecido vira `null`. Cmdline completa nunca entra |
 | `--ajuda`, `-h` | Ajuda e sai |
 | `--versao` | Versão e sai |
@@ -81,7 +84,37 @@ separadores usam ASCII (`#`/`-`).
 Variáveis avançadas: `DIAG_TIMEOUT_TOTAL=<segundos>` ajusta o teto global
 antes das varreduras opcionais mais lentas do modo completo;
 `COLUMNS=<n>` força a largura de exibição (limitada a 80–120), útil ao
-colar a saída num chamado: `COLUMNS=100 ./diag-servidor.sh --sem-cor`.
+colar a saída num chamado: `COLUMNS=100 ./diag-servidor.sh --sem-cor`;
+`DIAG_FLUIG_DOMAIN_XML=/caminho/do/domain.xml` aponta outro `domain.xml`
+(instalação fora do padrão ou teste) — só o caminho vem da variável,
+nenhum segredo é aceito por argumento ou ambiente.
+
+### Onde ele procura o `domain.xml` do Fluig
+
+Sem varredura do disco (nada de `find`): primeiro
+`/app/fluig/appserver/domain/configuration/domain.xml`; depois, se
+existirem, o caminho derivado de `JBOSS_HOME`, o derivado do diretório-base
+do processo Fluig/WildFly em execução e equivalentes conhecidos em raízes
+comuns (`/opt/fluig/...`, `/app/fluig/domain/...`,
+`/usr/local/fluig/...`, `/home/fluig/...`, `/opt/wildfly/...`,
+`/app/wildfly/...`, `/opt/jboss/...`, sempre terminando em
+`domain/configuration/domain.xml`). O primeiro arquivo existente vence;
+se ele estiver ilegível ou inválido, a seção mostra a ressalva em vez de
+ler outro arquivo escondido. Arquivo ausente, ilegível, grande demais
+(> 8 MiB), que não é arquivo regular ou XML inesperado **não piora o
+semáforo** e nenhum valor é inventado: a seção 7 explica a ressalva e o
+JSON traz `status`/`motivo`/`ressalva` com os demais campos `null`/vazios.
+
+Valores no formato de expressão do WildFly (`${nome:padrão}`) são
+mostrados pelo **padrão** do arquivo, que pode ser sobrescrito na subida
+do serviço; expressão sem padrão vira campo ausente (`null`), nunca um
+valor chutado. No JSON, a seção é o objeto `fluig_domain_xml` com chaves
+estáveis (`status`, `caminho`, `origem_caminho`, `datasources[]` com
+`pool`/`timeouts`/`validacao`/`statements`, `transacoes`,
+`servidor_web`, `threads`, `memoria_jvm`); campo não informado é `null`
+e `-1` só aparece quando o arquivo traz `-1` (sem limite, ex.:
+`max_sessoes`). Listas têm teto de exibição (12 datasources/listeners,
+20 pools de threads, 8 grupos JVM) com o total em `*_total`.
 
 ### Códigos de saída
 
@@ -99,7 +132,8 @@ servem para automação/checklist futuro (`./diag-servidor.sh --json; echo $?`).
 
 ## Segurança: somente leitura de verdade
 
-- Lê `/proc`, `/sys` e arquivos de identificação; executa apenas comandos
+- Lê `/proc`, `/sys`, arquivos de identificação e, se existir, o
+  `domain.xml` do Fluig; executa apenas comandos
   de consulta (`df`, `du` limitado, `ss`, `systemctl --failed`,
   `journalctl` de leitura, `who`, `uname`, `hostname`, `date`, `id`).
 - **Nunca** mata processo, reinicia serviço, altera configuração, grava
@@ -109,6 +143,18 @@ servem para automação/checklist futuro (`./diag-servidor.sh --json; echo $?`).
   (pode conter senha/token/URL interna de cliente) — só campos extraídos e
   seguros (`-Xms`, `-Xmx`, GC, diretório-base sem segredo). O JSON segue a
   mesma regra. Use `--anonimo` antes de compartilhar fora do chamado.
+- **domain.xml por lista branca:** o parser (awk POSIX embutido, sem
+  Python/`jq`/`xmllint`) tokeniza o XML — namespaces, atributos/elementos,
+  comentários, CDATA, entidades e multilinha — e só emite campos
+  permitidos e validados (números, booleanos, enums e nomes genéricos
+  conhecidos). **Nunca** exibe senha, usuário de banco, URL completa de
+  conexão, host/porta/banco, propriedades, classes, SQL de validação,
+  opções `-D...` da JVM nem trecho bruto do XML — nem no terminal, nem no
+  JSON, nem em erro. Datasource só é nomeado se o nome/JNDI for genérico
+  conhecido (ex.: `FluigDS`, `java:/jdbc/FluigDS`); na dúvida, o nome é
+  omitido e só presença, tipo e driver (ex.: PostgreSQL) aparecem. Portas
+  configuradas só de `http`/`https`/`ajp` (management nunca). XML
+  malformado ou com raiz inesperada descarta **todos** os valores.
 - **Não piora a lentidão:** amostragem curta, `timeout` em tudo que pode
   travar (`df` em NFS morto tem fallback para discos locais; `du` só no
   `--completo`, profundidade 1, um filesystem por vez, com teto global).
@@ -176,6 +222,17 @@ contexto do cliente.
 - Não anexa na JVM (sem `jcmd`/`jstat`/thread dump/heap dump): heap é o
   **configurado** (`-Xmx`), não o usado dentro da JVM. Investigação
   profunda de GC continua sendo passo manual, com cuidado.
+- A seção 7 mostra a configuração **do arquivo**, não a efetiva em
+  execução: expressão `${...}` sobrescrita na subida, perfil/grupo não
+  ativo neste nó e alteração ainda não aplicada podem fazer o arquivo
+  diferir do processo (seção 6). Sem limiar novo: valor de configuração
+  sozinho não gera alerta nem muda o semáforo — pool grande/pequeno só
+  faz sentido com o contexto do cliente. Nome de datasource fora da
+  lista de genéricos é omitido de propósito, mesmo que fosse inofensivo.
+  Arquivo válido muito grande (perto do teto de 8 MiB) pode estourar o
+  tempo de leitura do parser (5s no rápido, 10s no completo) e virar
+  ressalva sem valores — rode o `--completo` nesses casos; o semáforo
+  não piora por isso.
 - Limiares são ponto de partida para VM de aplicação, não sentença:
   disco a 85% num volume de logs pode ser rotina de um cliente e emergência
   em outro. O número sempre acompanha o rótulo.

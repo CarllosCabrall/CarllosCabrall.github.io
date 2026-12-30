@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # =============================================================================
 # diag-servidor.sh — Diagnóstico do Servidor (somente leitura)
-# Versão 1.1.0 — apresentação refeita: veredito no topo, resumo separando
-# atenção de informação, nomes amigáveis por instância e tabelas que se
-# adaptam à largura do terminal (80 a 120 colunas). Coleta inalterada.
+# Versão 1.2.0 — nova seção "Configurações do Fluig (domain.xml)": pool de
+# conexões do banco, timeout de transação, threads/limites do servidor web
+# e heap configurado, lidos somente leitura do domain.xml do Fluig/WildFly.
 #
 # Foto diagnóstica de uma VM Linux em português: CPU, memória e sua
 # configuração, disco/inode, maiores consumidores (CPU agora por delta de
-# duas amostras), Fluig/WildFly/Java e Protheus em destaque, rede resumida,
-# serviços falhos, OOM recente e veredito com semáforo OK/ATENÇÃO/CRÍTICO.
+# duas amostras), Fluig/WildFly/Java e Protheus em destaque, configurações
+# do Fluig, rede resumida, serviços falhos, OOM recente e veredito com
+# semáforo OK/ATENÇÃO/CRÍTICO.
 #
 # SOMENTE LEITURA, por construção:
-#   - lê /proc, /sys e arquivos de identificação do sistema;
+#   - lê /proc, /sys, arquivos de identificação do sistema e, se existir,
+#     o domain.xml do Fluig (caminho padrão ou equivalente conhecido);
 #   - executa apenas comandos de consulta (df, du limitado, ss, systemctl
 #     --failed, journalctl de leitura, who, uname, hostname, date, id);
 #   - NÃO mata processo, NÃO reinicia serviço, NÃO altera configuração,
@@ -21,13 +23,16 @@
 # journalctl, ip, iostat...) é opcional, detectado e com fallback.
 # Sem root funciona degradando com aviso. Linha de comando completa de
 # processo NUNCA é exibida (pode conter senha/token de cliente); só são
-# extraídos campos seguros como -Xms/-Xmx.
+# extraídos campos seguros como -Xms/-Xmx. Do domain.xml idem: o parser
+# trabalha por lista branca e descarta todo o resto — senha, usuário de
+# banco, URL de conexão e qualquer trecho bruto do XML nunca são exibidos,
+# nem no terminal, nem no JSON, nem em mensagens de erro.
 #
 # Códigos de saída: 0 = OK · 1 = ATENÇÃO · 2 = CRÍTICO ·
 #                   64 = erro de uso · 70 = erro interno · 130 = Ctrl-C
 # =============================================================================
 
-VERSAO="1.1.0"
+VERSAO="1.2.0"
 
 # Sem "set -e": uma coleta opcional que falha não pode derrubar o relatório.
 # Erros são tratados localmente em cada coletor.
@@ -141,6 +146,15 @@ json_num() { if eh_numero "$1"; then printf '%s' "$1"; else printf 'null'; fi; }
 json_inteiro_ou_null() {  # -1 é sentinela de "desconhecido"
   if eh_inteiro "$1" && [ "$1" -ge 0 ]; then printf '%s' "$1"; else printf 'null'; fi
 }
+json_inteiro_config_ou_null() {  # config: -1 pode ser valor real (sem limite)
+  if eh_inteiro "$1"; then printf '%s' "$1"; else printf 'null'; fi
+}
+json_bool_ou_null() {  # 1/0 -> true/false; resto -> null
+  case "$1" in 1) printf 'true' ;; 0) printf 'false' ;; *) printf 'null' ;; esac
+}
+json_str_ou_null() {  # vazio ou "-" -> null
+  case "$1" in ''|-) printf 'null' ;; *) json_str "$1" ;; esac
+}
 
 # Percentual em décimos: pct_decimos <parte> <total>
 pct_decimos() {
@@ -155,7 +169,9 @@ fmt_kib() {  # KiB -> "16,0 GiB" / "512,0 MiB" / "900 KiB"
   local kib="$1"
   eh_inteiro "$kib" || { printf -- '-'; return; }
   if [ "$kib" -ge 1048576 ]; then
-    printf '%s GiB' "$(fmt_decimos $(( kib * 10 / 1048576 )))"
+    # Divide antes de multiplicar: kib gigante (config malformada) não
+    # pode estourar a aritmética de 64 bits e virar valor negativo.
+    printf '%s GiB' "$(fmt_decimos $(( kib / 1048576 * 10 + kib % 1048576 * 10 / 1048576 )))"
   elif [ "$kib" -ge 1024 ]; then
     printf '%s MiB' "$(fmt_decimos $(( kib * 10 / 1024 )))"
   else
@@ -337,6 +353,25 @@ DIAG_SERVICOS_STATUS="indisponivel"
 DIAG_OOM_24H=-1; DIAG_OOM_7D=-1; DIAG_OOM_ULTIMO=""
 DIAG_SESSOES=-1; DIAG_USUARIOS_LOGADOS=""
 DIAG_ULIMIT_N=""; DIAG_ULIMIT_U=""; DIAG_NTP=""
+# Configurações do Fluig (domain.xml) — só campos de lista branca, já
+# validados pelo parser; segredo nunca chega a estas variáveis.
+DIAG_FLUIG_STATUS="ausente"   # ok | ausente | ilegivel | invalido | indisponivel
+DIAG_FLUIG_MOTIVO=""          # código genérico, nunca trecho do XML
+DIAG_FLUIG_CAMINHO=""         # arquivo localizado ("" se nenhum)
+DIAG_FLUIG_TENTADO=""         # caminho tentado via variável (só p/ terminal)
+DIAG_FLUIG_ORIGEM=""          # padrao|descoberto|variavel_ambiente|processo|jboss_home
+DIAG_FLUIG_RESSALVA=""
+DIAG_FLUIG_TX_TIMEOUT_SEG=-1; DIAG_FLUIG_TX_ESTATISTICAS=-1
+DIAG_FLUIG_DS_TOTAL=0; DIAG_FLUIG_LISTENER_TOTAL=0
+DIAG_FLUIG_THREADS_TOTAL=0; DIAG_FLUIG_JVM_TOTAL=0
+FLUIG_DS_LINHAS=()       # tipo perfil nome nome_omitido jndi jndi_omitido driver habilitado jta pool_min pool_max pool_inicial prefill strict_min flush bloqueio_ms ocioso_min query_seg retry retry_espera_ms xa_timeout_seg validacao_bg validacao_bg_ms validacao_match fast_fail stmt_cache stmt_share stmt_track isolamento (tab)
+FLUIG_LISTENER_LINHAS=() # protocolo nome socket max_post max_header max_headers max_params max_cookies max_conexoes worker buffer_pool (tab)
+FLUIG_SERVLET_LINHAS=()  # nome sessao_timeout_min max_sessoes (tab)
+FLUIG_BCACHE_LINHAS=()   # nome buffer_size buffers_regiao max_regioes (tab)
+FLUIG_THREAD_LINHAS=()   # origem nome io_threads core max fila keepalive_ms stack_bytes (tab)
+FLUIG_BPOOL_LINHAS=()    # nome buffer_size buffers_slice max_memoria_bytes direto (tab)
+FLUIG_JVM_LINHAS=()      # grupo nome heap_ini heap_max permgen_ini permgen_max xms xmx metaspace max_metaspace xss max_direct gc pausa_gc_ms ihop_pct (tab; tamanhos em KiB)
+FLUIG_SOCKET_LINHAS=()   # nome porta (tab; só http/https/ajp)
 
 # Amostras A (início da janela) para cálculo por delta
 CPU_A=(); CPU_B=()
@@ -905,7 +940,7 @@ EOF
   local contagem
   contagem=$(cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk '
     NR>1 && $4=="01" {e++} NR>1 && $4=="06" {t++} NR>1 && $4=="0A" {l++}
-    END {print e+0, t+0, l+0}')
+    END {print e+0, t+0, l+0}' 2>/dev/null)
   read -r DIAG_TCP_ESTAB DIAG_TCP_TIMEWAIT DIAG_TCP_LISTEN <<EOF
 $contagem
 EOF
@@ -1167,7 +1202,7 @@ coletar_servicos() {
     linha=${linha#● }            # remove o marcador opcional do systemctl
     linha=$(printf '%s' "$linha" | sed 's/^ *//')
     local unidade descricao
-    unidade=$(printf '%s' "$linha" | awk '{print $1}')
+    unidade=$(printf '%s' "$linha" | awk '{print $1}' 2>/dev/null)
     descricao=$(printf '%s' "$linha" | cut -d' ' -f5-)
     [ -n "$unidade" ] || continue
     SERVICOS_FALHOS_LINHAS+=("$(printf '%s\t%s' \
@@ -1252,7 +1287,7 @@ coletar_usuarios_limites() {
       if [ "$ANONIMO" -eq 1 ]; then
         DIAG_USUARIOS_LOGADOS="oculto"
       else
-        DIAG_USUARIOS_LOGADOS=$(printf '%s\n' "$saida" | awk '{print $1}' | sort -u | tr '\n' ',' | sed 's/,$//;s/,/, /g')
+        DIAG_USUARIOS_LOGADOS=$(printf '%s\n' "$saida" | awk '{print $1}' 2>/dev/null | sort -u | tr '\n' ',' | sed 's/,$//;s/,/, /g')
       fi
     else
       DIAG_SESSOES=0; DIAG_USUARIOS_LOGADOS=""
@@ -1264,6 +1299,988 @@ coletar_usuarios_limites() {
     DIAG_NTP=$(rodar_timeout 2 timedatectl show -p NTPSynchronized --value)
     case "$DIAG_NTP" in yes|no) ;; *) DIAG_NTP="" ;; esac
   fi
+}
+
+# --- Coleta: configurações do Fluig (domain.xml) --------------------------------
+# Somente leitura e por LISTA BRANCA: o parser abaixo (awk POSIX, já usado
+# no restante do script; sem Python/jq/xmllint) tokeniza o XML e só emite
+# campos permitidos e validados (números, booleanos, enums e nomes
+# genéricos conhecidos). Senha, usuário, URL de conexão, propriedades,
+# classes, SQL de validação, caminhos internos e qualquer trecho bruto do
+# XML são descartados dentro do parser e nunca chegam ao Bash, ao terminal
+# ou ao JSON. Nome de datasource/JNDI só aparece se for genérico conhecido
+# (ex.: FluigDS); na dúvida, é omitido e só a presença/tipo são indicados.
+# Arquivo ausente/ilegível/inválido vira ressalva na própria seção, sem
+# piorar o semáforo e sem inventar valor.
+
+fluig_campo_seguro() {  # defesa em profundidade sobre a saída do parser
+  [ "$1" = "-" ] && return 0
+  [ "${#1}" -le 64 ] || return 1
+  if [[ "$1" =~ ^-?[0-9]+$ ]]; then
+    # Número com dígitos demais é config malformada: fora, para não
+    # estourar a aritmética do Bash na apresentação.
+    [ "${#1}" -le 15 ]
+    return
+  fi
+  [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9\ _./:-]*$ ]]
+}
+fluig_numero_seguro() {
+  [ "$1" = "-" ] && return 0
+  [[ "$1" =~ ^-?[0-9]{1,15}$ ]]
+}
+
+coletar_fluig_domain_xml() {
+  local padrao="/app/fluig/appserver/domain/configuration/domain.xml"
+  local candidato="" origem="" i linha
+  local -a cand_caminhos=() cand_origens=() c=()
+
+  if [ -n "${DIAG_FLUIG_DOMAIN_XML:-}" ]; then
+    # Override explícito de quem roda (útil p/ teste e instalação fora do
+    # padrão). Só o caminho vem da variável — nenhum segredo é aceito por
+    # argumento/ambiente, e a lista branca vale igual para qualquer arquivo.
+    candidato="$DIAG_FLUIG_DOMAIN_XML"; origem="variavel_ambiente"
+    DIAG_FLUIG_TENTADO="$(sanitizar_campo "$candidato")"
+  else
+    cand_caminhos+=("$padrao"); cand_origens+=("padrao")
+    # JBOSS_HOME, se absoluto e sem "..": caminho equivalente padrão.
+    if [ -n "${JBOSS_HOME:-}" ]; then
+      case "$JBOSS_HOME" in
+        /*)
+          case "/$JBOSS_HOME/" in
+            */../*) ;;
+            *) cand_caminhos+=("${JBOSS_HOME%/}/domain/configuration/domain.xml")
+               cand_origens+=("jboss_home") ;;
+          esac ;;
+      esac
+    fi
+    # Derivado do processo Fluig/WildFly em execução (diretório-base já
+    # extraído sem segredo; no --anonimo ele vem oculto e é ignorado).
+    for linha in "${APPS_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      case "${c[0]}" in fluig|wildfly) ;; *) continue ;; esac
+      case "${c[16]}" in
+        */appserver)
+          cand_caminhos+=("${c[16]}/domain/configuration/domain.xml")
+          cand_origens+=("processo") ;;
+        */domain/servers/*)
+          cand_caminhos+=("${c[16]%%/servers/*}/configuration/domain.xml")
+          cand_origens+=("processo") ;;
+        */standalone)
+          cand_caminhos+=("${c[16]%/standalone}/domain/configuration/domain.xml")
+          cand_origens+=("processo") ;;
+        */domain)
+          cand_caminhos+=("${c[16]}/configuration/domain.xml")
+          cand_origens+=("processo") ;;
+      esac
+    done
+    # Equivalentes conhecidos em raízes comuns de instalação. Sem find,
+    # sem varredura do disco: só estes caminhos exatos são testados.
+    local equiv
+    for equiv in \
+      /opt/fluig/appserver/domain/configuration/domain.xml \
+      /app/fluig/domain/configuration/domain.xml \
+      /opt/fluig/domain/configuration/domain.xml \
+      /usr/local/fluig/appserver/domain/configuration/domain.xml \
+      /home/fluig/appserver/domain/configuration/domain.xml \
+      /opt/wildfly/domain/configuration/domain.xml \
+      /app/wildfly/domain/configuration/domain.xml \
+      /opt/jboss/domain/configuration/domain.xml; do
+      cand_caminhos+=("$equiv"); cand_origens+=("descoberto")
+    done
+    for i in "${!cand_caminhos[@]}"; do
+      if [ -e "${cand_caminhos[$i]}" ] || [ -L "${cand_caminhos[$i]}" ]; then
+        candidato="${cand_caminhos[$i]}"; origem="${cand_origens[$i]}"
+        break
+      fi
+    done
+    if [ -z "$candidato" ]; then
+      DIAG_FLUIG_STATUS="ausente"; DIAG_FLUIG_ORIGEM=""
+      DIAG_FLUIG_RESSALVA="Arquivo não encontrado no caminho padrão nem nos equivalentes conhecidos (sem varredura do disco)."
+      return 0
+    fi
+  fi
+
+  DIAG_FLUIG_ORIGEM="$origem"
+  if [ ! -e "$candidato" ] && [ ! -L "$candidato" ]; then
+    DIAG_FLUIG_STATUS="ausente"
+    DIAG_FLUIG_RESSALVA="Arquivo não encontrado no caminho informado em DIAG_FLUIG_DOMAIN_XML."
+    return 0
+  fi
+  DIAG_FLUIG_CAMINHO="$candidato"
+  if [ ! -f "$candidato" ]; then
+    # Não abrir FIFO/dispositivo/diretório: poderia travar a coleta.
+    DIAG_FLUIG_STATUS="ilegivel"; DIAG_FLUIG_MOTIVO="nao_regular"
+    DIAG_FLUIG_RESSALVA="O caminho localizado não é um arquivo regular; nada foi lido."
+    return 0
+  fi
+  if [ ! -r "$candidato" ]; then
+    DIAG_FLUIG_STATUS="ilegivel"; DIAG_FLUIG_MOTIVO="sem_permissao"
+    DIAG_FLUIG_RESSALVA="Arquivo localizado, mas sem permissão de leitura para este usuário."
+    return 0
+  fi
+  local tamanho=""
+  tamanho=$(stat -c %s "$candidato" 2>/dev/null)
+  eh_inteiro "$tamanho" || tamanho=""
+  if [ -n "$tamanho" ] && [ "$tamanho" -gt 8388608 ]; then
+    DIAG_FLUIG_STATUS="invalido"; DIAG_FLUIG_MOTIVO="arquivo_muito_grande"
+    DIAG_FLUIG_RESSALVA="Arquivo maior que o limite de leitura segura (8 MiB); nenhum valor foi aproveitado."
+    return 0
+  fi
+  if ! tem_comando awk; then
+    DIAG_FLUIG_STATUS="indisponivel"; DIAG_FLUIG_MOTIVO="awk_ausente"
+    DIAG_FLUIG_RESSALVA="Parser awk indisponível neste servidor; configurações não lidas."
+    return 0
+  fi
+
+  local programa
+  programa=$(cat <<'AWK'
+function is_ws(c) { return (c == " " || c == TAB || c == CR || c == LF) }
+function trim(s,   a, b) {
+  a = 1; b = length(s)
+  while (a <= b && is_ws(substr(s, a, 1))) a++
+  while (b >= a && is_ws(substr(s, b, 1))) b--
+  if (b < a) return ""
+  return substr(s, a, b - a + 1)
+}
+function ltrim(s,   a) {
+  a = 1
+  while (a <= length(s) && is_ws(substr(s, a, 1))) a++
+  return substr(s, a)
+}
+function decode_entities(s,   out, i, c, semi, ent, code, j, ch, hexd) {
+  out = ""; i = 1
+  while (i <= length(s)) {
+    c = substr(s, i, 1)
+    if (c != "&") { out = out c; i++; continue }
+    semi = index(substr(s, i, 14), ";")
+    if (semi == 0) return "\001"
+    ent = substr(s, i + 1, semi - 2)
+    if (ent == "amp") out = out "&"
+    else if (ent == "lt") out = out "<"
+    else if (ent == "gt") out = out ">"
+    else if (ent == "quot") out = out "\""
+    else if (ent == "apos") out = out "\047"
+    else if (substr(ent, 1, 1) == "#") {
+      code = 0
+      if (substr(ent, 2, 1) == "x" || substr(ent, 2, 1) == "X") {
+        if (length(ent) < 3) return "\001"
+        for (j = 3; j <= length(ent); j++) {
+          ch = tolower(substr(ent, j, 1))
+          hexd = index("0123456789abcdef", ch)
+          if (hexd == 0) return "\001"
+          code = code * 16 + (hexd - 1)
+          if (code > 126) return "\001"
+        }
+      } else {
+        if (length(ent) < 2) return "\001"
+        for (j = 2; j <= length(ent); j++) {
+          ch = substr(ent, j, 1)
+          if (ch < "0" || ch > "9") return "\001"
+          code = code * 10 + (ch + 0)
+          if (code > 126) return "\001"
+        }
+      }
+      if (code < 32) return "\001"
+      out = out sprintf("%c", code)
+    } else return "\001"
+    i = i + semi
+  }
+  return out
+}
+function expr_default(s,   t, inner, colon, vezes) {
+  # Expressao WildFly ${nome:padrao}: so o padrao numerico/enum e usado,
+  # e ele ainda passa pela validacao do campo. Sem padrao, campo ausente.
+  t = trim(s); vezes = 0
+  while (substr(t, 1, 2) == "${" && substr(t, length(t), 1) == "}" && vezes < 3) {
+    inner = substr(t, 3, length(t) - 3)
+    colon = index(inner, ":")
+    if (colon == 0) return "\001"
+    t = trim(substr(inner, colon + 1)); vezes++
+  }
+  if (index(t, "${") > 0) return "\001"
+  return t
+}
+function num_val(s, allow_neg,   v, neg, i, c) {
+  if (s == "\002") return ""
+  v = decode_entities(s); if (v == "\001") return ""
+  v = expr_default(v); if (v == "\001") return ""
+  v = trim(v); neg = 0
+  if (substr(v, 1, 1) == "+") v = substr(v, 2)
+  else if (substr(v, 1, 1) == "-") { neg = 1; v = substr(v, 2) }
+  if (v == "" || length(v) > 12) return ""
+  for (i = 1; i <= length(v); i++) {
+    c = substr(v, i, 1)
+    if (c < "0" || c > "9") return ""
+  }
+  while (length(v) > 1 && substr(v, 1, 1) == "0") v = substr(v, 2)
+  if (neg) {
+    if (v == "0") return "0"
+    if (allow_neg && v == "1") return "-1"
+    return ""
+  }
+  return v
+}
+function bool_val(s,   v) {
+  if (s == "\002") return ""
+  v = decode_entities(s); if (v == "\001") return ""
+  v = tolower(trim(expr_default(v)))
+  if (v == "true" || v == "1") return "1"
+  if (v == "false" || v == "0") return "0"
+  return ""
+}
+function size_kib(s,   v, i, c, digitos, unidade, mult, resultado) {
+  if (s == "\002") return ""
+  v = decode_entities(s); if (v == "\001") return ""
+  v = trim(expr_default(v)); if (v == "\001" || v == "") return ""
+  i = 1; digitos = ""
+  while (i <= length(v)) {
+    c = substr(v, i, 1)
+    if (c >= "0" && c <= "9") { digitos = digitos c; i++ } else break
+  }
+  if (digitos == "" || length(digitos) > 12) return ""
+  unidade = tolower(substr(v, i))
+  if (unidade == "") mult = 1 / 1024
+  else if (unidade == "k" || unidade == "kb") mult = 1
+  else if (unidade == "m" || unidade == "mb") mult = 1024
+  else if (unidade == "g" || unidade == "gb") mult = 1048576
+  else return ""
+  resultado = (digitos + 0) * mult
+  # Teto de sanidade (1 PiB em KiB): acima disso é config malformada e o
+  # campo vira ausente, em vez de número impreciso/negativo na tela.
+  if (resultado > 1099511627776) return ""
+  return sprintf("%.0f", resultado)
+}
+function enum_val(s, lista,   v) {
+  if (s == "\002") return ""
+  v = trim(decode_entities(s)); if (v == "\001") return ""
+  v = trim(expr_default(v)); if (v == "\001") return ""
+  if (index(" " lista " ", " " v " ") > 0) return v
+  return ""
+}
+function driver_val(s,   v) {
+  if (s == "\002") return ""
+  v = tolower(trim(decode_entities(s)))
+  if (v == "postgres" || v == "postgresql") return "PostgreSQL"
+  if (v == "mysql") return "MySQL"
+  if (v == "mariadb") return "MariaDB"
+  if (v == "oracle") return "Oracle"
+  if (v == "sqlserver" || v == "mssql" || v == "microsoftsqlserver") return "SQL Server"
+  if (v == "h2") return "H2"
+  if (v == "db2") return "DB2"
+  if (v == "sybase") return "Sybase"
+  if (v == "firebird") return "Firebird"
+  if (v == "derby") return "Derby"
+  if (v == "hsqldb") return "HSQLDB"
+  if (v == "informix") return "Informix"
+  return ""
+}
+function base_ok(b, lista,   t, ndig, c) {
+  if (index(" " lista " ", " " b " ") > 0) return 1
+  t = b; ndig = 0
+  while (length(t) > 0) {
+    c = substr(t, length(t), 1)
+    if (c >= "0" && c <= "9") { t = substr(t, 1, length(t) - 1); ndig++ } else break
+  }
+  if (ndig == 0 || ndig > 2 || t == "") return 0
+  c = substr(t, length(t), 1)
+  if (c == "_" || c == "-") t = substr(t, 1, length(t) - 1)
+  return index(" " lista " ", " " t " ") > 0
+}
+function nome_generico(s, kind,   v, lv, base, lista, i, c) {
+  # So nome generico conhecido sai do parser; qualquer outro vira "".
+  if (s == "\002") return ""
+  v = trim(decode_entities(s))
+  if (v == "\001" || v == "" || length(v) > 64) return ""
+  for (i = 1; i <= length(v); i++) {
+    c = substr(v, i, 1)
+    if (!((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || \
+          (c >= "0" && c <= "9") || c == "_" || c == "-" || c == "." || \
+          c == "/" || c == ":")) return ""
+  }
+  lv = tolower(v); base = lv
+  if (kind == "ds") {
+    lista = "fluigds fluig appds applicationds mainds defaultds exampleds datasource ds bancods appdatabase"
+  } else if (kind == "jndi") {
+    lista = "fluigds fluig appds applicationds mainds defaultds exampleds datasource ds bancods appdatabase"
+    while (1) {
+      if (substr(base, 1, 23) == "java:jboss/datasources/") base = substr(base, 24)
+      else if (substr(base, 1, 11) == "java:jboss/") base = substr(base, 12)
+      else if (substr(base, 1, 6) == "java:/") base = substr(base, 7)
+      else if (substr(base, 1, 5) == "jdbc/") base = substr(base, 6)
+      else break
+    }
+  } else if (kind == "perfil") lista = "default full full-ha ha standalone"
+  else if (kind == "grupo") lista = "main-server-group other-server-group default-server-group server-group main other"
+  else if (kind == "servidor") lista = "default-server server default"
+  else if (kind == "listener") lista = "default default-ssl http https ajp listener http-listener https-listener ajp-listener"
+  else if (kind == "servlet") lista = "default container servlet-container"
+  else if (kind == "socket") lista = "http https ajp"
+  else lista = "default default-worker worker buffer-pool default-buffer-pool slsb-strict-max-pool mdb-strict-max-pool long-running short-running jvm thread-pool default-thread-pool ejb"
+  if (kind == "socket") {
+    return (index(" " lista " ", " " base " ") > 0) ? v : ""
+  }
+  return base_ok(base, lista) ? v : ""
+}
+function tempo_ms(valor, unidade,   v, u, mult) {
+  v = num_val(valor, 0); if (v == "") return ""
+  if (unidade == "\002") return ""
+  u = toupper(trim(decode_entities(unidade)))
+  if (u == "MILLISECONDS") mult = 1
+  else if (u == "SECONDS") mult = 1000
+  else if (u == "MINUTES") mult = 60000
+  else if (u == "HOURS") mult = 3600000
+  else if (u == "DAYS") mult = 86400000
+  else return ""
+  # Mesmo teto dos demais números (12 dígitos): tempo maior é malformado.
+  if ((v + 0) * mult > 999999999999) return ""
+  return sprintf("%.0f", (v + 0) * mult)
+}
+function valid_name(s,   i, c) {
+  if (s == "") return 0
+  c = substr(s, 1, 1)
+  if (!((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c == "_")) return 0
+  for (i = 2; i <= length(s); i++) {
+    c = substr(s, i, 1)
+    if (!((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || \
+          (c >= "0" && c <= "9") || c == "_" || c == "-" || c == ".")) return 0
+  }
+  return 1
+}
+function local_name(raw,   colon, prefixo, resto) {
+  colon = index(raw, ":")
+  if (colon > 0) {
+    prefixo = substr(raw, 1, colon - 1)
+    resto = substr(raw, colon + 1)
+    if (!valid_name(prefixo) || index(resto, ":") > 0) return ""
+    return valid_name(resto) ? resto : ""
+  }
+  return valid_name(raw) ? raw : ""
+}
+function get_attr(nome,   i, achados, valor) {
+  achados = 0; valor = ""
+  for (i = 1; i <= attr_n; i++) {
+    if (local_name(attr_nomes[i]) == nome) { achados++; valor = attr_vals[i] }
+  }
+  if (achados == 0) return "\002"
+  if (achados > 1) return "\001"
+  return valor
+}
+function traco(v) { return (v == "") ? "-" : v }
+function add_rec(s) { rec_n++; rec[rec_n] = s }
+function assign_capture(alvo, texto) {
+  # Primeiro valor valido vence; duplicado posterior e ignorado.
+  if (alvo == "ds_driver" && ds_driver == "") ds_driver = driver_val(texto)
+  else if (alvo == "ds_isolamento" && ds_isolamento == "") ds_isolamento = enum_val(texto, "TRANSACTION_READ_UNCOMMITTED TRANSACTION_READ_COMMITTED TRANSACTION_REPEATABLE_READ TRANSACTION_SERIALIZABLE TRANSACTION_NONE")
+  else if (alvo == "pool_min" && ds_pool_min == "") ds_pool_min = num_val(texto, 0)
+  else if (alvo == "pool_max" && ds_pool_max == "") ds_pool_max = num_val(texto, 0)
+  else if (alvo == "pool_inicial" && ds_pool_inicial == "") ds_pool_inicial = num_val(texto, 0)
+  else if (alvo == "prefill" && ds_prefill == "") ds_prefill = bool_val(texto)
+  else if (alvo == "strict_min" && ds_strict_min == "") ds_strict_min = bool_val(texto)
+  else if (alvo == "flush" && ds_flush == "") ds_flush = enum_val(texto, "FailingConnectionOnly InvalidIdleConnections Graceful EntirePool Kill IdleConnections")
+  else if (alvo == "bloqueio_ms" && ds_bloqueio_ms == "") ds_bloqueio_ms = num_val(texto, 0)
+  else if (alvo == "ocioso_min" && ds_ocioso_min == "") ds_ocioso_min = num_val(texto, 0)
+  else if (alvo == "query_seg" && ds_query_seg == "") ds_query_seg = num_val(texto, 0)
+  else if (alvo == "retry" && ds_retry == "") ds_retry = num_val(texto, 0)
+  else if (alvo == "retry_espera_ms" && ds_retry_espera_ms == "") ds_retry_espera_ms = num_val(texto, 0)
+  else if (alvo == "xa_timeout_seg" && ds_xa_timeout_seg == "") ds_xa_timeout_seg = num_val(texto, 0)
+  else if (alvo == "validacao_bg" && ds_validacao_bg == "") ds_validacao_bg = bool_val(texto)
+  else if (alvo == "validacao_bg_ms" && ds_validacao_bg_ms == "") ds_validacao_bg_ms = num_val(texto, 0)
+  else if (alvo == "validacao_match" && ds_validacao_match == "") ds_validacao_match = bool_val(texto)
+  else if (alvo == "fast_fail" && ds_fast_fail == "") ds_fast_fail = bool_val(texto)
+  else if (alvo == "stmt_cache" && ds_stmt_cache == "") ds_stmt_cache = num_val(texto, 0)
+  else if (alvo == "stmt_share" && ds_stmt_share == "") ds_stmt_share = bool_val(texto)
+  else if (alvo == "stmt_track" && ds_stmt_track == "") ds_stmt_track = enum_val(texto, "true false nowarn")
+}
+function opcao_jvm(bruto,   t) {
+  # So opcoes numericas/de GC conhecidas; -D... e qualquer outra sao
+  # descartadas aqui (podem conter caminho, usuario ou segredo).
+  if (bruto == "\002") return
+  t = trim(decode_entities(bruto)); if (t == "\001") return
+  if (substr(t, 1, 4) == "-Xms" && jvm_xms == "") jvm_xms = size_kib(substr(t, 5))
+  else if (substr(t, 1, 4) == "-Xmx" && jvm_xmx == "") jvm_xmx = size_kib(substr(t, 5))
+  else if (substr(t, 1, 4) == "-Xss" && jvm_xss == "") jvm_xss = size_kib(substr(t, 5))
+  else if (substr(t, 1, 21) == "-XX:MaxMetaspaceSize=" && jvm_max_metaspace == "") jvm_max_metaspace = size_kib(substr(t, 22))
+  else if (substr(t, 1, 18) == "-XX:MetaspaceSize=" && jvm_metaspace == "") jvm_metaspace = size_kib(substr(t, 19))
+  else if (substr(t, 1, 24) == "-XX:MaxDirectMemorySize=" && jvm_max_direct == "") jvm_max_direct = size_kib(substr(t, 25))
+  else if (substr(t, 1, 21) == "-XX:MaxGCPauseMillis=" && jvm_pausa_gc_ms == "") jvm_pausa_gc_ms = num_val(substr(t, 22), 0)
+  else if (substr(t, 1, 35) == "-XX:InitiatingHeapOccupancyPercent=" && jvm_ihop == "") jvm_ihop = num_val(substr(t, 36), 0)
+  else if (t == "-XX:+UseG1GC" && jvm_gc == "") jvm_gc = "G1GC"
+  else if (t == "-XX:+UseZGC" && jvm_gc == "") jvm_gc = "ZGC"
+  else if (t == "-XX:+UseShenandoahGC" && jvm_gc == "") jvm_gc = "Shenandoah"
+  else if (t == "-XX:+UseParallelGC" && jvm_gc == "") jvm_gc = "ParallelGC"
+  else if (t == "-XX:+UseConcMarkSweepGC" && jvm_gc == "") jvm_gc = "CMS"
+  else if (t == "-XX:+UseSerialGC" && jvm_gc == "") jvm_gc = "SerialGC"
+}
+function reset_thread(origem, nome) {
+  thread_total++
+  thread_store = (thread_total <= 20)
+  thread_depth = depth
+  th_origem = origem; th_nome = nome
+  th_io = ""; th_core = ""; th_max = ""; th_fila = ""
+  th_keepalive_ms = ""; th_stack = ""
+}
+function start_element(raw,   local, parent, bruto) {
+  local = local_name(raw)
+  if (local == "") { fatal = "estrutura_invalida"; return }
+  if (depth == 0) {
+    if (root_seen) { fatal = "estrutura_invalida"; return }
+    root_seen = 1
+    if (local != "domain") { fatal = "raiz_inesperada"; return }
+  }
+  parent = (depth > 0) ? stack[depth] : ""
+  depth++
+  if (depth > 64) { fatal = "estrutura_invalida"; return }
+  stack[depth] = local
+  if (capture_target != "" && depth > capture_depth) capture_dirty = 1
+
+  if (local == "profile" && parent == "profiles" && profile_depth == 0) {
+    profile_nome = nome_generico(get_attr("name"), "perfil")
+    profile_depth = depth
+  } else if (local == "server-group" && parent == "server-groups" && grupo_depth == 0) {
+    grupo_nome = nome_generico(get_attr("name"), "grupo")
+    grupo_depth = depth
+  } else if (local == "server" && parent == "subsystem" && web_server_depth == 0) {
+    web_server_nome = nome_generico(get_attr("name"), "servidor")
+    web_server_depth = depth
+  }
+
+  if ((local == "datasource" || local == "xa-datasource" || \
+       local == "connection-definition") && ds_depth == 0 && \
+      (parent == "datasources" || parent == "connection-definitions" || \
+       parent == "resource-adapter" || parent == "subsystem")) {
+    ds_total++
+    ds_store = (ds_total <= 12)
+    ds_depth = depth
+    ds_tipo = local
+    ds_perfil = profile_nome
+    bruto = get_attr("pool-name")
+    ds_nome = nome_generico(bruto, "ds")
+    ds_nome_omitido = (bruto != "\002" && ds_nome == "") ? "1" : "0"
+    bruto = get_attr("jndi-name")
+    ds_jndi = nome_generico(bruto, "jndi")
+    ds_jndi_omitido = (bruto != "\002" && ds_jndi == "") ? "1" : "0"
+    ds_driver = ""
+    ds_habilitado = bool_val(get_attr("enabled"))
+    ds_jta = bool_val(get_attr("jta"))
+    ds_pool_min = ""; ds_pool_max = ""; ds_pool_inicial = ""
+    ds_prefill = ""; ds_strict_min = ""; ds_flush = ""
+    ds_bloqueio_ms = ""; ds_ocioso_min = ""; ds_query_seg = ""
+    ds_retry = ""; ds_retry_espera_ms = ""; ds_xa_timeout_seg = ""
+    ds_validacao_bg = ""; ds_validacao_bg_ms = ""
+    ds_validacao_match = ""; ds_fast_fail = ""
+    ds_stmt_cache = ""; ds_stmt_share = ""; ds_stmt_track = ""
+    ds_isolamento = ""
+  } else if (local == "coordinator-environment" && !tx_seen) {
+    tx_seen = 1
+    tx_timeout = num_val(get_attr("default-timeout"), 0)
+    tx_stats = bool_val(get_attr("statistics-enabled"))
+    if (tx_stats == "") tx_stats = bool_val(get_attr("enable-statistics"))
+  } else if ((local == "http-listener" || local == "https-listener" || \
+              local == "ajp-listener") && parent == "server" && listener_depth == 0) {
+    listener_total++
+    listener_store = (listener_total <= 12)
+    listener_depth = depth
+    li_protocolo = (local == "http-listener") ? "http" : \
+                   (local == "https-listener") ? "https" : "ajp"
+    li_nome = nome_generico(get_attr("name"), "listener")
+    li_socket = nome_generico(get_attr("socket-binding"), "socket")
+    li_max_post = num_val(get_attr("max-post-size"), 1)
+    li_max_header = num_val(get_attr("max-header-size"), 0)
+    li_max_headers = num_val(get_attr("max-headers"), 0)
+    li_max_params = num_val(get_attr("max-parameters"), 0)
+    li_max_cookies = num_val(get_attr("max-cookies"), 0)
+    li_max_conexoes = num_val(get_attr("max-connections"), 1)
+    li_worker = nome_generico(get_attr("worker"), "generico")
+    li_buffer_pool = nome_generico(get_attr("buffer-pool"), "generico")
+  } else if (local == "servlet-container" && servlet_depth == 0) {
+    servlet_total++
+    servlet_store = (servlet_total <= 6)
+    servlet_depth = depth
+    sv_nome = nome_generico(get_attr("name"), "servlet")
+    sv_sessao_min = num_val(get_attr("default-session-timeout"), 0)
+    sv_max_sessoes = num_val(get_attr("max-sessions"), 1)
+  } else if (local == "buffer-cache" && bcache_depth == 0) {
+    bcache_total++
+    bcache_store = (bcache_total <= 6)
+    bcache_depth = depth
+    bc_nome = nome_generico(get_attr("name"), "generico")
+    bc_buffer_size = num_val(get_attr("buffer-size"), 0)
+    bc_buffers_regiao = num_val(get_attr("buffers-per-region"), 0)
+    bc_max_regioes = num_val(get_attr("max-regions"), 0)
+  } else if (local == "worker" && parent == "subsystem" && thread_depth == 0) {
+    reset_thread("io_worker", nome_generico(get_attr("name"), "generico"))
+    th_io = num_val(get_attr("io-threads"), 0)
+    th_core = num_val(get_attr("task-core-threads"), 0)
+    th_max = num_val(get_attr("task-max-threads"), 0)
+    th_keepalive_ms = num_val(get_attr("task-keepalive"), 0)
+    th_stack = num_val(get_attr("stack-size"), 0)
+  } else if (local == "buffer-pool" && parent == "subsystem" && bpool_depth == 0) {
+    bpool_total++
+    bpool_store = (bpool_total <= 6)
+    bpool_depth = depth
+    bp_nome = nome_generico(get_attr("name"), "generico")
+    bp_buffer_size = num_val(get_attr("buffer-size"), 0)
+    bp_buffers_slice = num_val(get_attr("buffers-per-slice"), 0)
+    bp_max_memoria = num_val(get_attr("max-buffer-memory"), 0)
+    bp_direto = bool_val(get_attr("direct-buffers"))
+  } else if (local == "thread-pool" && parent == "thread-pools" && thread_depth == 0) {
+    reset_thread("ejb", nome_generico(get_attr("name"), "generico"))
+  } else if ((local == "bounded-queue-thread-pool" || \
+              local == "unbounded-queue-thread-pool" || \
+              local == "queueless-thread-pool") && thread_depth == 0) {
+    reset_thread("threads", nome_generico(get_attr("name"), "generico"))
+  } else if ((local == "short-running-threads" || \
+              local == "long-running-threads") && thread_depth == 0) {
+    reset_thread((local == "short-running-threads") ? "jca_curto" : "jca_longo", "")
+  } else if (local == "strict-max-pool" && thread_depth == 0) {
+    reset_thread("ejb_instancias", nome_generico(get_attr("name"), "generico"))
+    th_max = num_val(get_attr("max-pool-size"), 0)
+    th_keepalive_ms = tempo_ms(get_attr("instance-acquisition-timeout"), \
+                               get_attr("instance-acquisition-timeout-unit"))
+  } else if (local == "default-max-pool-size" && thread_depth == 0) {
+    reset_thread("ejb_padrao", "")
+    th_max = num_val(get_attr("value"), 0)
+  } else if (local == "jvm" && parent == "server-group" && jvm_depth == 0) {
+    jvm_total++
+    jvm_store = (jvm_total <= 8)
+    jvm_depth = depth
+    jvm_grupo = grupo_nome
+    jvm_nome = nome_generico(get_attr("name"), "generico")
+    jvm_heap_ini = ""; jvm_heap_max = ""
+    jvm_perm_ini = ""; jvm_perm_max = ""
+    jvm_xms = ""; jvm_xmx = ""; jvm_metaspace = ""; jvm_max_metaspace = ""
+    jvm_xss = ""; jvm_max_direct = ""; jvm_gc = ""
+    jvm_pausa_gc_ms = ""; jvm_ihop = ""
+  } else if (local == "socket-binding" && parent == "socket-binding-group") {
+    bruto = nome_generico(get_attr("name"), "socket")
+    if (bruto != "") {
+      socket_total++
+      if (socket_total <= 16) {
+        add_rec("SOCKET" TAB bruto TAB traco(num_val(get_attr("port"), 0)))
+      }
+    }
+  }
+
+  if (jvm_depth > 0 && depth == jvm_depth + 1) {
+    if (local == "heap") {
+      if (jvm_heap_ini == "") jvm_heap_ini = size_kib(get_attr("size"))
+      if (jvm_heap_max == "") jvm_heap_max = size_kib(get_attr("max-size"))
+    } else if (local == "permgen") {
+      if (jvm_perm_ini == "") jvm_perm_ini = size_kib(get_attr("size"))
+      if (jvm_perm_max == "") jvm_perm_max = size_kib(get_attr("max-size"))
+    }
+  }
+  if (jvm_depth > 0 && local == "option" && parent == "jvm-options" && \
+      depth == jvm_depth + 2) {
+    opcao_jvm(get_attr("value"))
+  }
+  if (thread_depth > 0 && depth == thread_depth + 1) {
+    if (local == "max-threads" && th_max == "") th_max = num_val(get_attr("count"), 0)
+    else if (local == "core-threads" && th_core == "") th_core = num_val(get_attr("count"), 0)
+    else if (local == "queue-length" && th_fila == "") th_fila = num_val(get_attr("count"), 0)
+    else if (local == "keepalive-time" && th_keepalive_ms == "") {
+      th_keepalive_ms = tempo_ms(get_attr("time"), get_attr("unit"))
+    }
+  }
+
+  # Captura de texto: somente elementos da lista branca dentro do datasource.
+  if (ds_depth > 0 && ds_store && capture_target == "") {
+    if (depth == ds_depth + 1 && local == "driver") {
+      capture_target = "ds_driver"
+    } else if (depth == ds_depth + 1 && local == "transaction-isolation") {
+      capture_target = "ds_isolamento"
+    } else if (depth == ds_depth + 2 && (parent == "pool" || parent == "xa-pool")) {
+      if (local == "min-pool-size") capture_target = "pool_min"
+      else if (local == "max-pool-size") capture_target = "pool_max"
+      else if (local == "initial-pool-size") capture_target = "pool_inicial"
+      else if (local == "prefill") capture_target = "prefill"
+      else if (local == "use-strict-min") capture_target = "strict_min"
+      else if (local == "flush-strategy") capture_target = "flush"
+    } else if (depth == ds_depth + 2 && parent == "timeout") {
+      if (local == "blocking-timeout-millis") capture_target = "bloqueio_ms"
+      else if (local == "idle-timeout-minutes") capture_target = "ocioso_min"
+      else if (local == "query-timeout") capture_target = "query_seg"
+      else if (local == "allocation-retry") capture_target = "retry"
+      else if (local == "allocation-retry-wait-millis") capture_target = "retry_espera_ms"
+      else if (local == "xa-resource-timeout") capture_target = "xa_timeout_seg"
+    } else if (depth == ds_depth + 2 && parent == "validation") {
+      if (local == "background-validation") capture_target = "validacao_bg"
+      else if (local == "background-validation-millis") capture_target = "validacao_bg_ms"
+      else if (local == "validate-on-match") capture_target = "validacao_match"
+      else if (local == "use-fast-fail") capture_target = "fast_fail"
+    } else if (depth == ds_depth + 2 && parent == "statement") {
+      if (local == "prepared-statement-cache-size") capture_target = "stmt_cache"
+      else if (local == "share-prepared-statements") capture_target = "stmt_share"
+      else if (local == "track-statements") capture_target = "stmt_track"
+    }
+    if (capture_target != "") {
+      capture_depth = depth; capture_text = ""; capture_dirty = 0
+    }
+  }
+}
+function end_element(raw,   local) {
+  local = local_name(raw)
+  if (local == "" || depth == 0 || stack[depth] != local) {
+    fatal = "estrutura_invalida"; return
+  }
+  if (capture_target != "" && depth == capture_depth) {
+    if (!capture_dirty) assign_capture(capture_target, capture_text)
+    capture_target = ""; capture_text = ""
+  }
+  if (ds_depth > 0 && depth == ds_depth) {
+    if (ds_store) {
+      add_rec("DS" TAB ds_tipo TAB traco(ds_perfil) TAB traco(ds_nome) TAB \
+        ds_nome_omitido TAB traco(ds_jndi) TAB ds_jndi_omitido TAB \
+        traco(ds_driver) TAB traco(ds_habilitado) TAB traco(ds_jta) TAB \
+        traco(ds_pool_min) TAB traco(ds_pool_max) TAB traco(ds_pool_inicial) TAB \
+        traco(ds_prefill) TAB traco(ds_strict_min) TAB traco(ds_flush) TAB \
+        traco(ds_bloqueio_ms) TAB traco(ds_ocioso_min) TAB traco(ds_query_seg) TAB \
+        traco(ds_retry) TAB traco(ds_retry_espera_ms) TAB traco(ds_xa_timeout_seg) TAB \
+        traco(ds_validacao_bg) TAB traco(ds_validacao_bg_ms) TAB \
+        traco(ds_validacao_match) TAB traco(ds_fast_fail) TAB \
+        traco(ds_stmt_cache) TAB traco(ds_stmt_share) TAB traco(ds_stmt_track) TAB \
+        traco(ds_isolamento))
+    }
+    ds_depth = 0
+  }
+  if (listener_depth > 0 && depth == listener_depth) {
+    if (listener_store) {
+      add_rec("LISTENER" TAB li_protocolo TAB traco(li_nome) TAB traco(li_socket) TAB \
+        traco(li_max_post) TAB traco(li_max_header) TAB traco(li_max_headers) TAB \
+        traco(li_max_params) TAB traco(li_max_cookies) TAB traco(li_max_conexoes) TAB \
+        traco(li_worker) TAB traco(li_buffer_pool))
+    }
+    listener_depth = 0
+  }
+  if (servlet_depth > 0 && depth == servlet_depth) {
+    if (servlet_store) {
+      add_rec("SERVLET" TAB traco(sv_nome) TAB traco(sv_sessao_min) TAB traco(sv_max_sessoes))
+    }
+    servlet_depth = 0
+  }
+  if (bcache_depth > 0 && depth == bcache_depth) {
+    if (bcache_store) {
+      add_rec("BCACHE" TAB traco(bc_nome) TAB traco(bc_buffer_size) TAB \
+        traco(bc_buffers_regiao) TAB traco(bc_max_regioes))
+    }
+    bcache_depth = 0
+  }
+  if (thread_depth > 0 && depth == thread_depth) {
+    if (thread_store) {
+      add_rec("THREAD" TAB th_origem TAB traco(th_nome) TAB traco(th_io) TAB \
+        traco(th_core) TAB traco(th_max) TAB traco(th_fila) TAB \
+        traco(th_keepalive_ms) TAB traco(th_stack))
+    }
+    thread_depth = 0
+  }
+  if (bpool_depth > 0 && depth == bpool_depth) {
+    if (bpool_store) {
+      add_rec("BPOOL" TAB traco(bp_nome) TAB traco(bp_buffer_size) TAB \
+        traco(bp_buffers_slice) TAB traco(bp_max_memoria) TAB traco(bp_direto))
+    }
+    bpool_depth = 0
+  }
+  if (jvm_depth > 0 && depth == jvm_depth) {
+    if (jvm_store) {
+      add_rec("JVM" TAB traco(jvm_grupo) TAB traco(jvm_nome) TAB \
+        traco(jvm_heap_ini) TAB traco(jvm_heap_max) TAB \
+        traco(jvm_perm_ini) TAB traco(jvm_perm_max) TAB \
+        traco(jvm_xms) TAB traco(jvm_xmx) TAB \
+        traco(jvm_metaspace) TAB traco(jvm_max_metaspace) TAB \
+        traco(jvm_xss) TAB traco(jvm_max_direct) TAB traco(jvm_gc) TAB \
+        traco(jvm_pausa_gc_ms) TAB traco(jvm_ihop))
+    }
+    jvm_depth = 0
+  }
+  if (profile_depth > 0 && depth == profile_depth) {
+    profile_depth = 0; profile_nome = ""
+  }
+  if (grupo_depth > 0 && depth == grupo_depth) {
+    grupo_depth = 0; grupo_nome = ""
+  }
+  if (web_server_depth > 0 && depth == web_server_depth) {
+    web_server_depth = 0; web_server_nome = ""
+  }
+  depth--
+}
+function process_tag(content,   t, i, c, nome, resto, selfclosing, anome, aval, quote, j, k) {
+  t = trim(content)
+  if (substr(t, 1, 1) == "/") {
+    nome = trim(substr(t, 2))
+    if (nome == "" || index(nome, " ") > 0 || index(nome, TAB) > 0) {
+      fatal = "estrutura_invalida"; return
+    }
+    end_element(nome); return
+  }
+  selfclosing = 0
+  if (substr(t, length(t), 1) == "/") {
+    selfclosing = 1
+    t = trim(substr(t, 1, length(t) - 1))
+  }
+  i = 1
+  while (i <= length(t)) {
+    c = substr(t, i, 1)
+    if (is_ws(c)) break
+    i++
+  }
+  nome = substr(t, 1, i - 1)
+  resto = substr(t, i)
+  attr_n = 0
+  while (1) {
+    resto = ltrim(resto)
+    if (resto == "") break
+    i = 1
+    while (i <= length(resto)) {
+      c = substr(resto, i, 1)
+      if (c == "=" || is_ws(c)) break
+      i++
+    }
+    anome = substr(resto, 1, i - 1)
+    resto = ltrim(substr(resto, i))
+    if (anome == "" || substr(resto, 1, 1) != "=") {
+      fatal = "estrutura_invalida"; return
+    }
+    resto = ltrim(substr(resto, 2))
+    quote = substr(resto, 1, 1)
+    if (quote != "\"" && quote != "\047") {
+      fatal = "estrutura_invalida"; return
+    }
+    j = index(substr(resto, 2), quote)
+    if (j == 0) { fatal = "estrutura_invalida"; return }
+    aval = substr(resto, 2, j - 1)
+    resto = substr(resto, j + 2)
+    for (k = 1; k <= attr_n; k++) {
+      if (attr_nomes[k] == anome) { fatal = "estrutura_invalida"; return }
+    }
+    attr_n++
+    if (attr_n > 64) { fatal = "estrutura_invalida"; return }
+    attr_nomes[attr_n] = anome
+    attr_vals[attr_n] = aval
+  }
+  start_element(nome)
+  if (!fatal && selfclosing) end_element(nome)
+}
+function text_char(c) {
+  if (capture_target != "") {
+    if (length(capture_text) < 512) capture_text = capture_text c
+    else capture_dirty = 1
+  } else if (depth == 0 && !is_ws(c)) {
+    fatal = "estrutura_invalida"
+  }
+}
+function emit_texto(s,   i) {
+  for (i = 1; i <= length(s); i++) text_char(substr(s, i, 1))
+}
+function cdata_char(c,   p) {
+  cdata_pending = cdata_pending c
+  if (cdata_pending == "]]>") { mode = "text"; cdata_pending = ""; return }
+  if (cdata_pending == "]" || cdata_pending == "]]") return
+  p = cdata_pending
+  if (length(p) > 2 && substr(p, length(p) - 1) == "]]") {
+    emit_texto(substr(p, 1, length(p) - 2)); cdata_pending = "]]"
+  } else if (substr(p, length(p), 1) == "]") {
+    emit_texto(substr(p, 1, length(p) - 1)); cdata_pending = "]"
+  } else {
+    emit_texto(p); cdata_pending = ""
+  }
+}
+function decl_char(c) {
+  if (decl_quote != "") {
+    if (c == decl_quote) decl_quote = ""
+  } else if (c == "\"" || c == "\047") decl_quote = c
+  else if (c == "[") decl_brackets++
+  else if (c == "]") { if (decl_brackets > 0) decl_brackets-- }
+  else if (c == ">" && decl_brackets == 0) mode = "text"
+}
+function process_char(c) {
+  if (mode == "text") {
+    if (c == "<") { mode = "lt"; text_tail = "" }
+    else {
+      if (c == ">" && text_tail == "]]") { fatal = "estrutura_invalida"; return }
+      text_tail = text_tail c
+      if (length(text_tail) > 2) text_tail = substr(text_tail, length(text_tail) - 1)
+      text_char(c)
+    }
+  } else if (mode == "lt") {
+    if (c == "!") mode = "lt_bang"
+    else if (c == "?") { mode = "pi"; pi_prev = "" }
+    else if (c == "/") { mode = "tag"; tag_buf = "/"; tag_quote = "" }
+    else if ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c == "_") {
+      mode = "tag"; tag_buf = c; tag_quote = ""
+    } else fatal = "estrutura_invalida"
+  } else if (mode == "lt_bang") {
+    if (c == "-") mode = "lt_bang_dash"
+    else if (c == "[") { mode = "lt_bang_bracket"; bracket_buf = "[" }
+    else {
+      if (root_seen) { fatal = "estrutura_invalida"; return }
+      mode = "decl"; decl_brackets = 0; decl_quote = ""
+      decl_char(c)
+    }
+  } else if (mode == "lt_bang_dash") {
+    if (c == "-") { mode = "comment"; comment_tail = "" }
+    else fatal = "estrutura_invalida"
+  } else if (mode == "lt_bang_bracket") {
+    bracket_buf = bracket_buf c
+    if (substr("[CDATA[", 1, length(bracket_buf)) != bracket_buf) {
+      fatal = "estrutura_invalida"
+    } else if (bracket_buf == "[CDATA[") {
+      if (depth == 0) { fatal = "estrutura_invalida"; return }
+      mode = "cdata"; cdata_pending = ""
+    }
+  } else if (mode == "comment") {
+    comment_tail = comment_tail c
+    if (length(comment_tail) > 3) comment_tail = substr(comment_tail, length(comment_tail) - 2)
+    if (comment_tail == "-->") mode = "text"
+  } else if (mode == "cdata") {
+    cdata_char(c)
+  } else if (mode == "pi") {
+    if (c == ">" && pi_prev == "?") mode = "text"
+    else pi_prev = c
+  } else if (mode == "decl") {
+    decl_char(c)
+  } else if (mode == "tag") {
+    if (tag_quote != "") {
+      if (c == "<") { fatal = "estrutura_invalida"; return }
+      tag_buf = tag_buf c
+      if (c == tag_quote) tag_quote = ""
+    } else if (c == "\"" || c == "\047") {
+      tag_quote = c; tag_buf = tag_buf c
+    } else if (c == ">") {
+      mode = "text"; text_tail = ""
+      process_tag(tag_buf)
+      tag_buf = ""
+    } else if (c == "<") {
+      fatal = "estrutura_invalida"
+    } else tag_buf = tag_buf c
+    if (length(tag_buf) > 65536) fatal = "estrutura_invalida"
+  }
+}
+BEGIN {
+  TAB = sprintf("%c", 9); CR = sprintf("%c", 13); LF = sprintf("%c", 10)
+  mode = "text"; depth = 0; root_seen = 0; fatal = ""
+  rec_n = 0; attr_n = 0; primeira_linha = 0
+  profile_depth = 0; profile_nome = ""
+  grupo_depth = 0; grupo_nome = ""
+  web_server_depth = 0; web_server_nome = ""
+  ds_depth = 0; ds_total = 0; ds_store = 0
+  listener_depth = 0; listener_total = 0; listener_store = 0
+  servlet_depth = 0; servlet_total = 0; servlet_store = 0
+  bcache_depth = 0; bcache_total = 0; bcache_store = 0
+  thread_depth = 0; thread_total = 0; thread_store = 0
+  bpool_depth = 0; bpool_total = 0; bpool_store = 0
+  jvm_depth = 0; jvm_total = 0; jvm_store = 0
+  socket_total = 0
+  tx_seen = 0; tx_timeout = ""; tx_stats = ""
+  capture_target = ""; capture_depth = 0; capture_text = ""; capture_dirty = 0
+  text_tail = ""; tag_buf = ""; tag_quote = ""
+  comment_tail = ""; cdata_pending = ""; pi_prev = ""
+  bracket_buf = ""; decl_brackets = 0; decl_quote = ""
+}
+{
+  if (fatal) next
+  linha = $0
+  if (!primeira_linha) {
+    primeira_linha = 1
+    if (substr(linha, 1, 3) == "\357\273\277") linha = substr(linha, 4)
+  }
+  s = linha LF
+  for (i = 1; i <= length(s); i++) {
+    process_char(substr(s, i, 1))
+    if (fatal) break
+  }
+}
+END {
+  if (fatal) {
+    print "STATUS" TAB "invalido" TAB fatal
+    exit
+  }
+  if (mode != "text" || depth != 0 || !root_seen) {
+    print "STATUS" TAB "invalido" TAB "estrutura_invalida"
+    exit
+  }
+  print "STATUS" TAB "ok" TAB "-"
+  print "TOTAIS" TAB ds_total TAB listener_total TAB thread_total TAB jvm_total
+  print "TX" TAB traco(tx_timeout) TAB traco(tx_stats)
+  for (i = 1; i <= rec_n; i++) print rec[i]
+}
+AWK
+)
+  local timeout_seg=5 saida="" rc=0 status_lida="" motivo_lido=""
+  [ "$MODO" = "completo" ] && timeout_seg=10
+  # LC_ALL=C: parser orientado a bytes — BOM, CRLF e bytes não-UTF-8 em
+  # campos descartados não mudam o resultado conforme o locale da VM.
+  saida=$(rodar_timeout "$timeout_seg" env LC_ALL=C awk "$programa" "$candidato"); rc=$?
+  if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+    DIAG_FLUIG_STATUS="invalido"; DIAG_FLUIG_MOTIVO="tempo_limite"
+    DIAG_FLUIG_RESSALVA="Leitura do arquivo estourou o tempo limite; nenhum valor foi aproveitado."
+    return 0
+  fi
+  if [ -z "$saida" ]; then
+    DIAG_FLUIG_STATUS="invalido"; DIAG_FLUIG_MOTIVO="estrutura_invalida"
+    DIAG_FLUIG_RESSALVA="Não foi possível interpretar o arquivo com segurança; nenhum valor foi aproveitado."
+    return 0
+  fi
+  local campo_ok
+  while IFS= read -r linha; do
+    [ -n "$linha" ] || continue
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    # Defesa em profundidade: nenhum campo fora do alfabeto seguro entra.
+    campo_ok=1
+    for i in "${!c[@]}"; do
+      fluig_campo_seguro "${c[$i]}" || campo_ok=0
+    done
+    [ "$campo_ok" -eq 1 ] || continue
+    case "${c[0]}" in
+      STATUS) status_lida="${c[1]:-}"; motivo_lido="${c[2]:-}" ;;
+      TOTAIS)
+        if [ "${#c[@]}" -eq 5 ]; then
+          fluig_numero_seguro "${c[1]}" && [ "${c[1]}" != "-" ] && DIAG_FLUIG_DS_TOTAL="${c[1]}"
+          fluig_numero_seguro "${c[2]}" && [ "${c[2]}" != "-" ] && DIAG_FLUIG_LISTENER_TOTAL="${c[2]}"
+          fluig_numero_seguro "${c[3]}" && [ "${c[3]}" != "-" ] && DIAG_FLUIG_THREADS_TOTAL="${c[3]}"
+          fluig_numero_seguro "${c[4]}" && [ "${c[4]}" != "-" ] && DIAG_FLUIG_JVM_TOTAL="${c[4]}"
+        fi ;;
+      TX)
+        if [ "${#c[@]}" -eq 3 ]; then
+          fluig_numero_seguro "${c[1]}" && [ "${c[1]}" != "-" ] && DIAG_FLUIG_TX_TIMEOUT_SEG="${c[1]}"
+          case "${c[2]}" in 0|1) DIAG_FLUIG_TX_ESTATISTICAS="${c[2]}" ;; esac
+        fi ;;
+      DS)       [ "${#c[@]}" -eq 30 ] && FLUIG_DS_LINHAS+=("$linha") ;;
+      LISTENER) [ "${#c[@]}" -eq 12 ] && FLUIG_LISTENER_LINHAS+=("$linha") ;;
+      SERVLET)  [ "${#c[@]}" -eq 4 ]  && FLUIG_SERVLET_LINHAS+=("$linha") ;;
+      BCACHE)   [ "${#c[@]}" -eq 5 ]  && FLUIG_BCACHE_LINHAS+=("$linha") ;;
+      THREAD)   [ "${#c[@]}" -eq 9 ]  && FLUIG_THREAD_LINHAS+=("$linha") ;;
+      BPOOL)    [ "${#c[@]}" -eq 6 ]  && FLUIG_BPOOL_LINHAS+=("$linha") ;;
+      JVM)      [ "${#c[@]}" -eq 16 ] && FLUIG_JVM_LINHAS+=("$linha") ;;
+      SOCKET)   [ "${#c[@]}" -eq 3 ]  && FLUIG_SOCKET_LINHAS+=("$linha") ;;
+    esac
+  done <<EOF
+$saida
+EOF
+  if [ "$status_lida" != "ok" ]; then
+    FLUIG_DS_LINHAS=(); FLUIG_LISTENER_LINHAS=(); FLUIG_SERVLET_LINHAS=()
+    FLUIG_BCACHE_LINHAS=(); FLUIG_THREAD_LINHAS=(); FLUIG_BPOOL_LINHAS=()
+    FLUIG_JVM_LINHAS=(); FLUIG_SOCKET_LINHAS=()
+    DIAG_FLUIG_DS_TOTAL=0; DIAG_FLUIG_LISTENER_TOTAL=0
+    DIAG_FLUIG_THREADS_TOTAL=0; DIAG_FLUIG_JVM_TOTAL=0
+    DIAG_FLUIG_TX_TIMEOUT_SEG=-1; DIAG_FLUIG_TX_ESTATISTICAS=-1
+    DIAG_FLUIG_STATUS="invalido"
+    case "$motivo_lido" in
+      raiz_inesperada)
+        DIAG_FLUIG_MOTIVO="raiz_inesperada"
+        DIAG_FLUIG_RESSALVA="O arquivo localizado não parece um domain.xml do Fluig/WildFly; nenhum valor foi aproveitado." ;;
+      *)
+        DIAG_FLUIG_MOTIVO="estrutura_invalida"
+        DIAG_FLUIG_RESSALVA="Não foi possível interpretar o arquivo com segurança; nenhum valor foi aproveitado." ;;
+    esac
+    return 0
+  fi
+  DIAG_FLUIG_STATUS="ok"; DIAG_FLUIG_MOTIVO=""
+  if [ "${#FLUIG_DS_LINHAS[@]}" -eq 0 ] && [ "${#FLUIG_LISTENER_LINHAS[@]}" -eq 0 ] \
+     && [ "${#FLUIG_THREAD_LINHAS[@]}" -eq 0 ] && [ "${#FLUIG_JVM_LINHAS[@]}" -eq 0 ] \
+     && [ "$DIAG_FLUIG_TX_TIMEOUT_SEG" -lt 0 ]; then
+    DIAG_FLUIG_RESSALVA="Arquivo lido, mas nenhum campo conhecido foi encontrado; pode ser outro perfil ou versão."
+  fi
+  return 0
 }
 
 # --- Avaliação: limiares e alertas ----------------------------------------------
@@ -1511,7 +2528,7 @@ avaliar_tudo() {
     registrar_nota "Servidor reiniciou há pouco ($(fmt_duracao "$DIAG_UPTIME_SEG")): métricas ainda podem estar se acomodando."
   fi
   if [ "${#IND_COLETA[@]}" -gt 0 ]; then
-    registrar_nota "Diagnóstico parcial: ${#IND_COLETA[@]} coleta(s) indisponível(is) — ver seção 8."
+    registrar_nota "Diagnóstico parcial: ${#IND_COLETA[@]} coleta(s) indisponível(is) — ver seção 9."
   fi
 }
 
@@ -1521,13 +2538,15 @@ avaliar_tudo() {
 # Largura útil do terminal: COLUMNS, senão tput; piso 80, teto 120.
 detectar_largura() {
   local cols="${COLUMNS:-}"
-  if ! eh_inteiro "$cols" || [ "$cols" -le 0 ]; then
-    cols=""
-    if [ -t 1 ] && tem_comando tput; then
-      cols=$(tput cols 2>/dev/null)
-    fi
+  # Só dígitos e poucos: COLUMNS malformado (texto, sinal, zeros à
+  # esquerda, número gigante) não pode travar nem sujar o stderr.
+  case "$cols" in ''|*[!0-9]*|???????*) cols="" ;; esac
+  if [ -z "$cols" ] && [ -t 1 ] && tem_comando tput; then
+    cols=$(tput cols 2>/dev/null)
+    case "$cols" in ''|*[!0-9]*|???????*) cols="" ;; esac
   fi
-  eh_inteiro "$cols" || cols=100
+  [ -z "$cols" ] && cols=100
+  cols=$((10#$cols))
   [ "$cols" -lt 80 ] && cols=80
   [ "$cols" -gt 120 ] && cols=120
   LARGURA="$cols"
@@ -1770,6 +2789,386 @@ proximos_passos() {
   printf '%s\n' "${unicos[@]}"
 }
 
+# --- Apresentação: configurações do Fluig (domain.xml) ---------------------------
+fluig_sim_nao() {
+  case "$1" in 1) printf 'sim' ;; 0) printf 'não' ;; *) printf -- '-' ;; esac
+}
+fmt_segundos_config() {  # 300 -> "300 s (5 min)"; 0 -> sem limite definido
+  local seg="$1"
+  fluig_numero_seguro "$seg" && [ "$seg" != "-" ] || { printf 'não informado'; return; }
+  if [ "$seg" -eq 0 ]; then printf '0 s (sem limite definido)'
+  elif [ "$seg" -ge 3600 ] && [ $(( seg % 3600 )) -eq 0 ]; then
+    printf '%s s (%s h)' "$seg" $(( seg / 3600 ))
+  elif [ "$seg" -ge 120 ] && [ $(( seg % 60 )) -eq 0 ]; then
+    printf '%s s (%s min)' "$seg" $(( seg / 60 ))
+  else printf '%s s' "$seg"; fi
+}
+fmt_ms_config() {
+  local ms="$1"
+  fluig_numero_seguro "$ms" && [ "$ms" != "-" ] || { printf 'não informado'; return; }
+  if [ "$ms" -ge 1000 ] && [ $(( ms % 1000 )) -eq 0 ]; then
+    fmt_segundos_config $(( ms / 1000 ))
+  else printf '%s ms' "$ms"; fi
+}
+fmt_bytes_config() {
+  if [ "$1" = "-1" ]; then printf 'sem limite (-1)'
+  elif fluig_numero_seguro "$1" && [ "$1" != "-" ]; then fmt_bytes "$1"
+  else printf 'não informado'; fi
+}
+fluig_origem_texto() {
+  case "$DIAG_FLUIG_ORIGEM" in
+    padrao) printf 'caminho padrão' ;;
+    descoberto) printf 'caminho equivalente conhecido' ;;
+    variavel_ambiente) printf 'caminho informado em DIAG_FLUIG_DOMAIN_XML' ;;
+    processo) printf 'caminho derivado do processo Fluig' ;;
+    jboss_home) printf 'caminho derivado de JBOSS_HOME' ;;
+    *) printf 'origem não informada' ;;
+  esac
+}
+fluig_caminho_exibicao() {
+  local padrao="/app/fluig/appserver/domain/configuration/domain.xml"
+  if [ "$ANONIMO" -eq 1 ] && [ "$DIAG_FLUIG_CAMINHO" != "$padrao" ]; then
+    printf 'oculto (modo anônimo)'
+  else
+    truncar_meio "$(sanitizar_caminho_exibicao "$DIAG_FLUIG_CAMINHO")" $(( LARGURA - 24 ))
+  fi
+}
+# Descrição curta e segura de um datasource (nome só se genérico).
+fluig_ds_descricao() {  # tipo perfil nome nome_omitido jndi jndi_omitido driver habilitado
+  local texto
+  case "$1" in
+    xa-datasource) texto="Datasource XA" ;;
+    connection-definition) texto="Conexão de resource adapter" ;;
+    *) texto="Datasource" ;;
+  esac
+  if [ "$3" != "-" ]; then texto="$texto $3"
+  elif [ "$4" = "1" ]; then texto="$texto presente (nome omitido por segurança)"
+  elif [ "$5" != "-" ]; then texto="$texto $5"
+  else texto="$texto presente"; fi
+  [ "$2" != "-" ] && texto="$texto · perfil $2"
+  [ "$7" != "-" ] && texto="$texto · banco $7"
+  case "$8" in 1) texto="$texto · ligado" ;; 0) texto="$texto · desligado" ;; esac
+  printf '%s' "$texto"
+}
+fluig_thread_rotulo() {  # origem nome
+  local texto
+  case "$1" in
+    io_worker) texto="Atendimento web (worker IO)" ;;
+    ejb) texto="Pool de threads EJB" ;;
+    threads) texto="Pool de threads" ;;
+    jca_curto) texto="Trabalho interno curto (JCA)" ;;
+    jca_longo) texto="Trabalho interno longo (JCA)" ;;
+    ejb_instancias) texto="Pool de instâncias EJB" ;;
+    ejb_padrao) texto="Tamanho padrão do pool EJB" ;;
+    *) texto="Pool de threads" ;;
+  esac
+  [ "$2" != "-" ] && texto="$texto $2"
+  printf '%s' "$texto"
+}
+
+mostrar_secao_fluig_domain() {
+  local linha i mostrados partes
+  local -a c=() d=()
+  titulo_secao "7) CONFIGURAÇÕES DO FLUIG (domain.xml)"
+  imprimir_quebrado "  " "Limites configurados do Fluig (banco, tempo de espera e atendimento web). É configuração, não uso ao vivo; senha, usuário e endereço do banco nunca são mostrados." "  "
+
+  if [ "$DIAG_FLUIG_STATUS" != "ok" ]; then
+    case "$DIAG_FLUIG_STATUS" in
+      ausente)
+        if [ "$DIAG_FLUIG_ORIGEM" = "variavel_ambiente" ]; then
+          if [ "$ANONIMO" -eq 1 ]; then
+            campo "Arquivo" "não encontrado no caminho informado em DIAG_FLUIG_DOMAIN_XML (caminho oculto)"
+          else
+            campo "Arquivo" "não encontrado em $(truncar_meio "$(sanitizar_caminho_exibicao "$DIAG_FLUIG_TENTADO")" $(( LARGURA - 36 )))"
+          fi
+        else
+          campo "Arquivo" "não encontrado no caminho padrão nem nos equivalentes conhecidos"
+        fi
+        imprimir_quebrado "    • " "Ressalva: $DIAG_FLUIG_RESSALVA Isso não piora o veredito." "      "
+        imprimir_quebrado "    • " "Se o Fluig estiver em outro caminho, rode com DIAG_FLUIG_DOMAIN_XML=/caminho/do/domain.xml antes do comando." "      "
+        ;;
+      ilegivel)
+        campo "Arquivo" "$(fluig_caminho_exibicao) ($(fluig_origem_texto))"
+        imprimir_quebrado "    • " "Ressalva: $DIAG_FLUIG_RESSALVA Isso não piora o veredito." "      "
+        if [ "$DIAG_FLUIG_MOTIVO" = "sem_permissao" ]; then
+          imprimir_quebrado "    • " "Se fizer sentido, rode com sudo para ler o arquivo; o script não pede senha." "      "
+        fi
+        ;;
+      *)
+        campo "Arquivo" "$(fluig_caminho_exibicao) ($(fluig_origem_texto))"
+        imprimir_quebrado "    • " "Ressalva: $DIAG_FLUIG_RESSALVA Isso não piora o veredito." "      "
+        ;;
+    esac
+    return 0
+  fi
+
+  campo "Arquivo" "$(fluig_caminho_exibicao) ($(fluig_origem_texto))"
+  [ -n "$DIAG_FLUIG_RESSALVA" ] && \
+    imprimir_quebrado "    • " "Ressalva: $DIAG_FLUIG_RESSALVA" "      "
+
+  if [ "$MODO" != "completo" ]; then
+    # Rápido: o essencial em poucas linhas, sem poluir o veredito.
+    if [ "${#FLUIG_DS_LINHAS[@]}" -eq 0 ]; then
+      campo "Banco (pool)" "nenhum datasource reconhecido no arquivo"
+    else
+      mostrados=0
+      for linha in "${FLUIG_DS_LINHAS[@]}"; do
+        [ "$mostrados" -ge 3 ] && break
+        IFS="$(printf '\t')" read -r -a c <<< "$linha"
+        partes="$(fluig_ds_descricao "${c[1]}" "${c[2]}" "${c[3]}" "${c[4]}" "${c[5]}" "${c[6]}" "${c[7]}" "${c[8]}")"
+        if [ "${c[10]}" != "-" ] || [ "${c[11]}" != "-" ]; then
+          partes="$partes · conexões mín. $([ "${c[10]}" != "-" ] && printf '%s' "${c[10]}" || printf '?') / máx. $([ "${c[11]}" != "-" ] && printf '%s' "${c[11]}" || printf '?')"
+        else
+          partes="$partes · pool não informado"
+        fi
+        if [ "$mostrados" -eq 0 ]; then campo "Banco (pool)" "$partes"
+        else imprimir_quebrado "                     " "$partes" "                     "; fi
+        mostrados=$(( mostrados + 1 ))
+      done
+      if [ "$DIAG_FLUIG_DS_TOTAL" -gt "$mostrados" ]; then
+        imprimir_quebrado "                     " "… e mais $(( DIAG_FLUIG_DS_TOTAL - mostrados )) datasource(s) — rode com --completo." "                     "
+      fi
+    fi
+    if [ "$DIAG_FLUIG_TX_TIMEOUT_SEG" -ge 0 ]; then
+      campo "Transação" "tempo máximo padrão de $(fmt_segundos_config "$DIAG_FLUIG_TX_TIMEOUT_SEG")"
+    else
+      campo "Transação" "tempo máximo padrão não informado no arquivo"
+    fi
+    partes=""
+    for linha in "${FLUIG_THREAD_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      if [ "${c[1]}" = "io_worker" ]; then
+        [ "${c[5]}" != "-" ] && partes="threads de atendimento até ${c[5]}"
+        if [ "${c[3]}" != "-" ]; then
+          partes="${partes:+$partes · }threads de IO ${c[3]}"
+        fi
+        break
+      fi
+    done
+    for linha in "${FLUIG_LISTENER_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      if [ "${c[1]}" = "http" ] && [ "${c[4]}" != "-" ]; then
+        partes="${partes:+$partes · }envio máximo HTTP $(fmt_bytes_config "${c[4]}")"
+        break
+      fi
+    done
+    campo "Servidor web" "${partes:-limites não informados no arquivo}"
+    partes=""
+    for linha in "${FLUIG_JVM_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      if [ "${c[4]}" != "-" ]; then
+        partes="heap máximo configurado $(fmt_kib "${c[4]}")"
+      elif [ "${c[8]}" != "-" ]; then
+        partes="heap máximo configurado $(fmt_kib "${c[8]}") (opção -Xmx)"
+      fi
+      if [ -n "$partes" ]; then
+        [ "${c[1]}" != "-" ] && partes="$partes · grupo ${c[1]}"
+        break
+      fi
+    done
+    campo "Memória (arquivo)" "${partes:-heap não informado no arquivo (processo na seção 6)}"
+    return 0
+  fi
+
+  # Completo: grupos com explicação curta e todos os campos seguros.
+  imprimir_quebrado "  " "Banco de dados — pool de conexões (conexões prontas para o Fluig usar, sem abrir uma nova a cada acesso):" "  "
+  if [ "${#FLUIG_DS_LINHAS[@]}" -eq 0 ]; then
+    imprimir_quebrado "    • " "Nenhum datasource reconhecido no arquivo." "      "
+  else
+    for linha in "${FLUIG_DS_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      imprimir_quebrado "    • " "$(fluig_ds_descricao "${c[1]}" "${c[2]}" "${c[3]}" "${c[4]}" "${c[5]}" "${c[6]}" "${c[7]}" "${c[8]}")" "      "
+      partes=""
+      [ "${c[10]}" != "-" ] && partes="mínimo ${c[10]}"
+      [ "${c[11]}" != "-" ] && partes="${partes:+$partes · }máximo ${c[11]}"
+      [ "${c[12]}" != "-" ] && partes="${partes:+$partes · }inicial ${c[12]}"
+      [ "${c[13]}" != "-" ] && partes="${partes:+$partes · }preparar na subida: $(fluig_sim_nao "${c[13]}")"
+      [ "${c[14]}" != "-" ] && partes="${partes:+$partes · }mínimo estrito: $(fluig_sim_nao "${c[14]}")"
+      [ "${c[15]}" != "-" ] && partes="${partes:+$partes · }limpeza do pool: ${c[15]}"
+      [ -n "$partes" ] && imprimir_quebrado "      " "Conexões: $partes" "      "
+      partes=""
+      [ "${c[16]}" != "-" ] && partes="espera por conexão livre até $(fmt_ms_config "${c[16]}")"
+      [ "${c[17]}" != "-" ] && partes="${partes:+$partes · }conexão ociosa fecha após ${c[17]} min"
+      [ "${c[18]}" != "-" ] && partes="${partes:+$partes · }consulta até $(fmt_segundos_config "${c[18]}")"
+      [ "${c[19]}" != "-" ] && partes="${partes:+$partes · }novas tentativas: ${c[19]}"
+      [ "${c[20]}" != "-" ] && partes="${partes:+$partes · }espera entre tentativas: $(fmt_ms_config "${c[20]}")"
+      [ "${c[21]}" != "-" ] && partes="${partes:+$partes · }timeout XA: $(fmt_segundos_config "${c[21]}")"
+      [ -n "$partes" ] && imprimir_quebrado "      " "Tempos de espera: $partes" "      "
+      partes=""
+      [ "${c[22]}" != "-" ] && partes="validação em segundo plano: $(fluig_sim_nao "${c[22]}")"
+      [ "${c[23]}" != "-" ] && partes="${partes:+$partes · }a cada $(fmt_ms_config "${c[23]}")"
+      [ "${c[24]}" != "-" ] && partes="${partes:+$partes · }validar ao entregar: $(fluig_sim_nao "${c[24]}")"
+      [ "${c[25]}" != "-" ] && partes="${partes:+$partes · }falha rápida: $(fluig_sim_nao "${c[25]}")"
+      [ -n "$partes" ] && imprimir_quebrado "      " "Saúde da conexão: $partes" "      "
+      partes=""
+      [ "${c[26]}" != "-" ] && partes="cache de consultas preparadas: ${c[26]}"
+      [ "${c[27]}" != "-" ] && partes="${partes:+$partes · }compartilhar consultas: $(fluig_sim_nao "${c[27]}")"
+      [ "${c[28]}" != "-" ] && partes="${partes:+$partes · }rastrear consultas: ${c[28]}"
+      [ "${c[29]}" != "-" ] && partes="${partes:+$partes · }isolamento: ${c[29]}"
+      [ "${c[9]}" != "-" ] && partes="${partes:+$partes · }participa de transação (JTA): $(fluig_sim_nao "${c[9]}")"
+      [ -n "$partes" ] && imprimir_quebrado "      " "Detalhes: $partes" "      "
+      if [ "${c[5]}" != "-" ]; then
+        imprimir_quebrado "      " "Nome interno (JNDI): ${c[5]}" "      "
+      elif [ "${c[6]}" = "1" ]; then
+        imprimir_quebrado "      " "Nome interno (JNDI) presente, omitido por segurança." "      "
+      fi
+    done
+    if [ "$DIAG_FLUIG_DS_TOTAL" -gt "${#FLUIG_DS_LINHAS[@]}" ]; then
+      imprimir_quebrado "    • " "… e mais $(( DIAG_FLUIG_DS_TOTAL - ${#FLUIG_DS_LINHAS[@]} )) datasource(s) além do limite de exibição." "      "
+    fi
+  fi
+
+  imprimir_quebrado "  " "Transação — tempo máximo de uma operação no banco antes de ser cancelada:" "  "
+  if [ "$DIAG_FLUIG_TX_TIMEOUT_SEG" -ge 0 ] || [ "$DIAG_FLUIG_TX_ESTATISTICAS" -ge 0 ]; then
+    partes=""
+    [ "$DIAG_FLUIG_TX_TIMEOUT_SEG" -ge 0 ] && \
+      partes="tempo máximo padrão de $(fmt_segundos_config "$DIAG_FLUIG_TX_TIMEOUT_SEG")"
+    [ "$DIAG_FLUIG_TX_ESTATISTICAS" -ge 0 ] && \
+      partes="${partes:+$partes · }estatísticas: $(fluig_sim_nao "$DIAG_FLUIG_TX_ESTATISTICAS")"
+    imprimir_quebrado "    • " "$partes" "      "
+  else
+    imprimir_quebrado "    • " "Não informado no arquivo." "      "
+  fi
+
+  imprimir_quebrado "  " "Servidor web — quem atende os acessos ao Fluig e os limites de cada pedido:" "  "
+  if [ "${#FLUIG_LISTENER_LINHAS[@]}" -eq 0 ] && [ "${#FLUIG_SERVLET_LINHAS[@]}" -eq 0 ] \
+     && [ "${#FLUIG_BCACHE_LINHAS[@]}" -eq 0 ] && [ "${#FLUIG_SOCKET_LINHAS[@]}" -eq 0 ]; then
+    imprimir_quebrado "    • " "Limites do servidor web não informados no arquivo." "      "
+  else
+    for linha in "${FLUIG_LISTENER_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      partes="$(printf '%s' "${c[1]}" | tr 'a-z' 'A-Z')"
+      [ "${c[2]}" != "-" ] && partes="$partes (${c[2]})"
+      if [ "${c[3]}" != "-" ]; then
+        for i in "${!FLUIG_SOCKET_LINHAS[@]}"; do
+          IFS="$(printf '\t')" read -r -a d <<< "${FLUIG_SOCKET_LINHAS[$i]}"
+          if [ "${d[1]}" = "${c[3]}" ] && [ "${d[2]}" != "-" ]; then
+            partes="$partes · porta configurada ${d[2]}"
+            break
+          fi
+        done
+      fi
+      [ "${c[4]}" != "-" ] && partes="$partes · envio máximo $(fmt_bytes_config "${c[4]}")"
+      [ "${c[5]}" != "-" ] && partes="$partes · cabeçalho máximo $(fmt_bytes_config "${c[5]}")"
+      [ "${c[6]}" != "-" ] && partes="$partes · máx. cabeçalhos ${c[6]}"
+      [ "${c[7]}" != "-" ] && partes="$partes · máx. parâmetros ${c[7]}"
+      [ "${c[8]}" != "-" ] && partes="$partes · máx. cookies ${c[8]}"
+      [ "${c[9]}" != "-" ] && partes="$partes · máx. conexões $([ "${c[9]}" = "-1" ] && printf 'sem limite (-1)' || printf '%s' "${c[9]}")"
+      [ "${c[10]}" != "-" ] && partes="$partes · worker ${c[10]}"
+      [ "${c[11]}" != "-" ] && partes="$partes · buffer-pool ${c[11]}"
+      imprimir_quebrado "    • " "$partes" "      "
+    done
+    if [ "$DIAG_FLUIG_LISTENER_TOTAL" -gt "${#FLUIG_LISTENER_LINHAS[@]}" ]; then
+      imprimir_quebrado "    • " "… e mais $(( DIAG_FLUIG_LISTENER_TOTAL - ${#FLUIG_LISTENER_LINHAS[@]} )) listener(s) além do limite de exibição." "      "
+    fi
+    for linha in "${FLUIG_SERVLET_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      partes="Sessões do usuário"
+      [ "${c[1]}" != "-" ] && partes="$partes (${c[1]})"
+      [ "${c[2]}" != "-" ] && partes="$partes · expira após ${c[2]} min sem uso"
+      [ "${c[3]}" != "-" ] && partes="$partes · máx. sessões $([ "${c[3]}" = "-1" ] && printf 'sem limite (-1)' || printf '%s' "${c[3]}")"
+      imprimir_quebrado "    • " "$partes" "      "
+    done
+    for linha in "${FLUIG_BCACHE_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      partes="Cache de buffers web"
+      [ "${c[1]}" != "-" ] && partes="$partes (${c[1]})"
+      [ "${c[2]}" != "-" ] && partes="$partes · buffer de $(fmt_bytes_config "${c[2]}")"
+      [ "${c[3]}" != "-" ] && partes="$partes · buffers por região ${c[3]}"
+      [ "${c[4]}" != "-" ] && partes="$partes · máx. regiões ${c[4]}"
+      imprimir_quebrado "    • " "$partes" "      "
+    done
+    # Portas configuradas, sem duplicar nome+porta entre grupos.
+    partes=""
+    local vistas=" "
+    for linha in "${FLUIG_SOCKET_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      [ "${c[2]}" != "-" ] || continue
+      case "$vistas" in *" ${c[1]}=${c[2]} "*) continue ;; esac
+      vistas="$vistas${c[1]}=${c[2]} "
+      partes="${partes:+$partes · }${c[1]} ${c[2]}"
+    done
+    [ -n "$partes" ] && imprimir_quebrado "    • " "Portas configuradas: $partes" "      "
+  fi
+
+  imprimir_quebrado "  " "Threads internas — quantas tarefas o servidor consegue tocar ao mesmo tempo:" "  "
+  if [ "${#FLUIG_THREAD_LINHAS[@]}" -eq 0 ] && [ "${#FLUIG_BPOOL_LINHAS[@]}" -eq 0 ]; then
+    imprimir_quebrado "    • " "Limites de threads não informados no arquivo." "      "
+  else
+    for linha in "${FLUIG_THREAD_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      partes="$(fluig_thread_rotulo "${c[1]}" "${c[2]}")"
+      [ "${c[3]}" != "-" ] && partes="$partes · threads de IO ${c[3]}"
+      [ "${c[4]}" != "-" ] && partes="$partes · núcleo ${c[4]}"
+      if [ "${c[5]}" != "-" ]; then
+        if [ "${c[1]}" = "ejb_padrao" ]; then partes="$partes · tamanho ${c[5]}"
+        else partes="$partes · máximo ${c[5]}"; fi
+      fi
+      [ "${c[6]}" != "-" ] && partes="$partes · fila ${c[6]}"
+      if [ "${c[7]}" != "-" ]; then
+        if [ "${c[1]}" = "ejb_instancias" ]; then
+          partes="$partes · espera por instância até $(fmt_ms_config "${c[7]}")"
+        else
+          partes="$partes · thread ociosa fecha após $(fmt_ms_config "${c[7]}")"
+        fi
+      fi
+      [ "${c[8]}" != "-" ] && partes="$partes · pilha por thread $(fmt_bytes_config "${c[8]}")"
+      imprimir_quebrado "    • " "$partes" "      "
+    done
+    if [ "$DIAG_FLUIG_THREADS_TOTAL" -gt "${#FLUIG_THREAD_LINHAS[@]}" ]; then
+      imprimir_quebrado "    • " "… e mais $(( DIAG_FLUIG_THREADS_TOTAL - ${#FLUIG_THREAD_LINHAS[@]} )) pool(s) além do limite de exibição." "      "
+    fi
+    for linha in "${FLUIG_BPOOL_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      partes="Buffers de rede (IO)"
+      [ "${c[1]}" != "-" ] && partes="$partes (${c[1]})"
+      [ "${c[2]}" != "-" ] && partes="$partes · buffer de $(fmt_bytes_config "${c[2]}")"
+      [ "${c[3]}" != "-" ] && partes="$partes · buffers por fatia ${c[3]}"
+      [ "${c[4]}" != "-" ] && partes="$partes · memória máxima de buffers $(fmt_bytes_config "${c[4]}")"
+      [ "${c[5]}" != "-" ] && partes="$partes · memória direta: $(fluig_sim_nao "${c[5]}")"
+      imprimir_quebrado "    • " "$partes" "      "
+    done
+  fi
+
+  imprimir_quebrado "  " "Memória configurada no arquivo — compare com o processo rodando na seção 6 (o que vale é o que subiu):" "  "
+  if [ "${#FLUIG_JVM_LINHAS[@]}" -eq 0 ]; then
+    imprimir_quebrado "    • " "Heap não informado no arquivo." "      "
+  else
+    for linha in "${FLUIG_JVM_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+      partes="Grupo de servidores"
+      [ "${c[1]}" != "-" ] && partes="$partes ${c[1]}"
+      [ "${c[2]}" != "-" ] && partes="$partes · JVM ${c[2]}"
+      imprimir_quebrado "    • " "$partes" "      "
+      partes=""
+      [ "${c[3]}" != "-" ] && partes="heap inicial $(fmt_kib "${c[3]}")"
+      [ "${c[4]}" != "-" ] && partes="${partes:+$partes · }heap máximo $(fmt_kib "${c[4]}")"
+      [ "${c[5]}" != "-" ] && partes="${partes:+$partes · }permgen inicial $(fmt_kib "${c[5]}")"
+      [ "${c[6]}" != "-" ] && partes="${partes:+$partes · }permgen máximo $(fmt_kib "${c[6]}")"
+      [ -n "$partes" ] && imprimir_quebrado "      " "Heap do grupo: $partes" "      "
+      partes=""
+      [ "${c[7]}" != "-" ] && partes="-Xms $(fmt_kib "${c[7]}")"
+      [ "${c[8]}" != "-" ] && partes="${partes:+$partes · }-Xmx $(fmt_kib "${c[8]}")"
+      [ "${c[9]}" != "-" ] && partes="${partes:+$partes · }metaspace inicial $(fmt_kib "${c[9]}")"
+      [ "${c[10]}" != "-" ] && partes="${partes:+$partes · }metaspace máximo $(fmt_kib "${c[10]}")"
+      [ "${c[11]}" != "-" ] && partes="${partes:+$partes · }pilha por thread (-Xss) $(fmt_kib "${c[11]}")"
+      [ "${c[12]}" != "-" ] && partes="${partes:+$partes · }memória direta máxima $(fmt_kib "${c[12]}")"
+      [ "${c[13]}" != "-" ] && partes="${partes:+$partes · }GC ${c[13]}"
+      [ "${c[14]}" != "-" ] && partes="${partes:+$partes · }pausa máxima do GC $(fmt_ms_config "${c[14]}")"
+      [ "${c[15]}" != "-" ] && partes="${partes:+$partes · }início do GC em ${c[15]}% do heap"
+      [ -n "$partes" ] && imprimir_quebrado "      " "Opções da JVM: $partes" "      "
+      if [ "${c[3]}" = "-" ] && [ "${c[4]}" = "-" ] && [ "${c[7]}" = "-" ] && [ "${c[8]}" = "-" ]; then
+        imprimir_quebrado "      " "Heap não informado para este grupo no arquivo." "      "
+      fi
+    done
+    if [ "$DIAG_FLUIG_JVM_TOTAL" -gt "${#FLUIG_JVM_LINHAS[@]}" ]; then
+      imprimir_quebrado "    • " "… e mais $(( DIAG_FLUIG_JVM_TOTAL - ${#FLUIG_JVM_LINHAS[@]} )) grupo(s) além do limite de exibição." "      "
+    fi
+  fi
+  imprimir_quebrado "  " "Campos fora da lista branca (senha, usuário, URL de conexão, propriedades) foram descartados na leitura e nunca são exibidos." "  "
+  return 0
+}
+
 # --- Apresentação: terminal ------------------------------------------------------
 # Hierarquia: cabeçalho curto -> VEREDITO (10 segundos) -> RESUMO separando
 # atenção de informação -> seções de detalhe. Modo rápido mostra o essencial;
@@ -1861,7 +3260,7 @@ mostrar_terminal() {
     fi
     campo "Disco" "$disco_txt  [$(case "$nivel_disco" in 2) printf 'CRÍTICO';; 1) printf 'ATENÇÃO';; *) printf 'OK';; esac)]"
   else
-    campo "Disco" "indisponível (ver seção 8)"
+    campo "Disco" "indisponível (ver seção 9)"
   fi
   local app_principal
   app_principal=$(linha_aplicacao_principal)
@@ -2022,7 +3421,7 @@ mostrar_terminal() {
   # --- 4) Disco ---
   titulo_secao "4) DISCO E INODE"
   if [ "${#DISCOS_LINHAS[@]}" -eq 0 ]; then
-    printf '  — indisponível (ver seção 8)\n'
+    printf '  — indisponível (ver seção 9)\n'
   else
     local barra_disco_w=0
     if [ "$LARGURA" -ge 110 ]; then barra_disco_w=16
@@ -2195,8 +3594,11 @@ mostrar_terminal() {
     fi
   fi
 
-  # --- 7) Rede ---
-  titulo_secao "7) REDE (resumo)"
+  # --- 7) Configurações do Fluig (domain.xml) ---
+  mostrar_secao_fluig_domain
+
+  # --- 8) Rede ---
+  titulo_secao "8) REDE (resumo)"
   if [ "${#REDE_LINHAS[@]}" -eq 0 ]; then
     printf '  — nenhuma interface além de loopback identificada\n'
   else
@@ -2253,8 +3655,8 @@ mostrar_terminal() {
   fi
   campo "TCP" "estab. $DIAG_TCP_ESTAB · TIME-WAIT $DIAG_TCP_TIMEWAIT · escutando $DIAG_TCP_LISTEN · gateway $([ "$DIAG_GATEWAY" -eq 1 ] && printf 'ok' || printf 'AUSENTE') · DNS $([ "$DIAG_NAMESERVERS" -ge 0 ] && printf '%s' "$DIAG_NAMESERVERS" || printf '?')"
 
-  # --- 8) Serviços, OOM, usuários e limites ---
-  titulo_secao "8) SERVIÇOS, OOM, USUÁRIOS E LIMITES"
+  # --- 9) Serviços, OOM, usuários e limites ---
+  titulo_secao "9) SERVIÇOS, OOM, USUÁRIOS E LIMITES"
   case "$DIAG_SERVICOS_STATUS" in
     nao_aplicavel) campo "Serviços falhos" "não aplicável (PID 1 não é systemd)" ;;
     indisponivel)  campo "Serviços falhos" "— indisponível" ;;
@@ -2306,8 +3708,8 @@ mostrar_terminal() {
     fi
   fi
 
-  # --- 9) Próximos passos ---
-  titulo_secao "9) PRÓXIMOS PASSOS (somente leitura)"
+  # --- 10) Próximos passos ---
+  titulo_secao "10) PRÓXIMOS PASSOS (somente leitura)"
   limite=3; [ "$MODO" = "completo" ] && limite=4
   mostrados=0
   while IFS= read -r linha; do
@@ -2482,6 +3884,171 @@ mostrar_json() {
   [ "$primeiro" -eq 1 ] || printf '\n  '
   printf '],\n'
 
+  # Configurações do Fluig: só lista branca validada; segredo nunca entra.
+  local caminho_fluig_json="null"
+  if [ -n "$DIAG_FLUIG_CAMINHO" ]; then
+    if [ "$ANONIMO" -eq 1 ] && [ "$DIAG_FLUIG_CAMINHO" != "/app/fluig/appserver/domain/configuration/domain.xml" ]; then
+      caminho_fluig_json="null"
+    else
+      caminho_fluig_json=$(json_str "$(sanitizar_caminho_exibicao "$DIAG_FLUIG_CAMINHO")")
+    fi
+  fi
+  printf '  "fluig_domain_xml": {"status": %s, "motivo": %s, "caminho": %s, "origem_caminho": %s, "ressalva": %s,\n' \
+    "$(json_str "$DIAG_FLUIG_STATUS")" "$(json_str_ou_null "$DIAG_FLUIG_MOTIVO")" \
+    "$caminho_fluig_json" "$(json_str_ou_null "$DIAG_FLUIG_ORIGEM")" \
+    "$(json_str_ou_null "$DIAG_FLUIG_RESSALVA")"
+  printf '    "datasources_total": %s, "datasources": [' \
+    "$(json_inteiro_config_ou_null "$DIAG_FLUIG_DS_TOTAL")"
+  primeiro=1
+  for linha in "${FLUIG_DS_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"tipo": %s, "perfil": %s, "nome_exibido": %s, "nome_omitido": %s, "jndi_exibido": %s, "jndi_omitido": %s, "driver_tipo": %s, "habilitado": %s, "jta": %s, "isolamento_transacao": %s, "pool": {"minimo": %s, "maximo": %s, "inicial": %s, "prefill": %s, "use_strict_min": %s, "flush_strategy": %s}, "timeouts": {"bloqueio_ms": %s, "ocioso_min": %s, "consulta_seg": %s, "tentativas": %s, "espera_entre_tentativas_ms": %s, "xa_seg": %s}, "validacao": {"segundo_plano": %s, "segundo_plano_ms": %s, "ao_entregar": %s, "falha_rapida": %s}, "statements": {"cache_preparadas": %s, "compartilhar": %s, "rastrear": %s}}' \
+      "$(json_str "${c[1]}")" "$(json_str_ou_null "${c[2]}")" \
+      "$(json_str_ou_null "${c[3]}")" "$(json_bool_ou_null "${c[4]}")" \
+      "$(json_str_ou_null "${c[5]}")" "$(json_bool_ou_null "${c[6]}")" \
+      "$(json_str_ou_null "${c[7]}")" "$(json_bool_ou_null "${c[8]}")" \
+      "$(json_bool_ou_null "${c[9]}")" "$(json_str_ou_null "${c[29]}")" \
+      "$(json_inteiro_config_ou_null "${c[10]}")" \
+      "$(json_inteiro_config_ou_null "${c[11]}")" \
+      "$(json_inteiro_config_ou_null "${c[12]}")" \
+      "$(json_bool_ou_null "${c[13]}")" "$(json_bool_ou_null "${c[14]}")" \
+      "$(json_str_ou_null "${c[15]}")" \
+      "$(json_inteiro_config_ou_null "${c[16]}")" \
+      "$(json_inteiro_config_ou_null "${c[17]}")" \
+      "$(json_inteiro_config_ou_null "${c[18]}")" \
+      "$(json_inteiro_config_ou_null "${c[19]}")" \
+      "$(json_inteiro_config_ou_null "${c[20]}")" \
+      "$(json_inteiro_config_ou_null "${c[21]}")" \
+      "$(json_bool_ou_null "${c[22]}")" \
+      "$(json_inteiro_config_ou_null "${c[23]}")" \
+      "$(json_bool_ou_null "${c[24]}")" "$(json_bool_ou_null "${c[25]}")" \
+      "$(json_inteiro_config_ou_null "${c[26]}")" \
+      "$(json_bool_ou_null "${c[27]}")" "$(json_str_ou_null "${c[28]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf '],\n'
+  printf '    "transacoes": {"timeout_padrao_seg": %s, "estatisticas_habilitadas": %s},\n' \
+    "$(json_inteiro_ou_null "$DIAG_FLUIG_TX_TIMEOUT_SEG")" \
+    "$(json_bool_ou_null "$DIAG_FLUIG_TX_ESTATISTICAS")"
+  printf '    "servidor_web": {"listeners_total": %s, "listeners": [' \
+    "$(json_inteiro_config_ou_null "$DIAG_FLUIG_LISTENER_TOTAL")"
+  primeiro=1
+  for linha in "${FLUIG_LISTENER_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"protocolo": %s, "nome_exibido": %s, "socket_binding": %s, "max_post_bytes": %s, "max_header_bytes": %s, "max_headers": %s, "max_parametros": %s, "max_cookies": %s, "max_conexoes": %s, "worker": %s, "buffer_pool": %s}' \
+      "$(json_str "${c[1]}")" "$(json_str_ou_null "${c[2]}")" \
+      "$(json_str_ou_null "${c[3]}")" \
+      "$(json_inteiro_config_ou_null "${c[4]}")" \
+      "$(json_inteiro_config_ou_null "${c[5]}")" \
+      "$(json_inteiro_config_ou_null "${c[6]}")" \
+      "$(json_inteiro_config_ou_null "${c[7]}")" \
+      "$(json_inteiro_config_ou_null "${c[8]}")" \
+      "$(json_inteiro_config_ou_null "${c[9]}")" \
+      "$(json_str_ou_null "${c[10]}")" "$(json_str_ou_null "${c[11]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf '], "servlet_containers": ['
+  primeiro=1
+  for linha in "${FLUIG_SERVLET_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"nome_exibido": %s, "sessao_timeout_min": %s, "max_sessoes": %s}' \
+      "$(json_str_ou_null "${c[1]}")" \
+      "$(json_inteiro_config_ou_null "${c[2]}")" \
+      "$(json_inteiro_config_ou_null "${c[3]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf '], "buffer_caches": ['
+  primeiro=1
+  for linha in "${FLUIG_BCACHE_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"nome_exibido": %s, "buffer_size_bytes": %s, "buffers_por_regiao": %s, "max_regioes": %s}' \
+      "$(json_str_ou_null "${c[1]}")" \
+      "$(json_inteiro_config_ou_null "${c[2]}")" \
+      "$(json_inteiro_config_ou_null "${c[3]}")" \
+      "$(json_inteiro_config_ou_null "${c[4]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf '], "portas_configuradas": ['
+  primeiro=1
+  local vistas_json=" "
+  for linha in "${FLUIG_SOCKET_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "${c[2]}" != "-" ] || continue
+    case "$vistas_json" in *" ${c[1]}=${c[2]} "*) continue ;; esac
+    vistas_json="$vistas_json${c[1]}=${c[2]} "
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"nome": %s, "porta": %s}' \
+      "$(json_str "${c[1]}")" "$(json_inteiro_config_ou_null "${c[2]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf ']},\n'
+  printf '    "threads": {"pools_total": %s, "pools": [' \
+    "$(json_inteiro_config_ou_null "$DIAG_FLUIG_THREADS_TOTAL")"
+  primeiro=1
+  for linha in "${FLUIG_THREAD_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"origem": %s, "nome_exibido": %s, "io_threads": %s, "core_threads": %s, "max_threads": %s, "fila": %s, "keepalive_ms": %s, "stack_bytes": %s}' \
+      "$(json_str "${c[1]}")" "$(json_str_ou_null "${c[2]}")" \
+      "$(json_inteiro_config_ou_null "${c[3]}")" \
+      "$(json_inteiro_config_ou_null "${c[4]}")" \
+      "$(json_inteiro_config_ou_null "${c[5]}")" \
+      "$(json_inteiro_config_ou_null "${c[6]}")" \
+      "$(json_inteiro_config_ou_null "${c[7]}")" \
+      "$(json_inteiro_config_ou_null "${c[8]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf '], "buffer_pools": ['
+  primeiro=1
+  for linha in "${FLUIG_BPOOL_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"nome_exibido": %s, "buffer_size_bytes": %s, "buffers_por_fatia": %s, "max_memoria_bytes": %s, "memoria_direta": %s}' \
+      "$(json_str_ou_null "${c[1]}")" \
+      "$(json_inteiro_config_ou_null "${c[2]}")" \
+      "$(json_inteiro_config_ou_null "${c[3]}")" \
+      "$(json_inteiro_config_ou_null "${c[4]}")" \
+      "$(json_bool_ou_null "${c[5]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf ']},\n'
+  printf '    "memoria_jvm": {"grupos_total": %s, "grupos_servidor": [' \
+    "$(json_inteiro_config_ou_null "$DIAG_FLUIG_JVM_TOTAL")"
+  primeiro=1
+  for linha in "${FLUIG_JVM_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    [ "$primeiro" -eq 1 ] || printf ','
+    primeiro=0
+    printf '\n      {"grupo_exibido": %s, "jvm_exibida": %s, "heap_inicial_kib": %s, "heap_maximo_kib": %s, "permgen_inicial_kib": %s, "permgen_maximo_kib": %s, "xms_kib": %s, "xmx_kib": %s, "metaspace_inicial_kib": %s, "max_metaspace_kib": %s, "xss_kib": %s, "max_direct_kib": %s, "gc": %s, "max_pausa_gc_ms": %s, "initiating_heap_occupancy_percent": %s}' \
+      "$(json_str_ou_null "${c[1]}")" "$(json_str_ou_null "${c[2]}")" \
+      "$(json_inteiro_config_ou_null "${c[3]}")" \
+      "$(json_inteiro_config_ou_null "${c[4]}")" \
+      "$(json_inteiro_config_ou_null "${c[5]}")" \
+      "$(json_inteiro_config_ou_null "${c[6]}")" \
+      "$(json_inteiro_config_ou_null "${c[7]}")" \
+      "$(json_inteiro_config_ou_null "${c[8]}")" \
+      "$(json_inteiro_config_ou_null "${c[9]}")" \
+      "$(json_inteiro_config_ou_null "${c[10]}")" \
+      "$(json_inteiro_config_ou_null "${c[11]}")" \
+      "$(json_inteiro_config_ou_null "${c[12]}")" \
+      "$(json_str_ou_null "${c[13]}")" \
+      "$(json_inteiro_config_ou_null "${c[14]}")" \
+      "$(json_inteiro_config_ou_null "${c[15]}")"
+  done
+  [ "$primeiro" -eq 1 ] || printf '\n    '
+  printf ']}},\n'
+
   printf '  "rede": {"interfaces": ['
   primeiro=1
   for linha in "${REDE_LINHAS[@]}"; do
@@ -2562,6 +4129,9 @@ Exemplos:
 Segurança: somente leitura. Não mata processo, não reinicia serviço, não
 altera configuração, não grava arquivo e não envia nada pela rede.
 Linha de comando completa de processo nunca é exibida (pode conter segredo).
+As configurações do Fluig são lidas do domain.xml por lista branca:
+pool do banco, timeout de transação, threads/limites web e heap.
+Senha, usuário, URL de conexão e trecho bruto do XML nunca são exibidos.
 
 Códigos de saída: 0 = OK · 1 = ATENÇÃO · 2 = CRÍTICO ·
                   64 = erro de uso · 70 = erro interno · 130 = interrompido
@@ -2569,7 +4139,10 @@ Códigos de saída: 0 = OK · 1 = ATENÇÃO · 2 = CRÍTICO ·
 
 Ambiente: NO_COLOR desliga cores. COLUMNS força a largura de exibição
 (80 a 120 colunas). DIAG_TIMEOUT_TOTAL (segundos) ajusta o teto global
-das coletas opcionais mais lentas.
+das coletas opcionais mais lentas. DIAG_FLUIG_DOMAIN_XML=/caminho/domain.xml
+aponta outro domain.xml (instalação fora do padrão ou teste); sem ela, o
+script procura no caminho padrão e em equivalentes conhecidos, sem
+varrer o disco.
 EOF
 }
 
@@ -2630,8 +4203,10 @@ main() {
   INICIO_MS=$(agora_ms)
   local prazo_total_ms=0
   if [ -n "${DIAG_TIMEOUT_TOTAL:-}" ]; then
-    if eh_inteiro "$DIAG_TIMEOUT_TOTAL" && [ "$DIAG_TIMEOUT_TOTAL" -gt 0 ]; then
-      prazo_total_ms=$(( INICIO_MS + DIAG_TIMEOUT_TOTAL * 1000 ))
+    local timeout_total="$DIAG_TIMEOUT_TOTAL"
+    case "$timeout_total" in *[!0-9]*|???????*) timeout_total="" ;; esac
+    if [ -n "$timeout_total" ] && [ "$((10#$timeout_total))" -gt 0 ]; then
+      prazo_total_ms=$(( INICIO_MS + 10#$timeout_total * 1000 ))
     else
       printf 'Aviso: DIAG_TIMEOUT_TOTAL inválido (%s); ignorando.\n' "$DIAG_TIMEOUT_TOTAL" >&2
     fi
@@ -2651,6 +4226,7 @@ main() {
   coletar_servicos
   coletar_oom
   coletar_usuarios_limites
+  coletar_fluig_domain_xml
   if [ "$prazo_total_ms" -eq 0 ] || [ "$(agora_ms)" -lt "$prazo_total_ms" ]; then
     coletar_maiores_diretorios
     coletar_apagados_abertos
