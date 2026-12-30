@@ -439,6 +439,74 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
 .js .float-cta{visibility:hidden;transition:transform 360ms var(--ease),opacity 360ms,visibility 0s 360ms}
 .js .float-cta.show{visibility:visible;transition:transform 360ms var(--ease),opacity 360ms}
 }
+/* === Exemplos: páginas modelo (hamburgueria e barbearia) === */
+/* nav com 8 itens: legenda da marca sai e os links apertam um pouco para caber */
+@media(min-width:1280px){.brand-sub{display:none}.nav-links a{padding-inline:6px;font-size:14px}}
+.ex-sec{background:radial-gradient(760px 420px at 12% 0%,rgba(255,138,76,.08),transparent 60%),radial-gradient(760px 420px at 88% 100%,rgba(212,175,55,.07),transparent 60%),linear-gradient(180deg,transparent,rgba(10,15,30,.35) 14%,rgba(10,15,30,.35) 86%,transparent)}
+.ex-grid{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:820px){.ex-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+.ex-card{display:flex;flex-direction:column;padding:0;overflow:hidden;text-decoration:none;color:var(--text)}
+.ex-visual{position:relative;display:grid;place-items:center;padding:36px 20px 0;overflow:hidden}
+.ex-visual::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(56px);top:8%;left:50%;transform:translateX(-50%)}
+.ex-burger .ex-visual{background:linear-gradient(165deg,rgba(255,122,69,.20),rgba(255,176,32,.05) 58%,transparent)}
+.ex-burger .ex-visual::before{background:rgba(255,138,76,.28)}
+.ex-barber .ex-visual{background:linear-gradient(165deg,rgba(212,175,55,.16),rgba(139,92,246,.06) 60%,transparent)}
+.ex-barber .ex-visual::before{background:rgba(212,175,55,.22)}
+.ex-chip{position:absolute;top:16px;left:16px;z-index:3;font:800 .75rem/1 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border-radius:var(--r-pill)}
+.ex-burger .ex-chip{background:var(--amber);color:#2A1A00}
+.ex-barber .ex-chip{background:#E8C766;color:#241A02}
+.ex-phone{position:relative;z-index:2;width:min(184px,62vw);aspect-ratio:184/392;border-radius:30px 30px 0 0;border:1px solid var(--line-strong);border-bottom:0;background:#0B1120;padding:7px 7px 0;box-shadow:0 -6px 44px rgba(0,0,0,.45);transition:transform var(--t-med) var(--ease)}
+.ex-screen{height:100%;border-radius:24px 24px 0 0;overflow:hidden;padding:27px 11px 15px;display:flex;flex-direction:column;gap:9px;position:relative}
+.ex-screen>*{flex:none}
+@media(max-width:560px){.ex-visual{padding-top:58px}}
+.ex-burger .ex-screen{background:linear-gradient(180deg,#381A09,#1E0D05)}
+.ex-barber .ex-screen{background:linear-gradient(180deg,#191920,#0C0C10)}
+.ex-notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:56px;height:15px;border-radius:var(--r-pill);background:#000}
+.ex-biz{font-weight:800;font-size:15px;line-height:1.25;text-align:center;color:#FFF6EC}
+.ex-barber .ex-biz{color:#F5ECD7}
+.ex-biz small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-top:4px}
+.ex-burger .ex-biz small{color:#FFC98A}
+.ex-barber .ex-biz small{color:#D9BE6E}
+.ex-burger-art{width:96px;margin:2px auto 0;display:grid;gap:3px;justify-items:center}
+.ex-burger-art i{display:block}
+.ex-steam{display:flex;gap:14px;height:14px;margin-bottom:1px}
+.ex-steam i{width:5px;height:14px;border-radius:var(--r-pill);background:rgba(255,214,170,.55);animation:ex-steam 2.6s ease-in-out infinite}
+.ex-steam i:nth-child(2){animation-delay:.45s}.ex-steam i:nth-child(3){animation-delay:.9s}
+@keyframes ex-steam{0%,100%{transform:translateY(3px);opacity:.35}50%{transform:translateY(-3px);opacity:.9}}
+.bun-top{width:92px;height:34px;border-radius:46px 46px 10px 10px;background-image:radial-gradient(rgba(255,246,220,.9) 1.6px,transparent 1.8px),linear-gradient(180deg,#F7B04E,#E07B2A);background-size:17px 11px,100% 100%;background-position:4px 3px,0 0}
+.lettuce{width:100px;height:10px;border-radius:var(--r-pill);background:linear-gradient(180deg,#8ED95E,#5FA83B)}
+.cheese{width:90px;height:13px;background:linear-gradient(180deg,#FFD34D,#FFB020);clip-path:polygon(0 0,100% 0,100% 38%,88% 100%,74% 42%,58% 100%,42% 42%,26% 100%,12% 42%,0 38%)}
+.tomato{width:84px;height:8px;border-radius:var(--r-pill);background:#E5484D}
+.patty{width:90px;height:16px;border-radius:8px;background:linear-gradient(180deg,#7C4218,#5A2C0E)}
+.bun-bottom{width:92px;height:20px;border-radius:8px 8px 18px 18px;background:linear-gradient(180deg,#F0A040,#D96F22)}
+.ex-barber-art{width:74px;height:74px;margin:2px auto 0;border-radius:50%;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);display:grid;place-items:center}
+.ex-barber-art svg{width:40px;height:40px;fill:none;stroke:#E8C766;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ex-rows{display:grid;gap:8px}
+.ex-row{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 9px;font-size:11.5px;line-height:1.3;color:#F7EFE2}
+.ex-barber .ex-row{color:#EFE9D8}
+.ex-row b{font-weight:700;white-space:nowrap}
+.ex-row span{font-weight:800;white-space:nowrap}
+.ex-burger .ex-row span{color:var(--amber-soft)}
+.ex-barber .ex-row span{color:#E8C766}
+.ex-cta{margin-top:auto;font-weight:800;font-size:11.5px;white-space:nowrap;text-align:center;border-radius:var(--r-pill);padding:12px 6px;line-height:1.25}
+.ex-burger .ex-cta{background:var(--grad-wa);color:var(--on-accent);box-shadow:var(--glow-green)}
+.ex-barber .ex-cta{background:linear-gradient(135deg,#EFD07E,#C9A227);color:#241A02}
+.ex-body{padding:24px;display:flex;flex-direction:column;flex:1}
+@media(min-width:1024px){.ex-body{padding:28px}}
+.ex-body p{color:var(--text-2);margin-top:8px}
+.ex-go{margin-top:auto;padding-top:18px;display:inline-flex;align-self:flex-start;align-items:center;gap:8px;min-height:48px;font-weight:700;color:var(--cyan-soft)}
+.ex-go svg{width:16px;height:16px;transition:transform var(--t-fast) var(--ease)}
+@media(hover:hover) and (pointer:fine){
+.ex-card.ex-burger:hover{border-color:rgba(255,176,32,.55)}
+.ex-card.ex-barber:hover{border-color:rgba(212,175,55,.55)}
+.ex-burger:hover .ex-phone{transform:translateY(-6px) rotate(-1.2deg)}
+.ex-barber:hover .ex-phone{transform:translateY(-6px) rotate(1.2deg)}
+.ex-card:hover .ex-go{color:var(--text)}
+.ex-card:hover .ex-go svg{transform:translate(2px,-2px)}
+}
+.ex-note{margin-top:24px}
+.ex-wa-link{display:inline-block;padding:12px 4px;margin:-12px -2px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.ex-phone{transform:none !important}.ex-steam i{animation:none !important}}
 </style>
 </head>
 <body>
@@ -476,7 +544,7 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
       <span><span class="brand-name">Carlos Cabral</span><br><span class="brand-sub">Sites para negócios locais · Joinville/SC</span></span>
     </a>
     <nav class="nav-links" aria-label="Seções da página">
-      <a href="#beneficios">O que o site faz</a><a href="#para-quem">Para quem é</a><a href="#pacotes">Pacotes</a><a href="#fotos">Fotos</a><a href="#projetos">Projetos</a><a href="#como-funciona">Como funciona</a><a href="#duvidas">Dúvidas</a>
+      <a href="#beneficios">O que o site faz</a><a href="#para-quem">Para quem é</a><a href="#pacotes">Pacotes</a><a href="#exemplos">Exemplos</a><a href="#fotos">Fotos</a><a href="#projetos">Projetos</a><a href="#como-funciona">Como funciona</a><a href="#duvidas">Dúvidas</a>
     </nav>
     <a class="btn-wa btn-nav" href="https://wa.me/5547999843905?text=Ol%C3%A1%2C%20Carlos%21%20Vi%20sua%20p%C3%A1gina%20de%20cria%C3%A7%C3%A3o%20de%20sites%20para%20neg%C3%B3cios%20em%20Joinville%20e%20quero%20saber%20como%20ficaria%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener" aria-label="Chamar no WhatsApp (abre em nova aba)"><svg aria-hidden="true"><use href="#i-wa"/></svg><span class="lbl-long">Chamar no WhatsApp</span><span class="lbl-short">Chamar</span></a>
   </div>
@@ -684,13 +752,70 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
   </div>
 </section>
 
+<!-- EXEMPLOS -->
+<section class="sec ex-sec" id="exemplos" aria-labelledby="exemplos-titulo">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow">05 · Exemplos</p>
+      <h2 id="exemplos-titulo">Veja como pode ficar a página do seu negócio.</h2>
+      <p class="lead">Montei duas páginas de exemplo, uma de hamburgueria e uma de barbearia, para você imaginar o seu negócio ali. São modelos: no site de verdade entram o seu nome, o seu cardápio ou os seus serviços, as suas fotos, o seu horário, o seu endereço e o seu WhatsApp.</p>
+    </div>
+    <div class="ex-grid">
+      <a class="card ex-card ex-burger spot" href="exemplos/hamburgueria/" data-reveal aria-label="Abrir a página de exemplo de hamburgueria">
+        <div class="ex-visual" aria-hidden="true">
+          <span class="ex-chip">Página de exemplo</span>
+          <div class="ex-phone"><div class="ex-screen">
+            <span class="ex-notch"></span>
+            <span class="ex-biz">Burger da Vila<small>Exemplo de página</small></span>
+            <span class="ex-burger-art"><span class="ex-steam"><i></i><i></i><i></i></span><i class="bun-top"></i><i class="lettuce"></i><i class="cheese"></i><i class="tomato"></i><i class="patty"></i><i class="bun-bottom"></i></span>
+            <span class="ex-rows">
+              <span class="ex-row"><b>Smash da Vila</b><span>R$ 24,90</span></span>
+              <span class="ex-row"><b>Combo em Dobro</b><span>R$ 59,90</span></span>
+            </span>
+            <span class="ex-cta">Pedir no WhatsApp</span>
+          </div></div>
+        </div>
+        <div class="ex-body">
+          <h3>Exemplo de hamburgueria</h3>
+          <p>Cardápio por categoria, combos em destaque, horário, endereço com rota e botão para pedir no WhatsApp — do jeito que o cliente vê no celular.</p>
+          <span class="ex-go">Abrir o exemplo <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </div>
+      </a>
+      <a class="card ex-card ex-barber spot" href="exemplos/barbearia/" data-reveal style="--d:90ms" aria-label="Abrir a página de exemplo de barbearia">
+        <div class="ex-visual" aria-hidden="true">
+          <span class="ex-chip">Página de exemplo</span>
+          <div class="ex-phone"><div class="ex-screen">
+            <span class="ex-notch"></span>
+            <span class="ex-biz">Barbearia Central<small>Exemplo de página</small></span>
+            <span class="ex-barber-art"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg></span>
+            <span class="ex-rows">
+              <span class="ex-row"><b>Corte</b><span>R$ 45</span></span>
+              <span class="ex-row"><b>Barba</b><span>R$ 35</span></span>
+              <span class="ex-row"><b>Corte + barba</b><span>R$ 70</span></span>
+            </span>
+            <span class="ex-cta">Agendar no WhatsApp</span>
+          </div></div>
+        </div>
+        <div class="ex-body">
+          <h3>Exemplo de barbearia</h3>
+          <p>Serviços e preços organizados, como funciona o agendamento, horário, endereço com rota e botão para agendar no WhatsApp.</p>
+          <span class="ex-go">Abrir o exemplo <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </div>
+      </a>
+    </div>
+    <p class="note ex-note" data-reveal><svg aria-hidden="true"><use href="#i-info"/></svg><span>Os nomes, itens e preços dessas páginas são ilustrativos, só para mostrar o formato — não são de nenhum negócio real. O seu é outro, como pizzaria, confeitaria ou loja? A ideia é a mesma, adaptada ao que você vende: <a class="ex-wa-link" href="https://wa.me/5547999843905?text=Ol%C3%A1%2C%20Carlos%21%20Vi%20os%20exemplos%20na%20sua%20p%C3%A1gina%20e%20quero%20saber%20como%20ficaria%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">me chama no WhatsApp</a> que a gente conversa, sem compromisso.</span></p>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider" aria-hidden="true"></div></div>
+
 <!-- FOTOS -->
 <section class="sec" id="fotos" aria-labelledby="fotos-titulo">
   <div class="wrap">
     <div class="photos" data-reveal>
       <div class="photos-grid">
         <div>
-          <p class="eyebrow" style="color:var(--amber-soft)">05 · Serviço avulso</p>
+          <p class="eyebrow" style="color:var(--amber-soft)">06 · Serviço avulso</p>
           <h2 id="fotos-titulo" style="margin-top:16px">Fotos tratadas para iFood e Instagram: R$ 100 por 10 fotos.</h2>
           <p class="lead" style="margin-top:16px">Você manda as fotos que já tem no celular e eu devolvo tratadas, prontas para publicar: ajuste de luz, cor, corte e enquadramento para o prato ou produto aparecer bem no anúncio e no feed. Foto boa ajuda o cliente a entender o que você vende antes de chamar.</p>
           <p class="price-big"><span class="val">R$ 100</span><span class="per">/ 10 fotos tratadas</span></p>
@@ -720,7 +845,7 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
 <section class="sec sec-alt" id="projetos" aria-labelledby="projetos-titulo">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow">06 · Meu trabalho</p>
+      <p class="eyebrow">07 · Meu trabalho</p>
       <h2 id="projetos-titulo">Projetos que eu desenvolvi e estão no ar.</h2>
       <p class="lead">Estou começando a atender negócio local, então prefiro mostrar só o que é verdade: projetos próprios, publicados, que você pode abrir e ver funcionando agora.</p>
     </div>
@@ -776,7 +901,7 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
 <section class="sec" id="como-funciona" aria-labelledby="como-titulo">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow">07 · Como funciona</p>
+      <p class="eyebrow">08 · Como funciona</p>
       <h2 id="como-titulo">Do primeiro “oi” ao site no ar, em 5 passos.</h2>
     </div>
     <ol class="steps" id="steps" style="list-style:none;padding-top:0">
@@ -801,7 +926,7 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
 <section class="sec sec-alt" id="duvidas" aria-labelledby="faq-titulo">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <p class="eyebrow">08 · Dúvidas</p>
+      <p class="eyebrow">09 · Dúvidas</p>
       <h2 id="faq-titulo">Perguntas que todo dono de negócio faz.</h2>
     </div>
     <div class="faq">
@@ -841,7 +966,7 @@ h1{font-size:clamp(1.92rem,6.2vw,3.3rem);line-height:1.08}
       <nav class="footer-links" aria-label="Links do rodapé">
         <a href="https://wa.me/5547999843905" target="_blank" rel="noopener">WhatsApp 47 99984-3905</a>
         <a href="https://carlloscabrall.github.io/" target="_blank" rel="noopener">Portfólio pessoal</a>
-        <a href="#pacotes">Pacotes</a><a href="#como-funciona">Como funciona</a><a href="#projetos">Projetos</a><a href="#duvidas">Dúvidas</a>
+        <a href="#pacotes">Pacotes</a><a href="#exemplos">Exemplos</a><a href="#como-funciona">Como funciona</a><a href="#projetos">Projetos</a><a href="#duvidas">Dúvidas</a>
       </nav>
     </div>
     <p class="footer-final">© <span id="ano">2027</span> Carlos Eduardo Borges Cabral · Joinville/SC</p>
