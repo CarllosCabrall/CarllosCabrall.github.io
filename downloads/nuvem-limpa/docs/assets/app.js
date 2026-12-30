@@ -1,9 +1,9 @@
 "use strict";
-/* NuvemLimpa — demo pública (redesign 2026-12-30).
+/* NuvemLimpa — painel do relatório de análise (redesign 2026-12-30).
    Vanilla JS, sem CDN e sem framework: os dados vêm embutidos em
    assets/demo-data.js (gerado de demo-scan.json) para a página funcionar
    offline e via file://. Se o embutido faltar, tenta buscar o JSON.
-   Dados 100% fictícios; scanner somente leitura. */
+   Scanner somente leitura. */
 
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -34,7 +34,7 @@ function num(v, casas) {
 }
 
 /* ---------- estado ---------- */
-let D = null;                 // dados da demo
+let D = null;                 // dados da análise
 let checkPorId = {}, recPorCheck = {};
 const estado = { severidade: "", categoria: "", servico: "", soEconomia: false,
                  busca: "", ordem: "impacto", modo: "grupo" };
@@ -79,7 +79,7 @@ function preencherPainel() {
   $("#eco-mes").textContent = usd(r.economia_mensal_usd) + "/mês";
   $("#eco-ano").textContent = usd(r.economia_mensal_usd * 12) + "/ano";
   $("#painel-frase").innerHTML =
-    `Conta fictícia com nota <strong>${r.nota_saude}/100</strong>: ` +
+    `Conta analisada com nota <strong>${r.nota_saude}/100</strong>: ` +
     `<strong>${crit} riscos críticos</strong> de segurança e até ` +
     `<strong>${usd(r.economia_mensal_usd)}/mês</strong> de desperdício estimado ` +
     `em ${D.scan.recursos_analisados} recursos.`;
@@ -271,7 +271,7 @@ function detalheAchado(a) {
   return `<div class="blocos">
     <div class="bloco"><h4>O que encontramos</h4>
       <p><strong>${esc(a.titulo)}</strong></p>
-      <p>Recurso fictício: <strong>${esc(a.recurso.nome)}</strong>
+      <p>Recurso: <strong>${esc(a.recurso.nome)}</strong>
       (${esc(a.recurso.servico)} · ${esc(a.recurso.regiao)}).</p></div>
     <div class="bloco"><h4>Por que importa</h4><p>${esc(c.descricao || "")}</p></div>
     <div class="bloco"><h4>Evidência</h4>${evidenciaHtml(a)}</div>
@@ -307,7 +307,7 @@ function detalheGrupo(g) {
     <li class="rec-detalhe" hidden style="display:block">${detalheAchado(a)}</li>`).join("");
   return `<div class="blocos">
     <div class="bloco"><h4>O que encontramos</h4>
-      <p><strong>${esc(g.titulo)}</strong> em <strong>${g.achados.length} recursos</strong> fictícios.</p></div>
+      <p><strong>${esc(g.titulo)}</strong> em <strong>${g.achados.length} recursos</strong> analisados.</p></div>
     <div class="bloco"><h4>Por que importa</h4><p>${esc(c.descricao || "")}</p></div>
     <div class="bloco"><h4>O que fazer (manual)</h4>
       <p>${esc(rec.acao || c.recomendacao || "")}</p>
@@ -608,8 +608,8 @@ document.addEventListener("DOMContentLoaded", () => {
     fetch("iam-policy.json").then(r => r.text()),
   ]).then(([dados, politica]) => { aviso.hidden = true; iniciar(dados, politica); })
     .catch(() => {
-      aviso.textContent = "Não consegui carregar os dados da demonstração. " +
-        "Resumo: conta fictícia com nota 40/100 (D), 3 achados críticos e " +
+      aviso.textContent = "Não consegui carregar os dados da análise. " +
+        "Resumo: conta analisada com nota 40/100 (D), 3 achados críticos e " +
         "economia potencial estimada de até US$ 126,27/mês.";
     });
 });

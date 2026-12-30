@@ -73,7 +73,7 @@ export function mountMonitor(ctx, container, monitorId) {
     cleanups.push(() => document.removeEventListener("click", closeOnOutside));
 
     const writeTitle = ctx.writeEnabled ? null
-      : (ctx.mode === "demo" ? WRITE_REASONS.demo : WRITE_REASONS.noToken);
+      : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken);
     const paused = detail.state === "paused" || detail.enabled === false;
     menu.append(
       el("button", {
@@ -187,7 +187,7 @@ export function mountMonitor(ctx, container, monitorId) {
     const stats = detail.stats || {};
     const cfg = detail.config || {};
     const writeTitle = ctx.writeEnabled ? null
-      : (ctx.mode === "demo" ? WRITE_REASONS.demo : WRITE_REASONS.noToken);
+      : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken);
 
     const head = el("div", { class: "detail-head" }, [
       el("a", { class: "back-link", href: `#/?janela=${ctx.window}` }, "← Monitores"),
@@ -314,7 +314,7 @@ export function mountMonitor(ctx, container, monitorId) {
 
     const phases = stats.phases_ms || {};
     const phase = (v) => (v == null ? "—" : formatLatency(v));
-    const configPanel = panel("Configuração", { subtitle: "somente leitura aqui" }, [
+    const configPanel = panel("Configuração", { subtitle: "parâmetros do monitor" }, [
       el("dl", { class: "kv" }, [
         el("dt", {}, "Grupo"), el("dd", {}, detail.group_name || "—"),
         el("dt", {}, "Intervalo"), el("dd", {}, `a cada ${cfg.interval_seconds ?? "—"} s`),
@@ -331,9 +331,7 @@ export function mountMonitor(ctx, container, monitorId) {
       ]),
       !ctx.writeEnabled
         ? el("p", { class: "muted small" },
-            ctx.mode === "demo"
-              ? "Demonstração somente leitura: editar, pausar e checar agora funcionam no sistema real."
-              : "Editar, pausar e checar agora pedem o token de administrador (Configurações).")
+            "Editar, pausar e checar agora pedem o token de administrador (Configurações).")
         : null,
     ]);
 

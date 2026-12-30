@@ -87,7 +87,7 @@ export function incidentBlock(ctx, incident, { onChanged } = {}) {
         class: "btn btn-sm", type: "button",
         disabled: !ctx.writeEnabled,
         title: ctx.writeEnabled ? null
-          : (ctx.mode === "demo" ? WRITE_REASONS.demo : WRITE_REASONS.noToken),
+          : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken),
         onclick: async () => {
           try {
             await ctx.ds.ackIncident(incident.id);
@@ -103,7 +103,7 @@ export function incidentBlock(ctx, incident, { onChanged } = {}) {
       "aria-label": "Nota para a linha do tempo",
       disabled: !ctx.writeEnabled,
       title: ctx.writeEnabled ? null
-        : (ctx.mode === "demo" ? WRITE_REASONS.demo : WRITE_REASONS.noToken),
+        : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken),
     });
     const noteBtn = el("button", {
       class: "btn btn-sm", type: "submit", disabled: !ctx.writeEnabled,
@@ -122,9 +122,7 @@ export function incidentBlock(ctx, incident, { onChanged } = {}) {
     block.append(actions, form);
     if (!ctx.writeEnabled) {
       block.append(el("p", { class: "muted small" },
-        ctx.mode === "demo"
-          ? "Demonstração somente leitura: reconhecer e anotar funcionam no sistema real."
-          : "Reconhecer e anotar pedem o token de administrador (Configurações)."));
+        "Reconhecer e anotar pedem o token de administrador (Configurações)."));
     }
   }
   return block;

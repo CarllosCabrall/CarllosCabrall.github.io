@@ -129,9 +129,7 @@ export function monitorTable(ctx, rows, state, onStateChange) {
     if (!rows.length) {
       body.replaceChildren(emptyState(
         "Nenhum monitor ainda",
-        ctx.mode === "demo"
-          ? "Na demonstração os monitores são fictícios e somente leitura."
-          : "Cadastre a primeira URL para começar a monitorar.",
+        "Cadastre a primeira URL para começar a monitorar.",
         ctx.writeEnabled
           ? el("button", { class: "btn btn-primary", type: "button", onclick: () => ctx.openNewMonitor() }, "+ Novo monitor")
           : null,

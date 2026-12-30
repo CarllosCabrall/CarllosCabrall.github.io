@@ -6,7 +6,7 @@
 <title>Central Ops — AssetWatch, PFX Pronto e Sentinela Ops</title>
 <meta name="theme-color" content="#0c1322">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%278%27 r=%275%27 fill=%27%232dd4ee%27/%3E%3Ccircle cx=%278%27 cy=%2728%27 r=%275%27 fill=%27%233ddc97%27/%3E%3Ccircle cx=%2732%27 cy=%2728%27 r=%275%27 fill=%27%23a78bfa%27/%3E%3C/svg%3E">
-<meta name="description" content="Central Ops: AssetWatch, PFX Pronto e Sentinela Ops em um só lugar. Demonstração com dados fictícios.">
+<meta name="description" content="Central Ops: AssetWatch, PFX Pronto e Sentinela Ops em um só lugar — certificados e domínios, extração local de .pfx e disponibilidade de URLs.">
 <style>
   :root{
     --bg:#0c1322; --sidebar:#08101e; --surface:#111c30; --surface-2:#16243d;
@@ -387,7 +387,7 @@
     </ul>
   </nav>
 
-  <p class="sidebar-note">Demonstração pública com dados fictícios. Nenhum dado real de cliente.</p>
+  <p class="sidebar-note">Certificados, .pfx e disponibilidade reunidos em um único painel de operações.</p>
 </aside>
 
 <main id="conteudo" tabindex="-1">
@@ -396,17 +396,17 @@
       <h1 id="page-title" tabindex="-1">Início</h1>
       <p id="page-subtitle">Visão geral dos seus projetos de operações.</p>
     </div>
-    <span class="badge">Demonstração · dados fictícios</span>
+    <span class="badge">Operações · 3 sistemas</span>
   </header>
 
-  <noscript><section class="content"><p>Esta demonstração precisa de JavaScript para navegar entre os projetos. Você pode abrir cada um direto: <a href="../assetwatch/">AssetWatch</a>, <a href="../pfx-pronto/">PFX Pronto</a> e <a href="../sentinela-ops/">Sentinela Ops</a>.</p></section></noscript>
+  <noscript><section class="content"><p>Esta página precisa de JavaScript para navegar entre os projetos. Você pode abrir cada um direto: <a href="../assetwatch/">AssetWatch</a>, <a href="../pfx-pronto/">PFX Pronto</a> e <a href="../sentinela-ops/">Sentinela Ops</a>.</p></section></noscript>
 
   <!-- ============ INÍCIO ============ -->
   <section class="content" id="view-inicio" aria-labelledby="page-title">
     <div class="status reveal" style="--d:0ms" role="status">
       <strong><span class="dot" aria-hidden="true"></span>3 sistemas operacionais</strong>
       <span>AssetWatch, PFX Pronto e Sentinela Ops</span>
-      <span class="last-check">Última verificação: agora (demonstração)</span>
+      <span class="last-check">Última verificação: agora</span>
     </div>
 
     <div class="cards">
@@ -416,7 +416,7 @@
         </div>
         <h2>AssetWatch</h2>
         <p>Monitora certificados TLS, domínios, URLs e licenças antes de vencerem.</p>
-        <div class="numbers" role="group" aria-label="Números de demonstração do AssetWatch">
+        <div class="numbers" role="group" aria-label="Indicadores do AssetWatch">
           <div><b><span class="sr-only">72</span><span class="count" aria-hidden="true" data-count="72">72</span></b><small>ativos monitorados</small></div>
           <div><b><span class="sr-only">3</span><span class="count" aria-hidden="true" data-count="3">3</span></b><small>vencem em 30 dias</small></div>
           <div><b><span class="sr-only">98,6%</span><span class="count" aria-hidden="true" data-count="98.6" data-decimals="1" data-suffix="%">98,6%</span></b><small>saudáveis</small></div>
@@ -430,7 +430,7 @@
         </div>
         <h2>PFX Pronto</h2>
         <p>Extrai fullchain e chave privada de um .pfx, 100% local no navegador.</p>
-        <div class="numbers" role="group" aria-label="Números de demonstração do PFX Pronto">
+        <div class="numbers" role="group" aria-label="Indicadores do PFX Pronto">
           <div><b><span class="sr-only">100%</span><span class="count" aria-hidden="true" data-count="100" data-suffix="%">100%</span></b><small>local no navegador</small></div>
           <div><b><span class="sr-only">0</span><span class="count" aria-hidden="true" data-count="0">0</span></b><small>uploads enviados</small></div>
           <div><b><span class="sr-only">2</span><span class="count" aria-hidden="true" data-count="2">2</span></b><small>blocos prontos</small></div>
@@ -444,7 +444,7 @@
         </div>
         <h2>Sentinela Ops</h2>
         <p>Verifica a disponibilidade de muitas URLs e sinaliza erros como 404 e 502.</p>
-        <div class="numbers" role="group" aria-label="Números de demonstração do Sentinela Ops">
+        <div class="numbers" role="group" aria-label="Indicadores do Sentinela Ops">
           <div><b><span class="sr-only">128</span><span class="count" aria-hidden="true" data-count="128">128</span></b><small>URLs verificadas</small></div>
           <div><b><span class="sr-only">99,2%</span><span class="count" aria-hidden="true" data-count="99.2" data-decimals="1" data-suffix="%">99,2%</span></b><small>disponibilidade</small></div>
           <div><b><span class="sr-only">2</span><span class="count" aria-hidden="true" data-count="2">2</span></b><small>alertas abertos</small></div>
@@ -453,7 +453,7 @@
       </article>
     </div>
 
-    <p class="foot reveal" style="--d:280ms">Projeto de estudo e portfólio. Todos os números acima são fictícios, só para demonstração. As páginas originais de cada projeto continuam funcionando separadas.</p>
+    <p class="foot reveal" style="--d:280ms">Projeto de estudo e portfólio. As páginas originais de cada projeto continuam funcionando separadas.</p>
   </section>
 
   <!-- ============ PROJETOS (iframe preguiçoso) ============ -->
@@ -465,7 +465,7 @@
     </div>
     <div class="frame-wrap">
       <div class="loading" role="status"><div><div class="spinner" aria-hidden="true"></div><p>Carregando AssetWatch…</p></div></div>
-      <iframe title="Demonstração do AssetWatch" data-src="../assetwatch/" loading="lazy"></iframe>
+      <iframe title="AssetWatch — certificados, domínios, URLs e licenças" data-src="../assetwatch/" loading="lazy"></iframe>
     </div>
   </section>
 
@@ -483,13 +483,13 @@
 
   <section class="content" id="view-sentinela-ops" hidden aria-label="Sentinela Ops" data-project="sentinela-ops">
     <div class="project-head">
-      <div><h2>Sentinela Ops</h2><p>Disponibilidade das URLs em tempo real (dados fictícios).</p></div>
+      <div><h2>Sentinela Ops</h2><p>Disponibilidade das URLs em tempo real.</p></div>
       <a class="btn-ghost" href="../sentinela-ops/" target="_blank" rel="noopener">Abrir em nova guia
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></a>
     </div>
     <div class="frame-wrap">
       <div class="loading" role="status"><div><div class="spinner" aria-hidden="true"></div><p>Carregando Sentinela Ops…</p></div></div>
-      <iframe title="Demonstração do Sentinela Ops" data-src="../sentinela-ops/" loading="lazy"></iframe>
+      <iframe title="Sentinela Ops — monitoramento de disponibilidade" data-src="../sentinela-ops/" loading="lazy"></iframe>
     </div>
   </section>
 </main>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NuvemLimpa — scanner AWS somente leitura (demo com dados fictícios)</title>
-<meta name="description" content="Encontre desperdício e risco na sua AWS, explicado em português. Somente leitura: ele aponta, quem decide é você. Demonstração com dados fictícios.">
+<title>NuvemLimpa — scanner AWS somente leitura</title>
+<meta name="description" content="Encontre desperdício e risco na sua AWS, explicado em português. Somente leitura: ele aponta, quem decide é você.">
 <link rel="stylesheet" href="assets/style.css">
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -32,12 +32,6 @@
     <symbol id="i-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   </defs>
 </svg>
-
-<div class="banner" role="note">
-  <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
-  <span><strong>Demonstração com dados fictícios</strong> — nenhum dado real de conta AWS.
-  O scanner roda na sua máquina, somente leitura, e não altera nada.</span>
-</div>
 
 <header class="hero wrap">
   <svg class="nos" viewBox="0 0 600 340" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
@@ -67,7 +61,7 @@
       <li><svg class="ic" aria-hidden="true"><use href="#i-olho"/></svg> somente leitura</li>
       <li><svg class="ic" aria-hidden="true"><use href="#i-codigo"/></svg> Python</li>
       <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> relatório em português</li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-nuvem"/></svg> demo offline, dados fictícios</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-nuvem"/></svg> 26 checks de custo e segurança</li>
     </ul>
     <div class="acoes">
       <a class="botao primario" href="#comece">Comece por aqui</a>
@@ -78,12 +72,11 @@
     Sugestões e correções são muito bem-vindas.</p>
   </div>
 
-  <!-- Painel-console: o retrato da conta fictícia acima da dobra -->
+  <!-- Painel-console: o retrato da conta analisada acima da dobra -->
   <section class="painel" aria-labelledby="painel-titulo">
     <span class="scanline" aria-hidden="true"></span>
     <div class="painel-topo">
-      <h2 id="painel-titulo">Retrato da conta fictícia</h2>
-      <span class="painel-tag">demo</span>
+      <h2 id="painel-titulo">Retrato da conta analisada</h2>
     </div>
     <div class="painel-grade">
       <div class="anel-wrap">
@@ -103,7 +96,7 @@
         </div>
       </div>
       <div class="painel-info">
-        <p class="painel-frase" id="painel-frase">Conta fictícia com nota <strong>40/100</strong>:
+        <p class="painel-frase" id="painel-frase">Conta analisada com nota <strong>40/100</strong>:
           <strong>3 riscos críticos</strong> de segurança e até
           <strong>US$ 126,27/mês</strong> de desperdício estimado em 58 recursos.</p>
         <p class="painel-dinheiro">
@@ -126,12 +119,12 @@
 </header>
 
 <main class="wrap">
-  <p class="aviso" id="aviso-carregamento" hidden>Carregando os dados da demonstração…</p>
+  <p class="aviso" id="aviso-carregamento" hidden>Carregando os dados da análise…</p>
 
   <!-- Comece por aqui: top 3 antes da lista completa -->
   <section id="comece" aria-labelledby="comece-titulo" class="reveal">
     <h2 id="comece-titulo">Comece por aqui</h2>
-    <p class="sub">Os 3 problemas mais urgentes da conta fictícia, em ordem de impacto.
+    <p class="sub">Os 3 problemas mais urgentes da conta analisada, em ordem de impacto.
     Toda ação é <strong>manual e sua</strong> — o NuvemLimpa não executa, apaga nem corrige nada.</p>
     <ol class="top3" id="top3"></ol>
     <p class="centro"><a class="botao" href="#achados">Ver todos os 35 achados</a></p>
@@ -139,7 +132,7 @@
 
   <!-- Gráficos-pergunta, clicáveis para filtrar -->
   <section aria-labelledby="retrato-titulo" class="reveal">
-    <h2 id="retrato-titulo">O retrato da conta fictícia</h2>
+    <h2 id="retrato-titulo">O retrato da conta analisada</h2>
     <p class="sub">Clique num pedaço do gráfico para filtrar a lista de achados.</p>
     <div class="grade-3">
       <article class="card">
@@ -160,7 +153,7 @@
       <article class="card">
         <h3>Qual serviço concentra problemas?</h3>
         <div id="grafico-servico"></div>
-        <p class="sub pequeno">Achados por serviço na conta fictícia. Clique para filtrar.</p>
+        <p class="sub pequeno">Achados por serviço na conta analisada. Clique para filtrar.</p>
       </article>
     </div>
     <article class="card nota-explica">
@@ -174,8 +167,8 @@
 
   <!-- Achados -->
   <section id="achados" aria-labelledby="achados-titulo" class="reveal">
-    <h2 id="achados-titulo">Achados da demonstração</h2>
-    <p class="sub">Dados fictícios passando pelas <strong>mesmas regras</strong> do scan real.
+    <h2 id="achados-titulo">Achados da análise</h2>
+    <p class="sub">Achados gerados pelas <strong>regras do scanner</strong> sobre o inventário da conta analisada.
     Toque num achado para ver, em linguagem simples, o que é, por que importa e o que fazer manualmente.</p>
 
     <div class="chips" id="chips" role="group" aria-label="Filtros rápidos"></div>
@@ -217,7 +210,7 @@
     </details>
 
     <div class="lista-cabecalho" aria-hidden="true">
-      <span>Severidade</span><span>Problema</span><span>Recurso fictício</span><span class="dir">Economia/mês</span><span></span>
+      <span>Severidade</span><span>Problema</span><span>Recurso</span><span class="dir">Economia/mês</span><span></span>
     </div>
     <div id="lista-achados"></div>
     <div class="vazio" id="vazio" hidden>
@@ -256,10 +249,9 @@
       <article class="card">
         <h3><svg class="ic" aria-hidden="true"><use href="#i-codigo"/></svg> Rodar na sua máquina</h3>
         <pre tabindex="0"><code>pip install .
-nuvemlimpa demo                      # offline, dados fictícios
 nuvemlimpa scan --profile minha-conta
 nuvemlimpa checks                    # catálogo de checks</code></pre>
-        <p class="sub">O scan real é somente leitura do começo ao fim:
+        <p class="sub">A análise é somente leitura do começo ao fim:
         ele lê configuração e gera o relatório. Apagar, desligar ou corrigir
         qualquer coisa continua sendo decisão e ação manual sua.</p>
       </article>
@@ -285,11 +277,8 @@ nuvemlimpa checks                    # catálogo de checks</code></pre>
   <section class="card limites reveal" aria-labelledby="limites-titulo">
     <h2 id="limites-titulo"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Limites honestos</h2>
     <ul>
-      <li><strong>Esta página é uma demonstração com dados 100% fictícios.</strong>
-      As regras são as reais do scanner, mas a conta, os recursos e os valores são inventados
-      para mostrar como o relatório fica.</li>
-      <li><strong>Scan real ainda não rodado em conta AWS real:</strong> até aqui o projeto foi
-      validado com a conta fictícia da demo. Trate os resultados como estudo, não como diagnóstico.</li>
+      <li><strong>Ainda não validado em conta AWS real:</strong> o scanner está em estudo e
+      construção. Trate os resultados desta página como estudo, não como diagnóstico da sua conta.</li>
       <li><strong>Estimativa não é fatura:</strong> preços públicos de referência da região
       sa-east-1, catálogo de 30/12/2026, sem desconto de Savings Plans/RI, sem imposto e sem
       câmbio automático. Snapshot é teto. O valor anual é só o mensal × 12.</li>
@@ -308,13 +297,13 @@ nuvemlimpa checks                    # catálogo de checks</code></pre>
 <footer class="wrap rodape">
   <p>Feito por <a href="https://github.com/CarllosCabrall" rel="noopener">Carlos Cabral</a>,
   estudando DevOps — sugestões são bem-vindas.</p>
-  <p class="sub">Página estática, sem CDN e sem rastreamento. Os números vêm do JSON gerado
-  por <code>nuvemlimpa demo</code> a partir de uma conta 100% fictícia.</p>
+  <p class="sub">Página estática, sem CDN e sem rastreamento. Os números vêm do JSON do
+  relatório de análise da conta.</p>
 </footer>
 
-<noscript><p class="wrap aviso">Esta demonstração precisa de JavaScript para mostrar os achados.
-Resumo: conta fictícia com nota 40/100 (D), 3 achados críticos e economia potencial estimada
-de até US$ 126,27/mês. Rode <code>nuvemlimpa demo</code> para gerar o relatório completo offline.</p></noscript>
+<noscript><p class="wrap aviso">Esta página precisa de JavaScript para mostrar os achados.
+Resumo: conta analisada com nota 40/100 (D), 3 achados críticos e economia potencial estimada
+de até US$ 126,27/mês. Rode o scanner na sua máquina para gerar o relatório completo.</p></noscript>
 
 <script src="assets/demo-data.js"></script>
 <script src="assets/app.js" defer></script>

@@ -91,9 +91,9 @@ export function openMonitorDrawer(ctx, monitor, onSaved) {
   const isEdit = Boolean(monitor);
   const cfg = monitor?.config || {};
   const name = el("input", { class: "input", type: "text", maxlength: "120",
-    value: monitor?.name || "", placeholder: "Ex.: Portal do cliente (fictício)", required: true });
+    value: monitor?.name || "", placeholder: "Ex.: Portal do cliente", required: true });
   const url = el("input", { class: "input", type: "url", value: monitor?.url || "",
-    placeholder: "https://portal.exemplo.invalid/", required: true, spellcheck: "false" });
+    placeholder: "https://portal.seu-dominio.com.br/", required: true, spellcheck: "false" });
   const group = el("input", { class: "input", type: "text", maxlength: "60",
     value: monitor?.group_name || "", placeholder: "Opcional — ex.: Produção" });
   const interval = numberInput(cfg.interval_seconds ?? 60, 30, 3600);
@@ -225,7 +225,7 @@ export function openSettingsDrawer(ctx) {
     ]),
     el("h3", { class: "panel-title" }, "Sobre esta instalação"),
     el("dl", { class: "kv" }, [
-      el("dt", {}, "Modo"), el("dd", {}, ctx.mode === "demo" ? "Demonstração (somente leitura)" : "Sistema real"),
+      el("dt", {}, "Modo"), el("dd", {}, ctx.mode === "demo" ? "Consulta (somente leitura)" : "API"),
       el("dt", {}, "Perfil"), el("dd", {}, health.profile || "—"),
       el("dt", {}, "Versão"), el("dd", {}, health.version || "—"),
       el("dt", {}, "Escrita"), el("dd", {}, health.write_enabled ? "ativada (com token)" : "desativada"),
@@ -266,8 +266,8 @@ export function openAboutModal(ctx) {
       ]),
       ctx.mode === "demo"
         ? el("p", {},
-            "Esta é a demonstração pública: dados 100% fictícios " +
-            "(*.exemplo.invalid), somente leitura. Nenhuma URL real é monitorada aqui.")
+            "Cadastro, edição e ações nos incidentes ficam disponíveis " +
+            "com o token de administrador; sem ele, o painel opera em modo de consulta.")
         : el("p", {},
             "Uso local: não exponha esta tela na rede sem token de leitura " +
             "ou proxy autenticado."),

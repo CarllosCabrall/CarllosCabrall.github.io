@@ -95,17 +95,6 @@ async function refreshHealth() {
 
 function renderBanner() {
   const banners = [];
-  if (ds.mode === "demo") {
-    banners.push(el("div", { class: "banner", role: "note" }, [
-      el("strong", {}, "Demonstração —"),
-      " dados fictícios (*.exemplo.invalid), somente leitura. Nenhuma URL real é monitorada aqui.",
-      el("span", { class: "spacer" }),
-      el("button", {
-        class: "btn btn-ghost btn-sm", type: "button",
-        onclick: () => openAboutModal(ctx),
-      }, "Sobre e limites"),
-    ]));
-  }
   if (ctx.health?.allow_private_targets) {
     banners.push(el("div", { class: "banner banner-error", role: "alert" }, [
       el("strong", {}, "Atenção:"),

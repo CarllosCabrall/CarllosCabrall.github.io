@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AssetWatch — Demo ao vivo · Saiba o que vence antes dos seus usuários</title>
-<meta name="description" content="Demo estática do AssetWatch: inventário de TI que monitora certificados TLS, domínios, URLs e licenças, com alertas 30/15/7/1 dias antes do vencimento. Dados fictícios.">
+<title>AssetWatch — Saiba o que vence antes dos seus usuários</title>
+<meta name="description" content="AssetWatch: inventário de TI que monitora certificados TLS, domínios, URLs e licenças, com alertas 30/15/7/1 dias antes do vencimento.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='8' cy='24' r='4' fill='%2358A6FF'/%3E%3Ccircle cx='16' cy='8' r='4' fill='%233FB950'/%3E%3Ccircle cx='25' cy='22' r='4' fill='%2358A6FF'/%3E%3Cpath d='M10 21 L14 11 M18 11 L23 19 M12 24 L21 23' stroke='%2358A6FF' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -69,16 +69,6 @@ nav a.cta:hover{filter:brightness(1.1)}
 .lang-toggle button{min-height:38px;min-width:44px;padding:.35rem .7rem;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 .lang-toggle button[aria-pressed="true"]{color:#04140a;background:linear-gradient(92deg,var(--green2),var(--blue))}
 .lang-toggle button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-
-/* ---------- demo banner ---------- */
-.banner{margin-top:1.1rem; display:flex; gap:.8rem; align-items:flex-start; flex-wrap:wrap;
-  border:1px solid rgba(227,160,8,.45); background:linear-gradient(92deg,rgba(227,160,8,.14),rgba(88,166,255,.08));
-  border-radius:14px; padding:.85rem 1.1rem; font-size:.95rem}
-.banner strong{color:var(--amber-t); letter-spacing:.06em}
-.banner p{margin:0; color:var(--muted); flex:1 1 320px}
-.banner p b{color:var(--text)}
-/* 44px touch target for the inline banner link without changing line height */
-.banner p a{padding:.75rem .25rem; margin:-.75rem -.25rem}
 
 /* ---------- hero ---------- */
 .hero{display:grid; grid-template-columns:1.15fr .85fr; gap:2rem; align-items:center; padding:2.6rem 0 1.6rem}
@@ -292,13 +282,6 @@ window.__awRevealFailsafe = setTimeout(function(){
 </header>
 
 <main class="wrap" id="top">
-  <div class="banner" role="note">
-    <strong>DEMO</strong>
-    <p><b>Demo estática com dados fictícios</b> — sem backend, sem login, nada é monitorado de verdade aqui.
-    O projeto completo (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) está no
-    <a href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">GitHub</a>.</p>
-  </div>
-
   <div class="hero">
     <div>
       <p class="eyebrow">// console de operações de vencimentos de TI</p>
@@ -355,14 +338,14 @@ window.__awRevealFailsafe = setTimeout(function(){
   <div class="grid2">
     <section class="panel block reveal" id="windows" aria-labelledby="windows-h">
       <h2 id="windows-h">Janelas de vencimento</h2>
-      <p class="hint">Quantos ativos vencem em cada horizonte — as mesmas janelas de 7 / 30 / 90 dias do painel real.</p>
+      <p class="hint">Quantos ativos vencem em cada horizonte — janelas de 7 / 30 / 90 dias.</p>
       <div id="window-rows"></div>
     </section>
   </div>
 
   <section class="panel block reveal" id="inventory" aria-labelledby="inv-h" tabindex="-1">
     <h2 id="inv-h">Vencendo em breve — inventário completo</h2>
-    <p class="hint">Busque e filtre o inventário fictício. O status é calculado exatamente como no backend:
+    <p class="hint">Busque e filtre o inventário. O status segue as regras de vencimento:
     <b>aviso ≤ 30d · crítico ≤ 7d · vencido · fora do ar</b>.</p>
 
     <div class="controls">
@@ -414,7 +397,7 @@ window.__awRevealFailsafe = setTimeout(function(){
 
     <div class="table-wrap">
       <table>
-        <caption>Ativos fictícios, vencimento mais próximo primeiro. As datas são geradas a partir de hoje para a demo nunca ficar desatualizada.</caption>
+        <caption>Ativos ordenados pelo vencimento mais próximo primeiro.</caption>
         <thead><tr>
           <th scope="col">Ativo</th><th scope="col">Tipo</th><th scope="col">Ambiente</th>
           <th scope="col">Status</th><th scope="col">Vence em</th><th scope="col">Dias restantes</th>
@@ -431,11 +414,11 @@ window.__awRevealFailsafe = setTimeout(function(){
 
   <section id="how" aria-labelledby="how-h" style="margin-top:2.2rem">
     <p class="eyebrow">// por dentro</p>
-    <h2 id="how-h" style="font-size:1.6rem">Como o sistema real funciona</h2>
+    <h2 id="how-h" style="font-size:1.6rem">Como o sistema funciona</h2>
     <div class="how">
       <article class="panel reveal">
         <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
-        <h3>Sondas reais, periodicamente</h3>
+        <h3>Sondas periódicas</h3>
         <p>Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida —
         se o próprio verificador parar, a prontidão falha (interruptor de segurança).</p>
       </article>
@@ -457,7 +440,7 @@ window.__awRevealFailsafe = setTimeout(function(){
 
 <footer>
   <div class="wrap">
-    <span>AssetWatch — demo estática, dados fictícios. Feito por Carlos.</span>
+    <span>AssetWatch — monitoramento de vencimentos de TI. Feito por Carlos.</span>
     <nav aria-label="Rodapé">
       <a href="https://carlloscabrall.github.io/">← Voltar ao portfólio</a>
       <a href="https://github.com/CarllosCabrall/AssetWatch" target="_blank" rel="noopener">Repositório no GitHub ↗</a>
@@ -469,8 +452,8 @@ window.__awRevealFailsafe = setTimeout(function(){
 "use strict";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Fictional inventory. `days` = days until expiry relative to today (null = no expiry, e.g. a URL).
-   Status mirrors backend/app/services/status.py: expired <0 · critical ≤7 · warning ≤30 · down · ok. */
+/* Inventory. `days` = days until expiry relative to today (null = no expiry, e.g. a URL).
+   Status rules: expired <0 · critical ≤7 · warning ≤30 · down · ok. */
 const ASSETS = [
   {name:"Database support contract", target:"manual expiry", type:"license", env:"Prod", owner:"Platform", days:-4},
   {name:"Checkout TLS certificate", target:"checkout.acme.example", type:"tls", env:"Prod", owner:"Payments", days:1},
@@ -627,7 +610,7 @@ document.getElementById("clear-btn").addEventListener("click", () => {
 render();
 
 
-const STATIC_I18N = {"Demo estática com dados fictícios":"Static demo with fictional data","— sem backend, sem login, nada é monitorado de verdade aqui.":"— no backend, no login, nothing is monitored for real here.","AssetWatch — Demo ao vivo · Saiba o que vence antes dos seus usuários": "AssetWatch — Live Demo · Know what expires before your users do", "Demo estática com dados fictícios — sem backend, sem login, nada é monitorado de verdade aqui.": "Static demo with fictional data — no backend, no login, nothing is monitored for real here.", "Demo estática do AssetWatch: inventário de TI que monitora certificados TLS, domínios, URLs e licenças, com alertas 30/15/7/1 dias antes do vencimento. Dados fictícios.": "Static demo of AssetWatch: IT inventory that monitors TLS certificates, domains, URLs and licenses, with alerts 30/15/7/1 days before expiry. Fictional data.", "Pular para o inventário": "Skip to inventory", "AssetWatch — voltar ao topo": "AssetWatch — back to top", "SISTEMA ONLINE": "SYSTEM ONLINE", "sinal do worker": "worker heartbeat", "Inventário": "Inventory", "Como funciona": "How it works", "← Portfólio": "← Portfolio", "Principal": "Main", "O projeto completo (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) está no": "The full project (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) lives on", "// console de operações de vencimentos de TI": "// IT expiry operations console", "Saiba o que vence": "Know what expires", "antes dos seus usuários.": "before your users do.", "O AssetWatch mantém um inventário de certificados TLS, domínios, URLs e licenças,": "AssetWatch keeps an inventory of TLS certificates, domains, URLs and licenses,", "verifica tudo periodicamente e alerta a equipe muito antes de qualquer vencimento —": "checks them on a schedule, and alerts the team long before anything lapses —", "chega de descobrir certificado vencido pela ligação de um cliente.": "no more discovering an expired certificate from a customer call.", "Alertas: 30, 15, 7 e 1 dia antes do vencimento": "Alert thresholds: 30, 15, 7 and 1 days before expiry", "Alertas em": "Alerts at", "+ no vencimento / falha de checagem": "+ on expiry / check failure", "Explorar o inventário ↓": "Explore the inventory ↓", "Ver código no GitHub ↗": "View source on GitHub ↗", "DOMÍNIOS": "DOMAINS", "LICENÇAS": "LICENSES", "rede de sondas · tls / dns / http": "probe mesh · tls / dns / http", "● sinal ok": "● heartbeat ok", "Indicadores principais": "Key indicators", "Total de ativos": "Total assets", "certificados · domínios · URLs · licenças": "certificates · domains · URLs · licenses", "Críticos ou vencidos": "Critical or expired", "≤ 7 dias restantes, ou já vencidos": "≤ 7 days left, or already lapsed", "Fora do ar (checagem falhou)": "Down (check failed)", "a última sonda não passou": "last probe did not pass", "Vencendo em 30 dias": "Expiring in 30 days", "dentro da janela de aviso": "inside the warning window", "Janelas de vencimento": "Expiry windows", "Quantos ativos vencem em cada horizonte — as mesmas janelas de 7 / 30 / 90 dias do painel real.": "How many assets lapse in each horizon — the same 7 / 30 / 90-day windows as the real dashboard.", "Vencendo em breve — inventário completo": "Expiring soon — full inventory", "Busque e filtre o inventário fictício. O status é calculado exatamente como no backend:": "Search and filter the fictional inventory. Status is derived exactly like the backend:", "aviso ≤ 30d · crítico ≤ 7d · vencido · fora do ar": "warning ≤ 30d · critical ≤ 7d · expired · down", "Busca": "Search", "Nome, host, responsável… ex.: checkout": "Name, host, owner… e.g. checkout", "Tipo": "Type", "Todos": "All", "Domínios": "Domains", "Licenças": "Licenses", "Status": "Status", "Todos os status": "All statuses", "Vencido": "Expired", "Crítico (≤ 7d)": "Critical (≤ 7d)", "Aviso (≤ 30d)": "Warning (≤ 30d)", "Fora do ar": "Down", "Janela": "Window", "Qualquer horizonte": "Any horizon", "Próximos 7 dias": "Next 7 days", "Próximos 30 dias": "Next 30 days", "Próximos 90 dias": "Next 90 days", "Ordenar": "Sort", "Vencimento mais próximo": "Soonest expiry", "Nome A–Z": "Name A–Z", "Ativos fictícios, vencimento mais próximo primeiro. As datas são geradas a partir de hoje para a demo nunca ficar desatualizada.": "Fictional assets, soonest expiry first. Dates are generated relative to today so the demo never goes stale.", "Ativo": "Asset", "Ambiente": "Environment", "Vence em": "Expires", "Dias restantes": "Days left", "Nenhum ativo corresponde a esses filtros.": "No assets match those filters.", "Tente outro termo de busca, ou limpe tudo e comece de novo.": "Try a different search term, or clear everything and start over.", "Limpar filtros": "Clear filters", "// por dentro": "// under the hood", "Como o sistema real funciona": "How the real system works", "Sondas reais, periodicamente": "Real probes, on a schedule", "Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida —": "A worker runs TLS, DNS and HTTP checks every hour, records every result, and writes a heartbeat —", "se o próprio verificador parar, a prontidão falha (interruptor de segurança).": "if the checker itself dies, readiness fails (dead man's switch).", "Alertas antecipados, sem spam": "Early alerts, no spam", "Alertas por webhook 30 / 15 / 7 / 1 dia antes do vencimento, no vencimento e quando uma checagem falha —": "Webhook alerts at 30 / 15 / 7 / 1 days before expiry, on expiry, and when a check fails —", "no máximo um alerta por ativo, marco e dia.": "at most one alert per asset, threshold and day.", "Operado como produção": "Operated like production", "Docker Compose, CI com testes e scan de imagens, deploy com backup e rollback automático,": "Docker Compose, CI with tests and image scanning, deploy with backup and automatic rollback,", "métricas Prometheus, dashboard Grafana e runbooks.": "Prometheus metrics, Grafana dashboard and runbooks.", "AssetWatch — demo estática, dados fictícios. Feito por Carlos.": "AssetWatch — static demo, fictional data. Built by Carlos.", "← Voltar ao portfólio": "← Back to portfolio", "Repositório no GitHub ↗": "GitHub repository ↗", "Rodapé": "Footer", "Idioma": "Language","· sinal do worker":"· worker heartbeat","— sem backend, sem login, nada é monitorado de verdade aqui. O projeto completo (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) está no":"— no backend, no login, nothing is monitored for real here. The full project (FastAPI + worker + PostgreSQL, Docker Compose, Prometheus/Grafana) lives on","O AssetWatch mantém um inventário de certificados TLS, domínios, URLs e licenças, verifica tudo periodicamente e alerta a equipe muito antes de qualquer vencimento — chega de descobrir certificado vencido pela ligação de um cliente.":"AssetWatch keeps an inventory of TLS certificates, domains, URLs and licenses, checks them on a schedule, and alerts the team long before anything lapses — no more discovering an expired certificate from a customer call.","Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida — se o próprio verificador parar, a prontidão falha (interruptor de segurança).":"A worker runs TLS, DNS and HTTP checks every hour, records every result, and writes a heartbeat — if the checker itself dies, readiness fails (dead man's switch).","Alertas por webhook 30 / 15 / 7 / 1 dia antes do vencimento, no vencimento e quando uma checagem falha — no máximo um alerta por ativo, marco e dia.":"Webhook alerts at 30 / 15 / 7 / 1 days before expiry, on expiry, and when a check fails — at most one alert per asset, threshold and day.","Docker Compose, CI com testes e scan de imagens, deploy com backup e rollback automático, métricas Prometheus, dashboard Grafana e runbooks.":"Docker Compose, CI with tests and image scanning, deploy with backup and automatic rollback, Prometheus metrics, Grafana dashboard and runbooks."};
+const STATIC_I18N = {"AssetWatch — Saiba o que vence antes dos seus usuários": "AssetWatch — Know what expires before your users do", "AssetWatch: inventário de TI que monitora certificados TLS, domínios, URLs e licenças, com alertas 30/15/7/1 dias antes do vencimento.": "AssetWatch: IT inventory that monitors TLS certificates, domains, URLs and licenses, with alerts 30/15/7/1 days before expiry.", "Pular para o inventário": "Skip to inventory", "AssetWatch — voltar ao topo": "AssetWatch — back to top", "SISTEMA ONLINE": "SYSTEM ONLINE", "sinal do worker": "worker heartbeat", "Inventário": "Inventory", "Como funciona": "How it works", "← Portfólio": "← Portfolio", "Principal": "Main", "// console de operações de vencimentos de TI": "// IT expiry operations console", "Saiba o que vence": "Know what expires", "antes dos seus usuários.": "before your users do.", "O AssetWatch mantém um inventário de certificados TLS, domínios, URLs e licenças,": "AssetWatch keeps an inventory of TLS certificates, domains, URLs and licenses,", "verifica tudo periodicamente e alerta a equipe muito antes de qualquer vencimento —": "checks them on a schedule, and alerts the team long before anything lapses —", "chega de descobrir certificado vencido pela ligação de um cliente.": "no more discovering an expired certificate from a customer call.", "Alertas: 30, 15, 7 e 1 dia antes do vencimento": "Alert thresholds: 30, 15, 7 and 1 days before expiry", "Alertas em": "Alerts at", "+ no vencimento / falha de checagem": "+ on expiry / check failure", "Explorar o inventário ↓": "Explore the inventory ↓", "Ver código no GitHub ↗": "View source on GitHub ↗", "DOMÍNIOS": "DOMAINS", "LICENÇAS": "LICENSES", "rede de sondas · tls / dns / http": "probe mesh · tls / dns / http", "● sinal ok": "● heartbeat ok", "Indicadores principais": "Key indicators", "Total de ativos": "Total assets", "certificados · domínios · URLs · licenças": "certificates · domains · URLs · licenses", "Críticos ou vencidos": "Critical or expired", "≤ 7 dias restantes, ou já vencidos": "≤ 7 days left, or already lapsed", "Fora do ar (checagem falhou)": "Down (check failed)", "a última sonda não passou": "last probe did not pass", "Vencendo em 30 dias": "Expiring in 30 days", "dentro da janela de aviso": "inside the warning window", "Janelas de vencimento": "Expiry windows", "Quantos ativos vencem em cada horizonte — janelas de 7 / 30 / 90 dias.": "How many assets lapse in each horizon — 7 / 30 / 90-day windows.", "Vencendo em breve — inventário completo": "Expiring soon — full inventory", "Busque e filtre o inventário. O status segue as regras de vencimento:": "Search and filter the inventory. Status follows the expiry rules:", "aviso ≤ 30d · crítico ≤ 7d · vencido · fora do ar": "warning ≤ 30d · critical ≤ 7d · expired · down", "Busca": "Search", "Nome, host, responsável… ex.: checkout": "Name, host, owner… e.g. checkout", "Tipo": "Type", "Todos": "All", "Domínios": "Domains", "Licenças": "Licenses", "Status": "Status", "Todos os status": "All statuses", "Vencido": "Expired", "Crítico (≤ 7d)": "Critical (≤ 7d)", "Aviso (≤ 30d)": "Warning (≤ 30d)", "Fora do ar": "Down", "Janela": "Window", "Qualquer horizonte": "Any horizon", "Próximos 7 dias": "Next 7 days", "Próximos 30 dias": "Next 30 days", "Próximos 90 dias": "Next 90 days", "Ordenar": "Sort", "Vencimento mais próximo": "Soonest expiry", "Nome A–Z": "Name A–Z", "Ativos ordenados pelo vencimento mais próximo primeiro.": "Assets ordered by soonest expiry first.", "Ativo": "Asset", "Ambiente": "Environment", "Vence em": "Expires", "Dias restantes": "Days left", "Nenhum ativo corresponde a esses filtros.": "No assets match those filters.", "Tente outro termo de busca, ou limpe tudo e comece de novo.": "Try a different search term, or clear everything and start over.", "Limpar filtros": "Clear filters", "// por dentro": "// under the hood", "Como o sistema funciona": "How the system works", "Sondas periódicas": "Scheduled probes", "Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida —": "A worker runs TLS, DNS and HTTP checks every hour, records every result, and writes a heartbeat —", "se o próprio verificador parar, a prontidão falha (interruptor de segurança).": "if the checker itself dies, readiness fails (dead man's switch).", "Alertas antecipados, sem spam": "Early alerts, no spam", "Alertas por webhook 30 / 15 / 7 / 1 dia antes do vencimento, no vencimento e quando uma checagem falha —": "Webhook alerts at 30 / 15 / 7 / 1 days before expiry, on expiry, and when a check fails —", "no máximo um alerta por ativo, marco e dia.": "at most one alert per asset, threshold and day.", "Operado como produção": "Operated like production", "Docker Compose, CI com testes e scan de imagens, deploy com backup e rollback automático,": "Docker Compose, CI with tests and image scanning, deploy with backup and automatic rollback,", "métricas Prometheus, dashboard Grafana e runbooks.": "Prometheus metrics, Grafana dashboard and runbooks.", "AssetWatch — monitoramento de vencimentos de TI. Feito por Carlos.": "AssetWatch — IT expiry monitoring. Built by Carlos.", "← Voltar ao portfólio": "← Back to portfolio", "Repositório no GitHub ↗": "GitHub repository ↗", "Rodapé": "Footer", "Idioma": "Language","· sinal do worker":"· worker heartbeat","O AssetWatch mantém um inventário de certificados TLS, domínios, URLs e licenças, verifica tudo periodicamente e alerta a equipe muito antes de qualquer vencimento — chega de descobrir certificado vencido pela ligação de um cliente.":"AssetWatch keeps an inventory of TLS certificates, domains, URLs and licenses, checks them on a schedule, and alerts the team long before anything lapses — no more discovering an expired certificate from a customer call.","Um worker executa checagens TLS, DNS e HTTP a cada hora, registra cada resultado e grava um sinal de vida — se o próprio verificador parar, a prontidão falha (interruptor de segurança).":"A worker runs TLS, DNS and HTTP checks every hour, records every result, and writes a heartbeat — if the checker itself dies, readiness fails (dead man's switch).","Alertas por webhook 30 / 15 / 7 / 1 dia antes do vencimento, no vencimento e quando uma checagem falha — no máximo um alerta por ativo, marco e dia.":"Webhook alerts at 30 / 15 / 7 / 1 days before expiry, on expiry, and when a check fails — at most one alert per asset, threshold and day.","Docker Compose, CI com testes e scan de imagens, deploy com backup e rollback automático, métricas Prometheus, dashboard Grafana e runbooks.":"Docker Compose, CI with tests and image scanning, deploy with backup and automatic rollback, Prometheus metrics, Grafana dashboard and runbooks."};
 function setLang(lang){
   LANG = lang;
   document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";

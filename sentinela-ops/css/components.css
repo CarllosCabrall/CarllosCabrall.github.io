@@ -144,8 +144,6 @@ input.input::placeholder, textarea.input::placeholder { color: var(--text-muted)
 }
 @media (min-width: 1632px) { .banner { margin-left: auto; margin-right: auto; } }
 .banner-error { border-color: var(--bad-solid); background: var(--bad-bg); }
-.banner-info { border-color: var(--accent); background: rgba(87,148,242,.1); }
-.banner .spacer { flex: 1; }
 
 /* ---------- Painéis ---------- */
 .panel {

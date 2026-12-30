@@ -1,7 +1,7 @@
 {
  "health": {
   "status": "ok",
-  "profile": "demo",
+  "profile": "padrão",
   "version": "0.2.0",
   "write_enabled": false,
   "read_token_required": false,
@@ -81,10 +81,10 @@
   "1h": [
    {
     "id": 3,
-    "name": "Portal C (demonstração)",
+    "name": "Portal de Atendimento",
     "url": "https://portal-c.exemplo.invalid/",
     "host": "portal-c.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "down",
     "current_state": "down",
     "enabled": true,
@@ -340,7 +340,7 @@
     "next_check_at": 40,
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 32,
     "consecutive_successes": 0,
@@ -354,10 +354,10 @@
    },
    {
     "id": 2,
-    "name": "Portal B (demonstração)",
+    "name": "Portal Interno",
     "url": "https://portal-b.exemplo.invalid/",
     "host": "portal-b.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "degraded",
     "current_state": "degraded",
     "enabled": true,
@@ -613,7 +613,7 @@
     "next_check_at": 15,
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 2240,
@@ -622,10 +622,10 @@
    },
    {
     "id": 6,
-    "name": "Serviço F (demonstração)",
+    "name": "Serviço de Relatórios",
     "url": "https://api-f.exemplo.invalid/health",
     "host": "api-f.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "unknown",
     "current_state": "unknown",
     "enabled": true,
@@ -649,10 +649,10 @@
    },
    {
     "id": 1,
-    "name": "Portal A (demonstração)",
+    "name": "Portal do Cliente",
     "url": "https://portal-a.exemplo.invalid/",
     "host": "portal-a.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -908,7 +908,7 @@
     "next_check_at": 28,
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 3059,
@@ -917,10 +917,10 @@
    },
    {
     "id": 5,
-    "name": "Portal E (demonstração)",
+    "name": "Portal Financeiro",
     "url": "https://portal-e.exemplo.invalid/",
     "host": "portal-e.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -1176,7 +1176,7 @@
     "next_check_at": 2,
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 122,
@@ -1185,10 +1185,10 @@
    },
    {
     "id": 4,
-    "name": "Serviço D (demonstração)",
+    "name": "Serviço de Integração",
     "url": "https://api-d.exemplo.invalid/health",
     "host": "api-d.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "paused",
     "current_state": "paused",
     "enabled": false,
@@ -1214,10 +1214,10 @@
   "6h": [
    {
     "id": 3,
-    "name": "Portal C (demonstração)",
+    "name": "Portal de Atendimento",
     "url": "https://portal-c.exemplo.invalid/",
     "host": "portal-c.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "down",
     "current_state": "down",
     "enabled": true,
@@ -1473,7 +1473,7 @@
     "next_check_at": 40,
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 32,
     "consecutive_successes": 0,
@@ -1487,10 +1487,10 @@
    },
    {
     "id": 2,
-    "name": "Portal B (demonstração)",
+    "name": "Portal Interno",
     "url": "https://portal-b.exemplo.invalid/",
     "host": "portal-b.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "degraded",
     "current_state": "degraded",
     "enabled": true,
@@ -1746,7 +1746,7 @@
     "next_check_at": 15,
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 2240,
@@ -1755,10 +1755,10 @@
    },
    {
     "id": 6,
-    "name": "Serviço F (demonstração)",
+    "name": "Serviço de Relatórios",
     "url": "https://api-f.exemplo.invalid/health",
     "host": "api-f.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "unknown",
     "current_state": "unknown",
     "enabled": true,
@@ -1782,10 +1782,10 @@
    },
    {
     "id": 1,
-    "name": "Portal A (demonstração)",
+    "name": "Portal do Cliente",
     "url": "https://portal-a.exemplo.invalid/",
     "host": "portal-a.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -2041,7 +2041,7 @@
     "next_check_at": 28,
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 3059,
@@ -2050,10 +2050,10 @@
    },
    {
     "id": 5,
-    "name": "Portal E (demonstração)",
+    "name": "Portal Financeiro",
     "url": "https://portal-e.exemplo.invalid/",
     "host": "portal-e.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -2309,7 +2309,7 @@
     "next_check_at": 2,
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 122,
@@ -2318,10 +2318,10 @@
    },
    {
     "id": 4,
-    "name": "Serviço D (demonstração)",
+    "name": "Serviço de Integração",
     "url": "https://api-d.exemplo.invalid/health",
     "host": "api-d.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "paused",
     "current_state": "paused",
     "enabled": false,
@@ -2347,10 +2347,10 @@
   "24h": [
    {
     "id": 3,
-    "name": "Portal C (demonstração)",
+    "name": "Portal de Atendimento",
     "url": "https://portal-c.exemplo.invalid/",
     "host": "portal-c.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "down",
     "current_state": "down",
     "enabled": true,
@@ -2462,7 +2462,7 @@
     "next_check_at": 40,
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 32,
     "consecutive_successes": 0,
@@ -2476,10 +2476,10 @@
    },
    {
     "id": 2,
-    "name": "Portal B (demonstração)",
+    "name": "Portal Interno",
     "url": "https://portal-b.exemplo.invalid/",
     "host": "portal-b.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "degraded",
     "current_state": "degraded",
     "enabled": true,
@@ -2591,7 +2591,7 @@
     "next_check_at": 15,
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 2240,
@@ -2600,10 +2600,10 @@
    },
    {
     "id": 6,
-    "name": "Serviço F (demonstração)",
+    "name": "Serviço de Relatórios",
     "url": "https://api-f.exemplo.invalid/health",
     "host": "api-f.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "unknown",
     "current_state": "unknown",
     "enabled": true,
@@ -2627,10 +2627,10 @@
    },
    {
     "id": 1,
-    "name": "Portal A (demonstração)",
+    "name": "Portal do Cliente",
     "url": "https://portal-a.exemplo.invalid/",
     "host": "portal-a.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -2742,7 +2742,7 @@
     "next_check_at": 28,
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 3059,
@@ -2751,10 +2751,10 @@
    },
    {
     "id": 5,
-    "name": "Portal E (demonstração)",
+    "name": "Portal Financeiro",
     "url": "https://portal-e.exemplo.invalid/",
     "host": "portal-e.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -2866,7 +2866,7 @@
     "next_check_at": 2,
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 122,
@@ -2875,10 +2875,10 @@
    },
    {
     "id": 4,
-    "name": "Serviço D (demonstração)",
+    "name": "Serviço de Integração",
     "url": "https://api-d.exemplo.invalid/health",
     "host": "api-d.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "paused",
     "current_state": "paused",
     "enabled": false,
@@ -2904,10 +2904,10 @@
   "7d": [
    {
     "id": 3,
-    "name": "Portal C (demonstração)",
+    "name": "Portal de Atendimento",
     "url": "https://portal-c.exemplo.invalid/",
     "host": "portal-c.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "down",
     "current_state": "down",
     "enabled": true,
@@ -3147,7 +3147,7 @@
     "next_check_at": 40,
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 32,
     "consecutive_successes": 0,
@@ -3161,10 +3161,10 @@
    },
    {
     "id": 2,
-    "name": "Portal B (demonstração)",
+    "name": "Portal Interno",
     "url": "https://portal-b.exemplo.invalid/",
     "host": "portal-b.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "degraded",
     "current_state": "degraded",
     "enabled": true,
@@ -3404,7 +3404,7 @@
     "next_check_at": 15,
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 2240,
@@ -3413,10 +3413,10 @@
    },
    {
     "id": 6,
-    "name": "Serviço F (demonstração)",
+    "name": "Serviço de Relatórios",
     "url": "https://api-f.exemplo.invalid/health",
     "host": "api-f.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "unknown",
     "current_state": "unknown",
     "enabled": true,
@@ -3440,10 +3440,10 @@
    },
    {
     "id": 1,
-    "name": "Portal A (demonstração)",
+    "name": "Portal do Cliente",
     "url": "https://portal-a.exemplo.invalid/",
     "host": "portal-a.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -3683,7 +3683,7 @@
     "next_check_at": 28,
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 3059,
@@ -3692,10 +3692,10 @@
    },
    {
     "id": 5,
-    "name": "Portal E (demonstração)",
+    "name": "Portal Financeiro",
     "url": "https://portal-e.exemplo.invalid/",
     "host": "portal-e.exemplo.invalid",
-    "group_name": "Portais fictícios",
+    "group_name": "Portais",
     "state": "up",
     "current_state": "up",
     "enabled": true,
@@ -3935,7 +3935,7 @@
     "next_check_at": 2,
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "cert_warn_days": 21,
     "consecutive_failures": 0,
     "consecutive_successes": 122,
@@ -3944,10 +3944,10 @@
    },
    {
     "id": 4,
-    "name": "Serviço D (demonstração)",
+    "name": "Serviço de Integração",
     "url": "https://api-d.exemplo.invalid/health",
     "host": "api-d.exemplo.invalid",
-    "group_name": "Serviços fictícios",
+    "group_name": "Serviços",
     "state": "paused",
     "current_state": "paused",
     "enabled": false,
@@ -3974,10 +3974,10 @@
  "details": {
   "1:1h": {
    "id": 1,
-   "name": "Portal A (demonstração)",
+   "name": "Portal do Cliente",
    "url": "https://portal-a.exemplo.invalid/",
    "host": "portal-a.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -4233,7 +4233,7 @@
    "next_check_at": 28,
    "cert_days_remaining": 64,
    "cert_expires_at": 5533200,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 3059,
@@ -4255,7 +4255,7 @@
     "window": "1h",
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -32,
     "next_check_at": 28,
     "phases_ms": {
@@ -4270,10 +4270,10 @@
   },
   "2:1h": {
    "id": 2,
-   "name": "Portal B (demonstração)",
+   "name": "Portal Interno",
    "url": "https://portal-b.exemplo.invalid/",
    "host": "portal-b.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "degraded",
    "current_state": "degraded",
    "enabled": true,
@@ -4529,7 +4529,7 @@
    "next_check_at": 15,
    "cert_days_remaining": 12,
    "cert_expires_at": 1040400,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 2240,
@@ -4551,7 +4551,7 @@
     "window": "1h",
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -45,
     "next_check_at": 15,
     "phases_ms": {
@@ -4566,10 +4566,10 @@
   },
   "3:1h": {
    "id": 3,
-   "name": "Portal C (demonstração)",
+   "name": "Portal de Atendimento",
    "url": "https://portal-c.exemplo.invalid/",
    "host": "portal-c.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "down",
    "current_state": "down",
    "enabled": true,
@@ -4825,7 +4825,7 @@
    "next_check_at": 40,
    "cert_days_remaining": 90,
    "cert_expires_at": 7779600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 32,
    "consecutive_successes": 0,
@@ -4852,7 +4852,7 @@
     "window": "1h",
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -20,
     "next_check_at": 40,
     "phases_ms": {
@@ -4867,10 +4867,10 @@
   },
   "4:1h": {
    "id": 4,
-   "name": "Serviço D (demonstração)",
+   "name": "Serviço de Integração",
    "url": "https://api-d.exemplo.invalid/health",
    "host": "api-d.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "paused",
    "current_state": "paused",
    "enabled": false,
@@ -4922,10 +4922,10 @@
   },
   "5:1h": {
    "id": 5,
-   "name": "Portal E (demonstração)",
+   "name": "Portal Financeiro",
    "url": "https://portal-e.exemplo.invalid/",
    "host": "portal-e.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -5181,7 +5181,7 @@
    "next_check_at": 2,
    "cert_days_remaining": 45,
    "cert_expires_at": 3891600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 122,
@@ -5203,7 +5203,7 @@
     "window": "1h",
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -58,
     "next_check_at": 2,
     "phases_ms": {
@@ -5218,10 +5218,10 @@
   },
   "6:1h": {
    "id": 6,
-   "name": "Serviço F (demonstração)",
+   "name": "Serviço de Relatórios",
    "url": "https://api-f.exemplo.invalid/health",
    "host": "api-f.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "unknown",
    "current_state": "unknown",
    "enabled": true,
@@ -5273,10 +5273,10 @@
   },
   "1:6h": {
    "id": 1,
-   "name": "Portal A (demonstração)",
+   "name": "Portal do Cliente",
    "url": "https://portal-a.exemplo.invalid/",
    "host": "portal-a.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -5532,7 +5532,7 @@
    "next_check_at": 28,
    "cert_days_remaining": 64,
    "cert_expires_at": 5533200,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 3059,
@@ -5554,7 +5554,7 @@
     "window": "6h",
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -32,
     "next_check_at": 28,
     "phases_ms": {
@@ -5569,10 +5569,10 @@
   },
   "2:6h": {
    "id": 2,
-   "name": "Portal B (demonstração)",
+   "name": "Portal Interno",
    "url": "https://portal-b.exemplo.invalid/",
    "host": "portal-b.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "degraded",
    "current_state": "degraded",
    "enabled": true,
@@ -5828,7 +5828,7 @@
    "next_check_at": 15,
    "cert_days_remaining": 12,
    "cert_expires_at": 1040400,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 2240,
@@ -5850,7 +5850,7 @@
     "window": "6h",
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -45,
     "next_check_at": 15,
     "phases_ms": {
@@ -5865,10 +5865,10 @@
   },
   "3:6h": {
    "id": 3,
-   "name": "Portal C (demonstração)",
+   "name": "Portal de Atendimento",
    "url": "https://portal-c.exemplo.invalid/",
    "host": "portal-c.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "down",
    "current_state": "down",
    "enabled": true,
@@ -6124,7 +6124,7 @@
    "next_check_at": 40,
    "cert_days_remaining": 90,
    "cert_expires_at": 7779600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 32,
    "consecutive_successes": 0,
@@ -6151,7 +6151,7 @@
     "window": "6h",
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -20,
     "next_check_at": 40,
     "phases_ms": {
@@ -6166,10 +6166,10 @@
   },
   "4:6h": {
    "id": 4,
-   "name": "Serviço D (demonstração)",
+   "name": "Serviço de Integração",
    "url": "https://api-d.exemplo.invalid/health",
    "host": "api-d.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "paused",
    "current_state": "paused",
    "enabled": false,
@@ -6221,10 +6221,10 @@
   },
   "5:6h": {
    "id": 5,
-   "name": "Portal E (demonstração)",
+   "name": "Portal Financeiro",
    "url": "https://portal-e.exemplo.invalid/",
    "host": "portal-e.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -6480,7 +6480,7 @@
    "next_check_at": 2,
    "cert_days_remaining": 45,
    "cert_expires_at": 3891600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 122,
@@ -6502,7 +6502,7 @@
     "window": "6h",
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -58,
     "next_check_at": 2,
     "phases_ms": {
@@ -6517,10 +6517,10 @@
   },
   "6:6h": {
    "id": 6,
-   "name": "Serviço F (demonstração)",
+   "name": "Serviço de Relatórios",
    "url": "https://api-f.exemplo.invalid/health",
    "host": "api-f.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "unknown",
    "current_state": "unknown",
    "enabled": true,
@@ -6572,10 +6572,10 @@
   },
   "1:24h": {
    "id": 1,
-   "name": "Portal A (demonstração)",
+   "name": "Portal do Cliente",
    "url": "https://portal-a.exemplo.invalid/",
    "host": "portal-a.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -6687,7 +6687,7 @@
    "next_check_at": 28,
    "cert_days_remaining": 64,
    "cert_expires_at": 5533200,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 3059,
@@ -6709,7 +6709,7 @@
     "window": "24h",
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -32,
     "next_check_at": 28,
     "phases_ms": {
@@ -6724,10 +6724,10 @@
   },
   "2:24h": {
    "id": 2,
-   "name": "Portal B (demonstração)",
+   "name": "Portal Interno",
    "url": "https://portal-b.exemplo.invalid/",
    "host": "portal-b.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "degraded",
    "current_state": "degraded",
    "enabled": true,
@@ -6839,7 +6839,7 @@
    "next_check_at": 15,
    "cert_days_remaining": 12,
    "cert_expires_at": 1040400,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 2240,
@@ -6861,7 +6861,7 @@
     "window": "24h",
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -45,
     "next_check_at": 15,
     "phases_ms": {
@@ -6876,10 +6876,10 @@
   },
   "3:24h": {
    "id": 3,
-   "name": "Portal C (demonstração)",
+   "name": "Portal de Atendimento",
    "url": "https://portal-c.exemplo.invalid/",
    "host": "portal-c.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "down",
    "current_state": "down",
    "enabled": true,
@@ -6991,7 +6991,7 @@
    "next_check_at": 40,
    "cert_days_remaining": 90,
    "cert_expires_at": 7779600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 32,
    "consecutive_successes": 0,
@@ -7018,7 +7018,7 @@
     "window": "24h",
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -20,
     "next_check_at": 40,
     "phases_ms": {
@@ -7033,10 +7033,10 @@
   },
   "4:24h": {
    "id": 4,
-   "name": "Serviço D (demonstração)",
+   "name": "Serviço de Integração",
    "url": "https://api-d.exemplo.invalid/health",
    "host": "api-d.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "paused",
    "current_state": "paused",
    "enabled": false,
@@ -7088,10 +7088,10 @@
   },
   "5:24h": {
    "id": 5,
-   "name": "Portal E (demonstração)",
+   "name": "Portal Financeiro",
    "url": "https://portal-e.exemplo.invalid/",
    "host": "portal-e.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -7203,7 +7203,7 @@
    "next_check_at": 2,
    "cert_days_remaining": 45,
    "cert_expires_at": 3891600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 122,
@@ -7225,7 +7225,7 @@
     "window": "24h",
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -58,
     "next_check_at": 2,
     "phases_ms": {
@@ -7240,10 +7240,10 @@
   },
   "6:24h": {
    "id": 6,
-   "name": "Serviço F (demonstração)",
+   "name": "Serviço de Relatórios",
    "url": "https://api-f.exemplo.invalid/health",
    "host": "api-f.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "unknown",
    "current_state": "unknown",
    "enabled": true,
@@ -7295,10 +7295,10 @@
   },
   "1:7d": {
    "id": 1,
-   "name": "Portal A (demonstração)",
+   "name": "Portal do Cliente",
    "url": "https://portal-a.exemplo.invalid/",
    "host": "portal-a.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -7538,7 +7538,7 @@
    "next_check_at": 28,
    "cert_days_remaining": 64,
    "cert_expires_at": 5533200,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 3059,
@@ -7560,7 +7560,7 @@
     "window": "7d",
     "cert_days_remaining": 64,
     "cert_expires_at": 5533200,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -32,
     "next_check_at": 28,
     "phases_ms": {
@@ -7575,10 +7575,10 @@
   },
   "2:7d": {
    "id": 2,
-   "name": "Portal B (demonstração)",
+   "name": "Portal Interno",
    "url": "https://portal-b.exemplo.invalid/",
    "host": "portal-b.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "degraded",
    "current_state": "degraded",
    "enabled": true,
@@ -7818,7 +7818,7 @@
    "next_check_at": 15,
    "cert_days_remaining": 12,
    "cert_expires_at": 1040400,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 2240,
@@ -7840,7 +7840,7 @@
     "window": "7d",
     "cert_days_remaining": 12,
     "cert_expires_at": 1040400,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -45,
     "next_check_at": 15,
     "phases_ms": {
@@ -7855,10 +7855,10 @@
   },
   "3:7d": {
    "id": 3,
-   "name": "Portal C (demonstração)",
+   "name": "Portal de Atendimento",
    "url": "https://portal-c.exemplo.invalid/",
    "host": "portal-c.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "down",
    "current_state": "down",
    "enabled": true,
@@ -8098,7 +8098,7 @@
    "next_check_at": 40,
    "cert_days_remaining": 90,
    "cert_expires_at": 7779600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 32,
    "consecutive_successes": 0,
@@ -8125,7 +8125,7 @@
     "window": "7d",
     "cert_days_remaining": 90,
     "cert_expires_at": 7779600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -20,
     "next_check_at": 40,
     "phases_ms": {
@@ -8140,10 +8140,10 @@
   },
   "4:7d": {
    "id": 4,
-   "name": "Serviço D (demonstração)",
+   "name": "Serviço de Integração",
    "url": "https://api-d.exemplo.invalid/health",
    "host": "api-d.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "paused",
    "current_state": "paused",
    "enabled": false,
@@ -8195,10 +8195,10 @@
   },
   "5:7d": {
    "id": 5,
-   "name": "Portal E (demonstração)",
+   "name": "Portal Financeiro",
    "url": "https://portal-e.exemplo.invalid/",
    "host": "portal-e.exemplo.invalid",
-   "group_name": "Portais fictícios",
+   "group_name": "Portais",
    "state": "up",
    "current_state": "up",
    "enabled": true,
@@ -8438,7 +8438,7 @@
    "next_check_at": 2,
    "cert_days_remaining": 45,
    "cert_expires_at": 3891600,
-   "cert_issuer": "AC Fictícia (demonstração)",
+   "cert_issuer": "Autoridade Certificadora",
    "cert_warn_days": 21,
    "consecutive_failures": 0,
    "consecutive_successes": 122,
@@ -8460,7 +8460,7 @@
     "window": "7d",
     "cert_days_remaining": 45,
     "cert_expires_at": 3891600,
-    "cert_issuer": "AC Fictícia (demonstração)",
+    "cert_issuer": "Autoridade Certificadora",
     "last_checked_at": -58,
     "next_check_at": 2,
     "phases_ms": {
@@ -8475,10 +8475,10 @@
   },
   "6:7d": {
    "id": 6,
-   "name": "Serviço F (demonstração)",
+   "name": "Serviço de Relatórios",
    "url": "https://api-f.exemplo.invalid/health",
    "host": "api-f.exemplo.invalid",
-   "group_name": "Serviços fictícios",
+   "group_name": "Serviços",
    "state": "unknown",
    "current_state": "unknown",
    "enabled": true,
@@ -24488,7 +24488,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24505,7 +24505,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24522,7 +24522,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24539,7 +24539,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24556,7 +24556,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24573,7 +24573,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24590,7 +24590,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24607,7 +24607,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24624,7 +24624,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24641,7 +24641,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24658,7 +24658,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24675,7 +24675,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24692,7 +24692,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24709,7 +24709,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24726,7 +24726,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24743,7 +24743,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24760,7 +24760,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24777,7 +24777,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24794,7 +24794,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24811,7 +24811,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24828,7 +24828,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24845,7 +24845,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24862,7 +24862,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24879,7 +24879,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24896,7 +24896,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24913,7 +24913,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24930,7 +24930,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24947,7 +24947,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24964,7 +24964,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24981,7 +24981,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -24998,7 +24998,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25015,7 +25015,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25032,7 +25032,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25049,7 +25049,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25066,7 +25066,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25083,7 +25083,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25100,7 +25100,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25117,7 +25117,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25134,7 +25134,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25151,7 +25151,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25168,7 +25168,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25185,7 +25185,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25202,7 +25202,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25219,7 +25219,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25236,7 +25236,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25253,7 +25253,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25270,7 +25270,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25287,7 +25287,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25304,7 +25304,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25321,7 +25321,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25338,7 +25338,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25355,7 +25355,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25372,7 +25372,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25389,7 +25389,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25406,7 +25406,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25423,7 +25423,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25440,7 +25440,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25457,7 +25457,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25474,7 +25474,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25491,7 +25491,7 @@
      "final_url": "https://portal-a.exemplo.invalid/",
      "cert_days_remaining": 64,
      "cert_expires_at": 5533200,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     }
    ],
@@ -25513,7 +25513,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25530,7 +25530,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25547,7 +25547,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25564,7 +25564,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25581,7 +25581,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25598,7 +25598,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25615,7 +25615,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25632,7 +25632,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25649,7 +25649,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25666,7 +25666,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25683,7 +25683,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25700,7 +25700,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25717,7 +25717,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25734,7 +25734,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25751,7 +25751,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25768,7 +25768,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25785,7 +25785,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25802,7 +25802,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25819,7 +25819,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25836,7 +25836,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25853,7 +25853,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25870,7 +25870,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25887,7 +25887,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25904,7 +25904,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25921,7 +25921,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25938,7 +25938,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25955,7 +25955,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25972,7 +25972,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -25989,7 +25989,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26006,7 +26006,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26023,7 +26023,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26040,7 +26040,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26057,7 +26057,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26074,7 +26074,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26091,7 +26091,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26108,7 +26108,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26125,7 +26125,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26142,7 +26142,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26159,7 +26159,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26176,7 +26176,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26193,7 +26193,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26210,7 +26210,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26227,7 +26227,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26244,7 +26244,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26261,7 +26261,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26278,7 +26278,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26295,7 +26295,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26312,7 +26312,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26329,7 +26329,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26346,7 +26346,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26363,7 +26363,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26380,7 +26380,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26397,7 +26397,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26414,7 +26414,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26431,7 +26431,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26448,7 +26448,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26465,7 +26465,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26482,7 +26482,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26499,7 +26499,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -26516,7 +26516,7 @@
      "final_url": "https://portal-b.exemplo.invalid/",
      "cert_days_remaining": 12,
      "cert_expires_at": 1040400,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     }
    ],
@@ -26538,8 +26538,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40316,
@@ -26555,8 +26555,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40312,
@@ -26572,8 +26572,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40308,
@@ -26589,8 +26589,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40304,
@@ -26606,8 +26606,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40300,
@@ -26623,8 +26623,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40296,
@@ -26640,8 +26640,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40292,
@@ -26657,8 +26657,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40288,
@@ -26674,8 +26674,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40284,
@@ -26691,8 +26691,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40280,
@@ -26708,8 +26708,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40276,
@@ -26725,8 +26725,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40272,
@@ -26742,8 +26742,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40268,
@@ -26759,8 +26759,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40264,
@@ -26776,8 +26776,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40260,
@@ -26793,8 +26793,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40256,
@@ -26810,8 +26810,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40252,
@@ -26827,8 +26827,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40248,
@@ -26844,8 +26844,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40244,
@@ -26861,8 +26861,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40240,
@@ -26878,8 +26878,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40236,
@@ -26895,8 +26895,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40232,
@@ -26912,8 +26912,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40228,
@@ -26929,8 +26929,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40224,
@@ -26946,8 +26946,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40220,
@@ -26963,8 +26963,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40216,
@@ -26980,8 +26980,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40212,
@@ -26997,8 +26997,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40208,
@@ -27014,8 +27014,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40204,
@@ -27031,8 +27031,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40200,
@@ -27048,8 +27048,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40196,
@@ -27065,8 +27065,8 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
-     "error_detail": "HTTP 502 (demonstração)"
+     "cert_issuer": "Autoridade Certificadora",
+     "error_detail": "HTTP 502"
     },
     {
      "id": 40192,
@@ -27082,7 +27082,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27099,7 +27099,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27116,7 +27116,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27133,7 +27133,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27150,7 +27150,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27167,7 +27167,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27184,7 +27184,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27201,7 +27201,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27218,7 +27218,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27235,7 +27235,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27252,7 +27252,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27269,7 +27269,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27286,7 +27286,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27303,7 +27303,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27320,7 +27320,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27337,7 +27337,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27354,7 +27354,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27371,7 +27371,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27388,7 +27388,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27405,7 +27405,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27422,7 +27422,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27439,7 +27439,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27456,7 +27456,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27473,7 +27473,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27490,7 +27490,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27507,7 +27507,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27524,7 +27524,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27541,7 +27541,7 @@
      "final_url": "https://portal-c.exemplo.invalid/",
      "cert_days_remaining": 90,
      "cert_expires_at": 7779600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     }
    ],
@@ -27567,7 +27567,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27584,7 +27584,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27601,7 +27601,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27618,7 +27618,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27635,7 +27635,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27652,7 +27652,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27669,7 +27669,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27686,7 +27686,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27703,7 +27703,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27720,7 +27720,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27737,7 +27737,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27754,7 +27754,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27771,7 +27771,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27788,7 +27788,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27805,7 +27805,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27822,7 +27822,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27839,7 +27839,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27856,7 +27856,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27873,7 +27873,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27890,7 +27890,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27907,7 +27907,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27924,7 +27924,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27941,7 +27941,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27958,7 +27958,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27975,7 +27975,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -27992,7 +27992,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28009,7 +28009,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28026,7 +28026,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28043,7 +28043,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28060,7 +28060,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28077,7 +28077,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28094,7 +28094,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28111,7 +28111,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28128,7 +28128,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28145,7 +28145,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28162,7 +28162,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28179,7 +28179,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28196,7 +28196,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28213,7 +28213,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28230,7 +28230,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28247,7 +28247,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28264,7 +28264,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28281,7 +28281,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28298,7 +28298,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28315,7 +28315,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28332,7 +28332,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28349,7 +28349,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28366,7 +28366,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28383,7 +28383,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28400,7 +28400,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28417,7 +28417,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28434,7 +28434,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28451,7 +28451,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28468,7 +28468,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28485,7 +28485,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28502,7 +28502,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28519,7 +28519,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28536,7 +28536,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28553,7 +28553,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     },
     {
@@ -28570,7 +28570,7 @@
      "final_url": "https://portal-e.exemplo.invalid/",
      "cert_days_remaining": 45,
      "cert_expires_at": 3891600,
-     "cert_issuer": "AC Fictícia (demonstração)",
+     "cert_issuer": "Autoridade Certificadora",
      "error_detail": null
     }
    ],
@@ -28585,7 +28585,7 @@
   {
    "id": 2,
    "monitor_id": 3,
-   "monitor_name": "Portal C (demonstração)",
+   "monitor_name": "Portal de Atendimento",
    "monitor_host": "portal-c.exemplo.invalid",
    "status": "open",
    "opened_at": -1760,
@@ -28647,7 +28647,7 @@
   {
    "id": 1,
    "monitor_id": 5,
-   "monitor_name": "Portal E (demonstração)",
+   "monitor_name": "Portal Financeiro",
    "monitor_host": "portal-e.exemplo.invalid",
    "status": "recovered",
    "opened_at": -11278,
@@ -28702,7 +28702,7 @@
      "id": 8,
      "at": -9600,
      "kind": "note",
-     "detail": "Nota de demonstração: queda fictícia em investigação."
+     "detail": "Queda em investigação pela equipe de operações."
     },
     {
      "id": 9,

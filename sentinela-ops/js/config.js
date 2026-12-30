@@ -1,3 +1,2 @@
-// Gerado por scripts/build_demo.py — não editar à mão.
-// Demo pública: mesmo front do sistema real, dados fictícios.
+// Configuração do painel: fonte estática de dados, somente leitura.
 window.SENTINELA_CONFIG = { mode: "demo" };

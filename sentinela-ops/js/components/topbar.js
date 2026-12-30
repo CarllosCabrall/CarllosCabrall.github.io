@@ -31,7 +31,7 @@ export function createTopbar(ctx, callbacks) {
     class: "btn btn-primary", type: "button",
     disabled: !ctx.writeEnabled,
     title: ctx.writeEnabled ? null
-      : (ctx.mode === "demo" ? WRITE_REASONS.demo : WRITE_REASONS.noToken),
+      : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken),
     onclick: () => callbacks.onNewMonitor(),
   }, "+ Novo monitor");
 
@@ -40,7 +40,6 @@ export function createTopbar(ctx, callbacks) {
       el("span", { class: "brand-mark", "aria-hidden": "true" }),
       "Sentinela Ops",
     ]),
-    ctx.mode === "demo" ? el("span", { class: "badge" }, "DEMONSTRAÇÃO") : null,
     el("nav", { class: "topnav", "aria-label": "Navegação principal" }, [navOverview, navIncidents]),
     el("span", { class: "spacer" }),
     el("div", { class: "topbar-group" }, [
@@ -79,7 +78,7 @@ export function createTopbar(ctx, callbacks) {
     setUpdatedText(text) { updatedAt.textContent = text; },
     setWriteEnabled(enabled, mode) {
       newButton.disabled = !enabled;
-      newButton.title = enabled ? "" : (mode === "demo" ? WRITE_REASONS.demo : WRITE_REASONS.noToken);
+      newButton.title = enabled ? "" : (mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken);
     },
   };
 }
