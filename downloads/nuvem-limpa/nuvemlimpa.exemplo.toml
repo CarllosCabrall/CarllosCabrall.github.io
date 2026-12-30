@@ -1,0 +1,22 @@
+# Copie para nuvemlimpa.toml e ajuste. Tudo é opcional.
+[limiares]
+ec2_parada_dias = 7
+snapshot_antigo_dias = 90
+chave_iam_antiga_dias = 90
+backup_rds_minimo_dias = 7
+# portas_sensiveis = [22, 3389, 5432, 3306, 6379, 27017, 9200, 11211, 1433, 5900]
+
+[governanca]
+tags_obrigatorias = ["Owner", "Environment", "CostCenter"]
+# regioes_esperadas = ["sa-east-1", "us-east-1"]
+
+[economia]
+# Sem câmbio configurado, o relatório mostra só USD (nada é buscado na rede).
+# cambio_usd_brl = 5.40
+# cambio_data = "2026-12-30"
+
+# Supressão exige motivo e data de expiração; expirada volta a aparecer.
+# [[supressoes]]
+# fingerprint = "a1b2c3d4e5f6"
+# motivo = "Bastion host intencional, revisão trimestral"
+# expira_em = "2027-03-31"

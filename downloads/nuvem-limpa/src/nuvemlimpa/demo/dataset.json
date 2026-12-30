@@ -1,0 +1,1009 @@
+{
+ "descricao": "Conta fictícia da demonstração. Nenhum dado real.",
+ "referencia": "2026-12-30T12:00:00+00:00",
+ "regioes": [
+  "sa-east-1"
+ ],
+ "regioes_esperadas": [
+  "sa-east-1",
+  "us-east-1"
+ ],
+ "recursos": {
+  "ec2_instances": [
+   {
+    "id": "i-0a1b2c3d4e5f60001",
+    "nome": "srv-web-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "t3.medium",
+    "criada_em": "2025-08-10T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0001"
+    ],
+    "security_groups": [
+     "sg-web"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60002",
+    "nome": "srv-web-02",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "t3.medium",
+    "criada_em": "2025-08-10T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0002"
+    ],
+    "security_groups": [
+     "sg-web"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60003",
+    "nome": "srv-app-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "t3.large",
+    "criada_em": "2025-09-01T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0003"
+    ],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": false,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60004",
+    "nome": "srv-legado-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "stopped",
+    "tipo": "t2.large",
+    "criada_em": "2024-03-15T10:00:00+00:00",
+    "parada_desde": "2026-09-01T10:00:00+00:00",
+    "volumes": [
+     "vol-0004"
+    ],
+    "security_groups": [
+     "sg-legado"
+    ],
+    "imdsv2_obrigatorio": false,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60005",
+    "nome": "srv-teste-esquecido",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "stopped",
+    "tipo": "t3.small",
+    "criada_em": "2025-01-20T10:00:00+00:00",
+    "parada_desde": "2026-12-25T10:00:00+00:00",
+    "volumes": [
+     "vol-0005"
+    ],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {}
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60006",
+    "nome": "srv-homolog",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "stopped",
+    "tipo": "t3.small",
+    "criada_em": "2026-12-20T10:00:00+00:00",
+    "parada_desde": "2026-12-28T10:00:00+00:00",
+    "volumes": [
+     "vol-0006"
+    ],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "homologacao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60007",
+    "nome": "srv-bastion",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "t3.micro",
+    "criada_em": "2025-11-05T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0007"
+    ],
+    "security_groups": [
+     "sg-bastion"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60008",
+    "nome": "srv-worker-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "c6i.large",
+    "criada_em": "2026-02-01T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0008"
+    ],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60009",
+    "nome": "srv-worker-02",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "c6i.large",
+    "criada_em": "2026-02-01T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0009"
+    ],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60010",
+    "nome": "srv-relatorios",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "t3.large",
+    "criada_em": "2025-06-12T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [
+     "vol-0010"
+    ],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "i-0a1b2c3d4e5f60011",
+    "nome": "srv-experimento-eu",
+    "regiao": "eu-west-1",
+    "servico": "EC2",
+    "estado": "running",
+    "tipo": "t3.micro",
+    "criada_em": "2026-11-01T10:00:00+00:00",
+    "parada_desde": null,
+    "volumes": [],
+    "security_groups": [
+     "sg-app"
+    ],
+    "imdsv2_obrigatorio": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "teste",
+     "CostCenter": "cc-100"
+    }
+   }
+  ],
+  "ebs_volumes": [
+   {
+    "id": "vol-0001",
+    "nome": "disco-web-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 50,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0002",
+    "nome": "disco-web-02",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 50,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0003",
+    "nome": "disco-app-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 100,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0004",
+    "nome": "disco-legado",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp2",
+    "tamanho_gb": 200,
+    "criptografado": false,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0005",
+    "nome": "disco-teste",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 30,
+    "criptografado": false,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0006",
+    "nome": "disco-homolog",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 20,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "homologacao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0007",
+    "nome": "disco-bastion",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 10,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0008",
+    "nome": "disco-worker-01",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 80,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0009",
+    "nome": "disco-worker-02",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 80,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0010",
+    "nome": "disco-relatorios",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "in-use",
+    "tipo": "gp3",
+    "tamanho_gb": 120,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0011",
+    "nome": "disco-solto-backup",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "available",
+    "tipo": "gp3",
+    "tamanho_gb": 100,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0012",
+    "nome": "disco-solto-antigo",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "available",
+    "tipo": "gp3",
+    "tamanho_gb": 50,
+    "criptografado": true,
+    "tags": {}
+   },
+   {
+    "id": "vol-0013",
+    "nome": "disco-solto-migracao",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "available",
+    "tipo": "gp3",
+    "tamanho_gb": 200,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0014",
+    "nome": "disco-solto-teste",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "available",
+    "tipo": "gp3",
+    "tamanho_gb": 30,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "teste",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "vol-0015",
+    "nome": "disco-solto-esquecido",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "estado": "available",
+    "tipo": "gp3",
+    "tamanho_gb": 80,
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   }
+  ],
+  "snapshots": [
+   {
+    "id": "snap-0001",
+    "nome": "backup-web-recente",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0001",
+    "tamanho_gb": 50,
+    "criado_em": "2026-12-20T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0002",
+    "nome": "backup-app-recente",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0003",
+    "tamanho_gb": 100,
+    "criado_em": "2026-12-15T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0003",
+    "nome": "snap-antes-migracao",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0003",
+    "tamanho_gb": 100,
+    "criado_em": "2026-06-01T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0004",
+    "nome": "snap-legado-2024",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0004",
+    "tamanho_gb": 200,
+    "criado_em": "2025-01-10T03:00:00+00:00",
+    "criptografado": false,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0005",
+    "nome": "snap-teste-recente",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0005",
+    "tamanho_gb": 30,
+    "criado_em": "2026-12-05T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0006",
+    "nome": "snap-orfao-sistema-antigo",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-apagado-01",
+    "tamanho_gb": 80,
+    "criado_em": "2026-03-01T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0007",
+    "nome": "snap-web-recente-2",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0001",
+    "tamanho_gb": 20,
+    "criado_em": "2026-12-01T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "snap-0008",
+    "nome": "snap-worker",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "volume_id": "vol-0008",
+    "tamanho_gb": 80,
+    "criado_em": "2026-12-01T03:00:00+00:00",
+    "criptografado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   }
+  ],
+  "eips": [
+   {
+    "id": "eipalloc-0001",
+    "nome": "52.67.10.11",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "ip": "52.67.10.11",
+    "associado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "eipalloc-0002",
+    "nome": "52.67.10.12",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "ip": "52.67.10.12",
+    "associado": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "eipalloc-0003",
+    "nome": "52.67.10.13",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "ip": "52.67.10.13",
+    "associado": false,
+    "tags": {}
+   },
+   {
+    "id": "eipalloc-0004",
+    "nome": "52.67.10.14",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "ip": "52.67.10.14",
+    "associado": true,
+    "tags": {}
+   }
+  ],
+  "security_groups": [
+   {
+    "id": "sg-web",
+    "nome": "web-publico",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    },
+    "regras_entrada": [
+     {
+      "protocolo": "tcp",
+      "de": 80,
+      "ate": 80,
+      "origens": [
+       "0.0.0.0/0"
+      ]
+     },
+     {
+      "protocolo": "tcp",
+      "de": 443,
+      "ate": 443,
+      "origens": [
+       "0.0.0.0/0"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sg-app",
+    "nome": "app-interno",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    },
+    "regras_entrada": [
+     {
+      "protocolo": "tcp",
+      "de": 8080,
+      "ate": 8080,
+      "origens": [
+       "10.0.0.0/16"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sg-bastion",
+    "nome": "bastion-ssh",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    },
+    "regras_entrada": [
+     {
+      "protocolo": "tcp",
+      "de": 22,
+      "ate": 22,
+      "origens": [
+       "203.0.113.10/32"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sg-legado",
+    "nome": "legado-aberto",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "tags": {},
+    "regras_entrada": [
+     {
+      "protocolo": "tcp",
+      "de": 5432,
+      "ate": 5432,
+      "origens": [
+       "0.0.0.0/0"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sg-db",
+    "nome": "banco-interno",
+    "regiao": "sa-east-1",
+    "servico": "EC2",
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    },
+    "regras_entrada": [
+     {
+      "protocolo": "tcp",
+      "de": 5432,
+      "ate": 5432,
+      "origens": [
+       "10.0.0.0/16"
+      ]
+     }
+    ]
+   }
+  ],
+  "rds_instances": [
+   {
+    "id": "db-producao",
+    "nome": "db-producao",
+    "regiao": "sa-east-1",
+    "servico": "RDS",
+    "estado": "available",
+    "motor": "postgres",
+    "storage_gb": 100,
+    "criptografado": true,
+    "publico": false,
+    "backup_retencao_dias": 7,
+    "protecao_exclusao": true,
+    "multi_az": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "db-legado",
+    "nome": "db-legado",
+    "regiao": "sa-east-1",
+    "servico": "RDS",
+    "estado": "available",
+    "motor": "mysql",
+    "storage_gb": 50,
+    "criptografado": false,
+    "publico": true,
+    "backup_retencao_dias": 0,
+    "protecao_exclusao": false,
+    "multi_az": false,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "db-homolog",
+    "nome": "db-homolog",
+    "regiao": "sa-east-1",
+    "servico": "RDS",
+    "estado": "available",
+    "motor": "postgres",
+    "storage_gb": 20,
+    "criptografado": true,
+    "publico": false,
+    "backup_retencao_dias": 7,
+    "protecao_exclusao": true,
+    "multi_az": true,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "homologacao",
+     "CostCenter": "cc-100"
+    }
+   }
+  ],
+  "rds_snapshots": [
+   {
+    "id": "rds-snap-manual-antigo",
+    "nome": "rds-snap-manual-antigo",
+    "regiao": "sa-east-1",
+    "servico": "RDS",
+    "tipo": "manual",
+    "instancia_id": "db-legado",
+    "tamanho_gb": 50,
+    "criado_em": "2026-04-01T03:00:00+00:00",
+    "tags": {}
+   },
+   {
+    "id": "rds-snap-manual-recente",
+    "nome": "rds-snap-manual-recente",
+    "regiao": "sa-east-1",
+    "servico": "RDS",
+    "tipo": "manual",
+    "instancia_id": "db-producao",
+    "tamanho_gb": 100,
+    "criado_em": "2026-12-10T03:00:00+00:00",
+    "tags": {}
+   }
+  ],
+  "s3_buckets": [
+   {
+    "id": "empresa-ficticia-site",
+    "nome": "empresa-ficticia-site",
+    "regiao": "sa-east-1",
+    "servico": "S3",
+    "criptografia_padrao": "AES256",
+    "versionamento": "Enabled",
+    "lifecycle": true,
+    "policy_publica": false,
+    "acl_publica": false,
+    "bloqueio_publico_completo": true,
+    "tamanho_gb": 2,
+    "objetos": 340,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "empresa-ficticia-backup-antigo",
+    "nome": "empresa-ficticia-backup-antigo",
+    "regiao": "sa-east-1",
+    "servico": "S3",
+    "criptografia_padrao": null,
+    "versionamento": null,
+    "lifecycle": false,
+    "policy_publica": true,
+    "acl_publica": false,
+    "bloqueio_publico_completo": false,
+    "tamanho_gb": 180,
+    "objetos": 12000,
+    "tags": {}
+   },
+   {
+    "id": "empresa-ficticia-uploads",
+    "nome": "empresa-ficticia-uploads",
+    "regiao": "sa-east-1",
+    "servico": "S3",
+    "criptografia_padrao": "AES256",
+    "versionamento": "Enabled",
+    "lifecycle": true,
+    "policy_publica": false,
+    "acl_publica": false,
+    "bloqueio_publico_completo": true,
+    "tamanho_gb": 45,
+    "objetos": 8000,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "empresa-ficticia-logs",
+    "nome": "empresa-ficticia-logs",
+    "regiao": "sa-east-1",
+    "servico": "S3",
+    "criptografia_padrao": "aws:kms",
+    "versionamento": "Enabled",
+    "lifecycle": true,
+    "policy_publica": false,
+    "acl_publica": false,
+    "bloqueio_publico_completo": true,
+    "tamanho_gb": 12,
+    "objetos": 50000,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   },
+   {
+    "id": "empresa-ficticia-documentos",
+    "nome": "empresa-ficticia-documentos",
+    "regiao": "sa-east-1",
+    "servico": "S3",
+    "criptografia_padrao": "AES256",
+    "versionamento": "Enabled",
+    "lifecycle": true,
+    "policy_publica": false,
+    "acl_publica": false,
+    "bloqueio_publico_completo": true,
+    "tamanho_gb": 8,
+    "objetos": 900,
+    "tags": {
+     "Owner": "equipe-plataforma",
+     "Environment": "producao",
+     "CostCenter": "cc-100"
+    }
+   }
+  ],
+  "iam_users": [
+   {
+    "id": "ana.admin",
+    "nome": "ana.admin",
+    "regiao": "global",
+    "servico": "IAM",
+    "tem_console": true,
+    "mfa": true,
+    "tags": {},
+    "chaves": [
+     {
+      "id": "CHAVE-FICTICIA-0001",
+      "estado": "Active",
+      "criada_em": "2026-11-01T10:00:00+00:00",
+      "ultimo_uso": "2026-12-29T10:00:00+00:00"
+     }
+    ]
+   },
+   {
+    "id": "bruno.dev",
+    "nome": "bruno.dev",
+    "regiao": "global",
+    "servico": "IAM",
+    "tem_console": true,
+    "mfa": false,
+    "tags": {},
+    "chaves": [
+     {
+      "id": "CHAVE-FICTICIA-0002",
+      "estado": "Active",
+      "criada_em": "2026-08-01T10:00:00+00:00",
+      "ultimo_uso": "2026-12-20T10:00:00+00:00"
+     }
+    ]
+   },
+   {
+    "id": "carla.suporte",
+    "nome": "carla.suporte",
+    "regiao": "global",
+    "servico": "IAM",
+    "tem_console": true,
+    "mfa": true,
+    "tags": {},
+    "chaves": []
+   },
+   {
+    "id": "deploy-legado",
+    "nome": "deploy-legado",
+    "regiao": "global",
+    "servico": "IAM",
+    "tem_console": false,
+    "mfa": false,
+    "tags": {},
+    "chaves": [
+     {
+      "id": "CHAVE-FICTICIA-0003",
+      "estado": "Active",
+      "criada_em": "2024-02-01T10:00:00+00:00",
+      "ultimo_uso": null
+     }
+    ]
+   },
+   {
+    "id": "backup-robot",
+    "nome": "backup-robot",
+    "regiao": "global",
+    "servico": "IAM",
+    "tem_console": false,
+    "mfa": false,
+    "tags": {},
+    "chaves": [
+     {
+      "id": "CHAVE-FICTICIA-0004",
+      "estado": "Active",
+      "criada_em": "2026-08-01T10:00:00+00:00",
+      "ultimo_uso": "2026-12-29T10:00:00+00:00"
+     }
+    ]
+   }
+  ]
+ }
+}

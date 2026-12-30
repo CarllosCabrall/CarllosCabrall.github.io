@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NuvemLimpa — scanner AWS somente leitura (demo com dados fictícios)</title>
+<meta name="description" content="Encontre desperdício e risco na sua AWS. Somente leitura: ele aponta, quem decide é você. Demonstração com dados fictícios.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="banner" role="note">
+  <strong>Demonstração com dados fictícios</strong> — nenhum dado real de conta AWS.
+  O scanner roda na sua máquina e não altera nada.
+</div>
+
+<header class="hero wrap">
+  <p class="eyebrow">☁️ projeto de estudo em DevOps</p>
+  <h1>Nuvem<span class="grad">Limpa</span></h1>
+  <p class="lead">Encontre desperdício e risco na sua AWS.<br>
+  <strong>Somente leitura:</strong> ele aponta, quem decide é você.</p>
+  <ul class="selos" aria-label="Características">
+    <li>🔒 somente leitura</li><li>🐍 Python</li><li>🇧🇷 relatório em português</li>
+    <li>🧪 demo offline</li>
+  </ul>
+  <div class="acoes">
+    <a class="botao primario" href="#achados">Ver achados da demo</a>
+    <a class="botao" href="#como-funciona">Como funciona</a>
+    <a class="botao" href="https://github.com/CarllosCabrall" rel="noopener">GitHub do autor</a>
+  </div>
+  <p class="nota-hero">Estou estudando e construindo este projeto para aprender DevOps na prática.
+  Sugestões e correções são muito bem-vindas.</p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="kpis-titulo">
+    <h2 id="kpis-titulo" class="sr-only">Resumo da conta fictícia</h2>
+    <div class="kpis">
+      <article class="kpi card-hover"><b id="kpi-nota">—</b><span>nota de saúde da conta fictícia<br>(indicador de conversa, não auditoria)</span></article>
+      <article class="kpi card-hover"><b id="kpi-economia">—</b><span>economia potencial estimada por mês<br>(até; com premissas visíveis)</span></article>
+      <article class="kpi card-hover"><b id="kpi-criticas">—</b><span>achados críticos<br>para olhar primeiro</span></article>
+      <article class="kpi card-hover"><b id="kpi-recursos">—</b><span>recursos fictícios analisados<br>pelas regras reais do scanner</span></article>
+    </div>
+    <p class="aviso" id="aviso-carregamento">Carregando os dados da demonstração…</p>
+  </section>
+
+  <section class="graficos" aria-labelledby="graficos-titulo">
+    <h2 id="graficos-titulo">O retrato da conta fictícia</h2>
+    <div class="grade-3">
+      <article class="card card-hover">
+        <h3>Achados por severidade</h3>
+        <div id="grafico-severidade" role="img" aria-label="Gráfico de rosca de achados por severidade"></div>
+        <ul class="legenda" id="legenda-severidade"></ul>
+      </article>
+      <article class="card card-hover">
+        <h3>Economia estimada por check</h3>
+        <div id="grafico-economia" role="img" aria-label="Gráfico de barras de economia estimada por check"></div>
+      </article>
+      <article class="card card-hover">
+        <h3>Achados por serviço</h3>
+        <div id="grafico-servico" role="img" aria-label="Gráfico de barras de achados por serviço"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="achados" aria-labelledby="achados-titulo">
+    <h2 id="achados-titulo">Achados da demonstração</h2>
+    <p class="sub">Os dados fictícios passam pelas <strong>mesmas regras</strong> do scan real.
+    Clique num achado para ver evidência, por que ele tem essa severidade e a recomendação.</p>
+    <form class="filtros" id="filtros">
+      <label>Buscar <input type="search" id="f-busca" placeholder="ex.: snapshot, bucket, porta 22" autocomplete="off"></label>
+      <label>Severidade
+        <select id="f-severidade">
+          <option value="">Todas</option><option value="critica">Crítica</option>
+          <option value="alta">Alta</option><option value="media">Média</option>
+          <option value="baixa">Baixa</option><option value="informativa">Informativa</option>
+        </select></label>
+      <label>Categoria
+        <select id="f-categoria">
+          <option value="">Todas</option><option value="custo">Custo</option>
+          <option value="seguranca">Segurança</option><option value="governanca">Governança</option>
+        </select></label>
+      <label>Serviço
+        <select id="f-servico"><option value="">Todos</option></select></label>
+      <label>Ordenar por
+        <select id="f-ordem">
+          <option value="impacto">Impacto</option><option value="economia">Economia</option>
+        </select></label>
+    </form>
+    <p class="sub" id="contagem" aria-live="polite"></p>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Severidade</th><th scope="col">Achado</th>
+          <th scope="col">Recurso fictício</th><th scope="col">Economia/mês</th>
+          <th scope="col"><span class="sr-only">Detalhes</span></th>
+        </tr></thead>
+        <tbody id="corpo-tabela"></tbody>
+      </table>
+      <p class="vazio" id="vazio" hidden>Nenhum achado com esse filtro. Tente limpar a busca. 🙂</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="recs-titulo">
+    <h2 id="recs-titulo">Por onde começar (recomendações por impacto)</h2>
+    <p class="sub">Críticas de segurança primeiro; depois, maior pontuação e maior economia.
+    Toda ação é <strong>manual e sua</strong> — o NuvemLimpa não executa nada.</p>
+    <ol class="recs" id="recomendacoes"></ol>
+  </section>
+
+  <section id="como-funciona" aria-labelledby="como-titulo">
+    <h2 id="como-titulo">Como funciona</h2>
+    <ol class="passos">
+      <li class="card card-hover"><b>1 · Credencial só de leitura</b>
+        <p>Você cria um usuário/role com a política mínima abaixo. O NuvemLimpa nunca pede,
+        guarda ou imprime a sua credencial.</p></li>
+      <li class="card card-hover"><b>2 · Coleta de metadados</b>
+        <p>Só configuração: tamanhos, portas, criptografia, tags. Nunca conteúdo de bucket,
+        dado de banco ou segredo.</p></li>
+      <li class="card card-hover"><b>3 · Regras explicáveis</b>
+        <p>26 checks de custo, segurança e governança. Cada achado mostra a evidência e
+        <em>por que</em> tem aquela severidade.</p></li>
+      <li class="card card-hover"><b>4 · Relatório em português</b>
+        <p>HTML, JSON e Markdown na sua máquina. Nada sai dela: sem telemetria, sem upload.</p></li>
+    </ol>
+    <article class="card">
+      <h3>Política IAM mínima (somente leitura)</h3>
+      <p class="sub">Só ações <code>Describe*</code>/<code>List*</code>/<code>Get*</code> enumeradas.
+      Um teste automatizado garante que a política confere com as chamadas do código.</p>
+      <button class="botao" id="copiar-politica" type="button">Copiar política</button>
+      <span class="sub" id="copiado" aria-live="polite"></span>
+      <pre id="politica" tabindex="0" aria-label="Política IAM mínima em JSON">Carregando…</pre>
+    </article>
+    <article class="card">
+      <h3>Rodar na sua máquina</h3>
+      <pre tabindex="0"><code>pip install .
+nuvemlimpa demo                      # offline, dados fictícios
+nuvemlimpa scan --profile minha-conta
+nuvemlimpa checks                    # catálogo de checks</code></pre>
+    </article>
+  </section>
+
+  <section aria-labelledby="catalogo-titulo">
+    <h2 id="catalogo-titulo">Catálogo de checks</h2>
+    <p class="sub" id="catalogo-sub">Carregando o catálogo…</p>
+    <div class="grade-checks" id="catalogo"></div>
+  </section>
+
+  <section class="card limites" aria-labelledby="limites-titulo">
+    <h2 id="limites-titulo">Limites honestos</h2>
+    <ul>
+      <li><strong>Estimativa não é fatura:</strong> preços públicos de referência com data,
+      sem desconto de Savings Plans/RI, sem imposto e sem câmbio automático. Snapshot é teto.</li>
+      <li><strong>Foto do momento:</strong> ele não sabe se o recurso parado é reserva intencional
+      ou se o bucket público é um site estático — por isso cada check documenta quando pode ser intencional.</li>
+      <li><strong>Sem métricas de uso nesta versão:</strong> EC2 ligada mas ociosa (CPU ~0) entra
+      numa próxima versão com CloudWatch.</li>
+      <li><strong>Não é auditoria:</strong> não substitui AWS Config, Security Hub, Trusted Advisor
+      nem revisão profissional. É uma ferramenta de estudo que cobre os riscos mais comuns em português.</li>
+      <li><strong>Não corrige nada:</strong> por desenho. Quem decide e executa é você.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap rodape">
+  <p>Feito por <a href="https://github.com/CarllosCabrall" rel="noopener">Carlos Cabral</a>
+  estudando DevOps — sugestões são bem-vindas. ☁️</p>
+  <p class="sub">Página estática, sem CDN e sem rastreamento. Os números vêm do JSON gerado
+  por <code>nuvemlimpa demo</code> a partir de uma conta 100% fictícia.</p>
+</footer>
+
+<noscript><p class="wrap aviso">Esta demonstração precisa de JavaScript para mostrar os achados.
+Resumo: conta fictícia com nota 40/100 (D), 3 achados críticos e economia potencial estimada
+de até US$ 126,27/mês. Rode <code>nuvemlimpa demo</code> para gerar o relatório completo offline.</p></noscript>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
