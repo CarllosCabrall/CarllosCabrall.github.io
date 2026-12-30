@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
 # diag-servidor.sh — Diagnóstico do Servidor (somente leitura)
-# Versão 1.0.0
+# Versão 1.1.0 — apresentação refeita: veredito no topo, resumo separando
+# atenção de informação, nomes amigáveis por instância e tabelas que se
+# adaptam à largura do terminal (80 a 120 colunas). Coleta inalterada.
 #
 # Foto diagnóstica de uma VM Linux em português: CPU, memória e sua
 # configuração, disco/inode, maiores consumidores (CPU agora por delta de
@@ -25,7 +27,7 @@
 #                   64 = erro de uso · 70 = erro interno · 130 = Ctrl-C
 # =============================================================================
 
-VERSAO="1.0.0"
+VERSAO="1.1.0"
 
 # Sem "set -e": uma coleta opcional que falha não pode derrubar o relatório.
 # Erros são tratados localmente em cada coletor.
@@ -39,6 +41,7 @@ ANONIMO=0
 JANELA_SEG=1             # janela de amostragem (completo usa 2)
 USAR_COR=0
 USAR_UTF8=0
+LARGURA=100              # largura útil de exibição (80..120)
 IS_ROOT=0
 PIOR_NIVEL=0             # 0 ok, 1 atenção, 2 crítico
 INICIO_MS=0
@@ -176,13 +179,28 @@ fmt_duracao() {  # segundos -> "12d 4h 31m" / "3h 05m" / "45s"
   else printf '%ds' "$s"; fi
 }
 
-truncar() {  # truncar <texto> <largura>
-  local texto="$1" largura="$2"
-  if [ "${#texto}" -gt "$largura" ]; then
-    if [ "$USAR_UTF8" -eq 1 ]; then printf '%s…' "${texto:0:$((largura-1))}"
-    else printf '%s...' "${texto:0:$((largura-3))}"; fi
+truncar() {  # truncar <texto> <largura> — corta no fim, com reticências
+  local texto="$1" largura="$2" reticencias="…"
+  [ "$USAR_UTF8" -eq 1 ] || reticencias="..."
+  if [ "$largura" -le "${#reticencias}" ]; then
+    printf '%s' "${texto:0:$largura}"
+  elif [ "${#texto}" -gt "$largura" ]; then
+    printf '%s%s' "${texto:0:$((largura-${#reticencias}))}" "$reticencias"
   else
     printf '%s' "$texto"
+  fi
+}
+truncar_meio() {  # truncar_meio <caminho> <largura> — mantém início e fim
+  local texto="$1" largura="$2" reticencias="…"
+  [ "$USAR_UTF8" -eq 1 ] || reticencias="..."
+  if [ "${#texto}" -le "$largura" ]; then
+    printf '%s' "$texto"
+  elif [ "$largura" -le $(( ${#reticencias} + 4 )) ]; then
+    truncar "$texto" "$largura"
+  else
+    local resto=$(( largura - ${#reticencias} ))
+    local ini=$(( resto / 2 )) fim=$(( resto - ini ))
+    printf '%s%s%s' "${texto:0:$ini}" "$reticencias" "${texto: -fim}"
   fi
 }
 
@@ -259,9 +277,7 @@ colorir() {  # colorir <nivel> <texto>
   fi
 }
 titulo_secao() {
-  local sep
-  if [ "$USAR_UTF8" -eq 1 ]; then sep=$(printf '─%.0s' {1..64}); else sep=$(printf -- '-%.0s' {1..64}); fi
-  printf '%s\n' "$sep"
+  linha_separadora
   if [ "$USAR_COR" -eq 1 ]; then printf '\033[1;36m %s\033[0m\n' "$1"
   else printf ' %s\n' "$1"; fi
 }
@@ -604,18 +620,18 @@ coletar_memoria() {
 }
 interpretar_overcommit() {
   case "$1" in
-    0) printf 'heurístico (padrão)' ;;
-    1) printf 'sempre permite (sem limite)' ;;
-    2) printf 'estrito (swap + ratio da RAM)' ;;
+    0) printf 'heurístico' ;;
+    1) printf 'sempre permite' ;;
+    2) printf 'estrito' ;;
     *) printf 'desconhecido' ;;
   esac
 }
 interpretar_swappiness() {
   local v="$1"
   eh_inteiro "$v" || { printf ''; return; }
-  if [ "$v" -le 10 ]; then printf 'baixo — comum em servidor Java/banco'
-  elif [ "$v" -le 60 ]; then printf 'padrão típico (60)'
-  else printf 'alto — kernel troca para swap com facilidade'; fi
+  if [ "$v" -le 10 ]; then printf 'baixo'
+  elif [ "$v" -le 60 ]; then printf 'padrão típico'
+  else printf 'alto'; fi
 }
 
 # --- Coleta: disco e inode ------------------------------------------------------
@@ -1402,6 +1418,8 @@ avaliar_tudo() {
   for linha in "${APPS_LINHAS[@]}"; do
     IFS="$(printf '\t')" read -r -a c <<< "$linha"
     local tipo="${c[0]}" rotulo="${c[1]}" pid="${c[2]}" xmx="${c[10]}" fd_limite="${c[14]}"
+    local portas_txt=""
+    [ "${c[15]}" != "-" ] && portas_txt=", porta(s) ${c[15]}"
     case "$tipo" in
       fluig|wildfly|jvm)
         qtd_jvm=$(( qtd_jvm + 1 ))
@@ -1412,24 +1430,24 @@ avaliar_tudo() {
             xmx_pct_d=$(pct_decimos "$xmx" "$DIAG_MEM_TOTAL_KIB")
             if [ "$xmx_pct_d" -gt 900 ]; then
               registrar_alerta 2 "xmx_ram_pct" "$(json_decimos "$xmx_pct_d")" "90" \
-                "$rotulo (PID $pid): Xmx de $(fmt_kib "$xmx") é $(fmt_decimos "$xmx_pct_d")% da RAM, sem margem para o SO"
+                "$rotulo (PID $pid$portas_txt): Xmx de $(fmt_kib "$xmx") é $(fmt_decimos "$xmx_pct_d")% da RAM, sem margem para o SO"
             elif [ "$xmx_pct_d" -gt 750 ]; then
               registrar_alerta 1 "xmx_ram_pct" "$(json_decimos "$xmx_pct_d")" "75" \
-                "$rotulo (PID $pid): Xmx de $(fmt_kib "$xmx") é $(fmt_decimos "$xmx_pct_d")% da RAM"
+                "$rotulo (PID $pid$portas_txt): Xmx de $(fmt_kib "$xmx") é $(fmt_decimos "$xmx_pct_d")% da RAM"
             fi
           fi
         else
           qtd_sem_xmx=$(( qtd_sem_xmx + 1 ))
           registrar_alerta 1 "xmx_ausente" "null" "null" \
-            "$rotulo (PID $pid) sem -Xmx definido: heap implícito da JVM em servidor de aplicação"
+            "$rotulo (PID $pid$portas_txt) sem -Xmx definido: heap implícito da JVM em servidor de aplicação"
         fi
         if eh_inteiro "$fd_limite" && [ "$fd_limite" -ge 0 ]; then
           if [ "$fd_limite" -lt "$LIM_FD_JVM_CRITICO" ]; then
             registrar_alerta 2 "jvm_max_open_files" "$fd_limite" "$LIM_FD_JVM_CRITICO" \
-              "$rotulo (PID $pid): limite de arquivos abertos baixo ($fd_limite); risco de 'Too many open files'"
+              "$rotulo (PID $pid$portas_txt): limite de arquivos abertos baixo ($fd_limite); risco de 'Too many open files'"
           elif [ "$fd_limite" -lt "$LIM_FD_JVM_ATENCAO" ]; then
             registrar_alerta 1 "jvm_max_open_files" "$fd_limite" "$LIM_FD_JVM_ATENCAO" \
-              "$rotulo (PID $pid): limite de arquivos abertos em $fd_limite"
+              "$rotulo (PID $pid$portas_txt): limite de arquivos abertos em $fd_limite"
           fi
         fi
         ;;
@@ -1497,33 +1515,217 @@ avaliar_tudo() {
   fi
 }
 
-# Linha de contexto da aplicação para o resumo executivo
-contexto_aplicacao() {
-  local linha achou=""
-  local -a c=()
+# --- Apresentação: largura, quebra de linha e nomes amigáveis -----------------
+# Só apresentação: nada aqui coleta dado novo nem altera o servidor.
+
+# Largura útil do terminal: COLUMNS, senão tput; piso 80, teto 120.
+detectar_largura() {
+  local cols="${COLUMNS:-}"
+  if ! eh_inteiro "$cols" || [ "$cols" -le 0 ]; then
+    cols=""
+    if [ -t 1 ] && tem_comando tput; then
+      cols=$(tput cols 2>/dev/null)
+    fi
+  fi
+  eh_inteiro "$cols" || cols=100
+  [ "$cols" -lt 80 ] && cols=80
+  [ "$cols" -gt 120 ] && cols=120
+  LARGURA="$cols"
+}
+
+repetir_char() {  # repetir_char <char> <n>
+  local i s=""
+  for ((i=0; i<$2; i++)); do s="${s}$1"; done
+  printf '%s' "$s"
+}
+linha_separadora() {  # linha_separadora [forte]
+  local ch
+  if [ "${1:-}" = "forte" ]; then
+    if [ "$USAR_UTF8" -eq 1 ]; then ch="═"; else ch="="; fi
+  else
+    if [ "$USAR_UTF8" -eq 1 ]; then ch="─"; else ch="-"; fi
+  fi
+  repetir_char "$ch" "$LARGURA"
+  printf '\n'
+}
+
+# Imprime texto quebrando na largura do terminal, com prefixo na primeira
+# linha e prefixo de continuação nas demais. Palavra maior que a linha
+# (ex.: hostname longo) é cortada na marra, sem estourar a largura.
+# 4º argumento opcional: caracteres invisíveis (ANSI) no prefixo inicial.
+imprimir_quebrado() {  # imprimir_quebrado <prefixo> <texto> [continuacao] [invisiveis]
+  local prefixo="$1" texto="$2" cont="${3:-$1}" invisiveis="${4:-0}"
+  local atual="$prefixo" desconto="$invisiveis" tem=0 palavra cabe espaco
+  local -a palavras=()
+  read -r -a palavras <<< "$texto"
+  if [ "${#palavras[@]}" -eq 0 ]; then
+    printf '%s\n' "${prefixo% }"
+    return 0
+  fi
+  for palavra in "${palavras[@]}"; do
+    while [ -n "$palavra" ]; do
+      espaco=0; [ "$tem" -eq 1 ] && espaco=1
+      if [ $(( ${#atual} - desconto + espaco + ${#palavra} )) -le "$LARGURA" ]; then
+        [ "$tem" -eq 1 ] && atual="${atual} "
+        atual="${atual}${palavra}"
+        tem=1
+        palavra=""
+      elif [ "$tem" -eq 1 ]; then
+        printf '%s\n' "$atual"
+        atual="$cont"; desconto=0; tem=0
+      else
+        cabe=$(( LARGURA - ( ${#atual} - desconto ) ))
+        [ "$cabe" -lt 1 ] && cabe=1
+        # Palavra longa (hostname/caminho): prefere quebrar num separador
+        # (. - / _) entre 40% e 85% do espaço, em vez de cortar no meio.
+        local corte="$cabe" k ch
+        for ((k = cabe * 85 / 100; k >= cabe * 40 / 100 && k >= 1; k--)); do
+          ch="${palavra:$((k-1)):1}"
+          case "$ch" in .|-|/|_) corte="$k"; break ;; esac
+        done
+        printf '%s%s\n' "$atual" "${palavra:0:$corte}"
+        palavra="${palavra:$corte}"
+        atual="$cont"; desconto=0; tem=0
+      fi
+    done
+  done
+  [ "$tem" -eq 1 ] && printf '%s\n' "$atual"
+  return 0
+}
+
+# Linha "Rótulo    valor..." com valor quebrado e alinhado sob o valor.
+campo() {  # campo <rotulo> <valor>
+  # Padding manual por caracteres: printf %-18s conta bytes e desalinharia
+  # rótulos com acento (Virtualização, Configuração...).
+  local espacos prefixo cont
+  local n=$(( 18 - ${#1} )); [ "$n" -lt 1 ] && n=1
+  printf -v espacos '%*s' "$n" ""
+  prefixo="  $1$espacos "
+  printf -v cont '%21s' ""
+  imprimir_quebrado "$prefixo" "$2" "$cont"
+}
+
+# Imprime texto alinhado à esquerda em <largura> colunas (por caracteres).
+alinha_esq() {  # alinha_esq <texto> <largura>
+  local n=$(( $2 - ${#1} )); [ "$n" -lt 0 ] && n=0
+  printf '%s%*s' "$1" "$n" ""
+}
+
+# Rótulo de nível para tabela/veredito: sempre textual, cor opcional.
+rotulo_curto() {  # rotulo_curto <nivel>
+  local texto
+  case "$1" in 2) texto="CRÍTICO" ;; 1) texto="ATENÇÃO" ;; *) texto="OK" ;; esac
+  colorir "$1" "[$texto]"
+}
+
+# Nome amigável das aplicações, distinguindo instâncias do mesmo tipo.
+# Inferência só por porta conhecida (Fluig principal x realtime); sem
+# porta conhecida, numera as instâncias. Não usa linha de comando.
+tem_porta() {  # tem_porta <lista-csv> <porta>
+  case ",$1," in *",$2,"*) return 0 ;; *) return 1 ;; esac
+}
+nomear_aplicacoes() {
+  local linha i j
+  local -a c=() nomes=() tipos=() ordens=()
+  declare -A total_por_tipo=() ordem_por_tipo=() uso_nome=()
   for linha in "${APPS_LINHAS[@]}"; do
     IFS="$(printf '\t')" read -r -a c <<< "$linha"
-    case "${c[0]}" in
-      fluig|wildfly|protheus)
-        local heap_txt=""
-        if eh_inteiro "${c[10]}" && [ "${c[10]}" -gt 0 ]; then
-          heap_txt=", heap máx. $(fmt_kib "${c[10]}")"
-        fi
-        achou="${c[1]} no ar (PID ${c[2]}, há $(fmt_duracao "${c[4]}"), RSS $(fmt_kib "${c[6]}")${heap_txt})"
-        break
-        ;;
-    esac
+    total_por_tipo[${c[0]}]=$(( ${total_por_tipo[${c[0]}]:-0} + 1 ))
   done
-  if [ -n "$achou" ]; then
-    printf '%s' "$achou"
-  elif [ "${#APPS_LINHAS[@]}" -gt 0 ]; then
-    printf 'Nenhum Fluig/Protheus identificado; há JVM/banco local em destaque na seção 6'
-  elif [ "$IS_ROOT" -eq 0 ]; then
-    printf 'Nenhum Fluig/WildFly/Java/Protheus identificado (sem root, processo de outro usuário pode não aparecer)'
-  else
-    printf 'Nenhum Fluig/WildFly/Java/Protheus em execução identificado'
-  fi
+  for linha in "${APPS_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    local tipo="${c[0]}" portas="${c[15]}" nome=""
+    ordem_por_tipo[$tipo]=$(( ${ordem_por_tipo[$tipo]:-0} + 1 ))
+    ordens+=("${ordem_por_tipo[$tipo]}")
+    tipos+=("$tipo")
+    case "$tipo" in
+      fluig|wildfly)
+        local base="Fluig"; [ "$tipo" = "wildfly" ] && base="WildFly"
+        if tem_porta "$portas" 8888 && ! tem_porta "$portas" 8983 \
+           && ! tem_porta "$portas" 8080 && ! tem_porta "$portas" 8443; then
+          nome="$base realtime"
+        elif tem_porta "$portas" 8983 || tem_porta "$portas" 8080 \
+             || tem_porta "$portas" 8443 || tem_porta "$portas" 80 \
+             || tem_porta "$portas" 443; then
+          nome="$base principal"
+        else
+          nome="$base"
+        fi
+        ;;
+      protheus) nome="Protheus" ;;
+      jvm)      nome="JVM (Java)" ;;
+      *)        nome="${c[1]}" ;;
+    esac
+    # Instâncias do mesmo tipo sem papel conhecido: numerar.
+    if [ "${total_por_tipo[$tipo]}" -gt 1 ]; then
+      case "$nome" in
+        *" principal"|*" realtime") ;;
+        *) nome="$nome instância ${ordem_por_tipo[$tipo]}" ;;
+      esac
+    fi
+    nomes+=("$nome")
+    uso_nome["$tipo|$nome"]=$(( ${uso_nome["$tipo|$nome"]:-0} + 1 ))
+  done
+  # Papel repetido (ex.: dois "principal"): desambiguar com o número.
+  for i in "${!nomes[@]}"; do
+    if [ "${uso_nome["${tipos[$i]}|${nomes[$i]}"]:-0}" -gt 1 ]; then
+      nomes[$i]="${nomes[$i]} (instância ${ordens[$i]})"
+    fi
+  done
+  # Reescreve só o campo do rótulo (índice 1) de cada linha.
+  local -a novas=()
+  for i in "${!APPS_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "${APPS_LINHAS[$i]}"
+    c[1]="${nomes[$i]}"
+    local nova="${c[0]}"
+    for j in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+      nova="${nova}$(printf '\t')${c[$j]:--}"
+    done
+    novas+=("$nova")
+  done
+  APPS_LINHAS=("${novas[@]}")
 }
+
+# Aplicação principal para o veredito: Fluig/WildFly/Protheus de maior RSS
+# (APPS_LINHAS já vem ordenado por RSS); senão a primeira da lista.
+linha_aplicacao_principal() {
+  local linha
+  local -a c=()
+  # Primeiro quem tem papel "principal"; depois Fluig/WildFly/Protheus.
+  for linha in "${APPS_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    case "${c[1]}" in *" principal"*) printf '%s' "$linha"; return 0 ;; esac
+  done
+  for linha in "${APPS_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    case "${c[0]}" in fluig|wildfly|protheus) printf '%s' "$linha"; return 0 ;; esac
+  done
+  [ "${#APPS_LINHAS[@]}" -gt 0 ] && printf '%s' "${APPS_LINHAS[0]}"
+  return 0
+}
+# Índices das aplicações na ordem de exibição: "principal" primeiro.
+indices_apps_exibicao() {
+  local i passe
+  local -a c=()
+  for passe in 1 2; do
+    for i in "${!APPS_LINHAS[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "${APPS_LINHAS[$i]}"
+      case "${c[1]}" in
+        *" principal"*) [ "$passe" -eq 1 ] && printf '%s ' "$i" ;;
+        *)              [ "$passe" -eq 2 ] && printf '%s ' "$i" ;;
+      esac
+    done
+  done
+}
+descricao_aplicacao() {  # descricao_aplicacao <linha-de-app>
+  local -a c=()
+  IFS="$(printf '\t')" read -r -a c <<< "$1"
+  local portas_txt=""
+  [ "${c[15]}" != "-" ] && portas_txt=", porta(s) ${c[15]}"
+  printf '%s no ar (PID %s%s, há %s, RSS %s)' \
+    "${c[1]}" "${c[2]}" "$portas_txt" "$(fmt_duracao "${c[4]}")" "$(fmt_kib "${c[6]}")"
+}
+
 
 # Próximos passos de investigação (somente leitura), derivados dos alertas
 proximos_passos() {
@@ -1533,7 +1735,11 @@ proximos_passos() {
     metrica="${AL_METRICA[$i]}"
     case "$metrica" in
       disco_uso_pct|inode_uso_pct|apagados_abertos_kib)
-        passos+=("Disco: rodar com --completo para ver maiores diretórios e apagados-ainda-abertos; conferir logs da aplicação antes de qualquer limpeza.") ;;
+        if [ "$MODO" = "completo" ]; then
+          passos+=("Disco: conferir maiores diretórios e apagados-ainda-abertos na seção 4 e os logs da aplicação antes de qualquer limpeza.")
+        else
+          passos+=("Disco: rodar com --completo para ver maiores diretórios e apagados-ainda-abertos; conferir logs da aplicação antes de qualquer limpeza.")
+        fi ;;
       oom_24h|oom_7d|memoria_disponivel_pct|swap_uso_pct|psi_memoria*)
         passos+=("Memória: cruzar o horário do OOM/pressão com a queda relatada e comparar Xmx + RSS da JVM com a RAM total.") ;;
       cpu_steal_pct)
@@ -1565,356 +1771,557 @@ proximos_passos() {
 }
 
 # --- Apresentação: terminal ------------------------------------------------------
+# Hierarquia: cabeçalho curto -> VEREDITO (10 segundos) -> RESUMO separando
+# atenção de informação -> seções de detalhe. Modo rápido mostra o essencial;
+# detalhe técnico secundário só no --completo. Tabelas se adaptam à largura
+# do terminal (80 a 120 colunas).
 mostrar_terminal() {
-  local linha i
+  local linha i mostrados limite
   local -a c=()
-  local sep_forte sep
-  if [ "$USAR_UTF8" -eq 1 ]; then
-    sep_forte=$(printf '═%.0s' {1..64}); sep=$(printf '─%.0s' {1..64})
-  else
-    sep_forte=$(printf '=%.0s' {1..64}); sep=$(printf -- '-%.0s' {1..64})
-  fi
+  local modo_txt="rápido"; [ "$MODO" = "completo" ] && modo_txt="completo"
+  local root_txt="sem root"; [ "$IS_ROOT" -eq 1 ] && root_txt="com root"
 
-  printf '%s\n' "$sep_forte"
+  # --- Cabeçalho (hostname longo quebra em linha própria, sem estourar) ---
+  linha_separadora forte
   if [ "$USAR_COR" -eq 1 ]; then
-    printf '\033[1;36m DIAGNÓSTICO DO SERVIDOR — somente leitura\033[0m        v%s\n' "$VERSAO"
+    printf '\033[1;36m DIAGNÓSTICO DO SERVIDOR — somente leitura\033[0m  v%s\n' "$VERSAO"
   else
-    printf ' DIAGNÓSTICO DO SERVIDOR — somente leitura        v%s\n' "$VERSAO"
+    printf ' DIAGNÓSTICO DO SERVIDOR — somente leitura  v%s\n' "$VERSAO"
   fi
-  printf ' %s · %s · modo %s · %s\n' "$DIAG_HOSTNAME" "$DIAG_DATA_TEXTO" \
-    "$([ "$MODO" = "completo" ] && printf 'completo' || printf 'rápido')" \
-    "$([ "$IS_ROOT" -eq 1 ] && printf 'com root' || printf 'sem root')"
-  printf '%s\n' "$sep_forte"
+  campo "Servidor" "$DIAG_HOSTNAME"
+  campo "Coleta" "$DIAG_DATA_TEXTO · modo $modo_txt · $root_txt"
+  linha_separadora forte
 
-  # Resumo executivo + semáforo no topo
-  printf ' RESUMO EXECUTIVO                                    %s\n' "$(rotulo_nivel "$PIOR_NIVEL")"
-  if [ "${#AL_MSG[@]}" -eq 0 ]; then
-    printf ' • Nenhum alerta: CPU, memória e disco dentro dos limiares.\n'
+  # --- Níveis por área, para o veredito ---
+  local load1_pn nivel_load=0 nivel_cpu_uso=0 nivel_iowait=0 nivel_steal=0 nivel_cpu=0
+  load1_pn=$(load_por_nucleo_c "$DIAG_LOAD1_C")
+  if [ "$load1_pn" -gt 100 ]; then nivel_load=2
+  elif [ "$load1_pn" -ge 70 ]; then nivel_load=1; fi
+  if [ "$DIAG_CPU_USO_D" -ge 0 ]; then
+    nivel_cpu_uso=$(nivel_por_pct_alto "$DIAG_CPU_USO_D" "$LIM_CPU_USO_ATENCAO" "$LIM_CPU_USO_CRITICO")
+    nivel_iowait=$(nivel_por_pct_alto "$DIAG_CPU_IOWAIT_D" "$LIM_IOWAIT_ATENCAO" "$LIM_IOWAIT_CRITICO")
+    nivel_steal=$(nivel_por_pct_alto "$DIAG_CPU_STEAL_D" "$LIM_STEAL_ATENCAO" "$LIM_STEAL_CRITICO")
+  fi
+  nivel_cpu="$nivel_load"
+  [ "$nivel_cpu_uso" -gt "$nivel_cpu" ] && nivel_cpu="$nivel_cpu_uso"
+  [ "$nivel_iowait" -gt "$nivel_cpu" ] && nivel_cpu="$nivel_iowait"
+  [ "$nivel_steal" -gt "$nivel_cpu" ] && nivel_cpu="$nivel_steal"
+
+  local nivel_mem=0
+  if [ "$DIAG_MEM_DISP_D" -ge 0 ]; then
+    if [ "$DIAG_MEM_DISP_D" -lt 100 ]; then nivel_mem=2
+    elif [ "$DIAG_MEM_DISP_D" -lt 200 ]; then nivel_mem=1; fi
+  fi
+  if [ "$DIAG_SWAP_TOTAL_KIB" -gt 0 ] && [ "$DIAG_SWAP_USADA_D" -ge 600 ] \
+     && { [ "$DIAG_SWAP_IN_DELTA" -gt 0 ] || [ "$DIAG_SWAP_OUT_DELTA" -gt 0 ]; }; then
+    nivel_mem=2
+  fi
+
+  # Pior disco (maior % de uso; inode pode elevar o nível)
+  local pior_montagem="" pior_uso=-1 pior_livre=-1 pior_inode=-1 nivel_disco=0
+  for linha in "${DISCOS_LINHAS[@]}"; do
+    IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    if eh_inteiro "${c[5]}" && [ "${c[5]}" -gt "$pior_uso" ]; then
+      pior_uso="${c[5]}"; pior_montagem="${c[0]}"; pior_livre="${c[4]}"; pior_inode="${c[6]}"
+    fi
+    if eh_inteiro "${c[6]}" && [ "${c[6]}" -ge "$LIM_INODE_CRITICO" ]; then nivel_disco=2
+    elif eh_inteiro "${c[6]}" && [ "${c[6]}" -ge "$LIM_INODE_ATENCAO" ] && [ "$nivel_disco" -lt 1 ]; then nivel_disco=1; fi
+  done
+  if [ "$pior_uso" -ge "$LIM_DISCO_CRITICO" ]; then nivel_disco=2
+  elif [ "$pior_uso" -ge "$LIM_DISCO_ATENCAO" ] && [ "$nivel_disco" -lt 1 ]; then nivel_disco=1; fi
+
+  # --- VEREDITO: semáforo + o que importa, legível em 10 segundos ---
+  printf ' VEREDITO  %s\n' "$(rotulo_nivel "$PIOR_NIVEL")"
+  case "$PIOR_NIVEL" in
+    2) imprimir_quebrado "  " "Há sinal crítico provável de incidente agora." "  " ;;
+    1) imprimir_quebrado "  " "Há ponto(s) de atenção que podem explicar lentidão." "  " ;;
+    *) imprimir_quebrado "  " "Nenhum limiar cruzado nesta foto do momento." "  " ;;
+  esac
+  if [ "$DIAG_CPU_USO_D" -ge 0 ]; then
+    local cpu_txt="uso $(fmt_decimos "$DIAG_CPU_USO_D")% · load $(fmt_centesimos "$load1_pn")/núcleo"
+    [ "$nivel_iowait" -gt 0 ] && cpu_txt="$cpu_txt · iowait $(fmt_decimos "$DIAG_CPU_IOWAIT_D")%"
+    [ "$nivel_steal" -gt 0 ] && cpu_txt="$cpu_txt · steal $(fmt_decimos "$DIAG_CPU_STEAL_D")%"
+    campo "CPU" "$cpu_txt  [$(case "$nivel_cpu" in 2) printf 'CRÍTICO';; 1) printf 'ATENÇÃO';; *) printf 'OK';; esac)]"
   else
-    # Críticos primeiro, depois atenção; no máximo 8 no resumo
-    local mostrados=0 nivel_alvo
+    campo "CPU" "uso indisponível · load $(fmt_centesimos "$load1_pn")/núcleo"
+  fi
+  if [ "$DIAG_MEM_TOTAL_KIB" -gt 0 ]; then
+    local mem_txt="disponível $(fmt_kib "$DIAG_MEM_DISP_KIB") de $(fmt_kib "$DIAG_MEM_TOTAL_KIB") ($(fmt_decimos "$DIAG_MEM_DISP_D")%)"
+    if [ "$DIAG_SWAP_IN_DELTA" -gt 0 ] || [ "$DIAG_SWAP_OUT_DELTA" -gt 0 ]; then
+      mem_txt="$mem_txt · swap com atividade agora"
+    fi
+    campo "Memória" "$mem_txt  [$(case "$nivel_mem" in 2) printf 'CRÍTICO';; 1) printf 'ATENÇÃO';; *) printf 'OK';; esac)]"
+  else
+    campo "Memória" "indisponível (/proc/meminfo ilegível)"
+  fi
+  if [ -n "$pior_montagem" ]; then
+    local disco_txt="$(truncar_meio "$(sanitizar_caminho_exibicao "$pior_montagem")" 36) em ${pior_uso}% ($(fmt_kib "$pior_livre") livres)"
+    if eh_inteiro "$pior_inode" && [ "$pior_inode" -ge "$LIM_INODE_ATENCAO" ]; then
+      disco_txt="$disco_txt · inodes em ${pior_inode}%"
+    fi
+    campo "Disco" "$disco_txt  [$(case "$nivel_disco" in 2) printf 'CRÍTICO';; 1) printf 'ATENÇÃO';; *) printf 'OK';; esac)]"
+  else
+    campo "Disco" "indisponível (ver seção 8)"
+  fi
+  local app_principal
+  app_principal=$(linha_aplicacao_principal)
+  if [ -n "$app_principal" ]; then
+    campo "Aplicação" "$(descricao_aplicacao "$app_principal")"
+  elif [ "$IS_ROOT" -eq 0 ]; then
+    campo "Aplicação" "nenhum Fluig/WildFly/Protheus identificado (sem root pode não aparecer)"
+  else
+    campo "Aplicação" "nenhum Fluig/WildFly/Java/Protheus identificado"
+  fi
+  if [ "${#AL_MSG[@]}" -eq 0 ]; then
+    campo "Principal atenção" "nenhuma"
+  else
+    local principal_msg="" nivel_alvo
+    for nivel_alvo in 2 1; do
+      for i in "${!AL_MSG[@]}"; do
+        if [ "${AL_NIVEL[$i]}" -eq "$nivel_alvo" ]; then principal_msg="${AL_MSG[$i]}"; break 2; fi
+      done
+    done
+    campo "Principal atenção" "$principal_msg"
+  fi
+
+  # --- RESUMO: atenção separada de informação ---
+  titulo_secao "RESUMO"
+  printf '  Precisa de atenção:\n'
+  if [ "${#AL_MSG[@]}" -eq 0 ]; then
+    printf '    nenhum alerta nos limiares.\n'
+  else
+    limite=6; [ "$MODO" = "completo" ] && limite=12
+    mostrados=0
     for nivel_alvo in 2 1; do
       for i in "${!AL_MSG[@]}"; do
         [ "${AL_NIVEL[$i]}" -eq "$nivel_alvo" ] || continue
-        [ "$mostrados" -ge 8 ] && break 2
-        printf ' • %s %s\n' "$(rotulo_nivel "${AL_NIVEL[$i]}")" "${AL_MSG[$i]}"
+        [ "$mostrados" -ge "$limite" ] && break 2
+        local rotulo_txt
+        case "${AL_NIVEL[$i]}" in 2) rotulo_txt="CRÍTICO" ;; *) rotulo_txt="ATENÇÃO" ;; esac
+        if [ "$USAR_COR" -eq 1 ]; then
+          local prefixo_alerta invisiveis
+          prefixo_alerta="    • $(colorir "${AL_NIVEL[$i]}" "[$rotulo_txt]") "
+          invisiveis=$(( ${#prefixo_alerta} - 6 - ${#rotulo_txt} - 3 ))
+          imprimir_quebrado "$prefixo_alerta" "${AL_MSG[$i]}" "      " "$invisiveis"
+        else
+          imprimir_quebrado "    • [$rotulo_txt] " "${AL_MSG[$i]}" "      "
+        fi
         mostrados=$(( mostrados + 1 ))
       done
     done
     if [ "${#AL_MSG[@]}" -gt "$mostrados" ]; then
-      printf ' • … e mais %d alerta(s) nas seções abaixo.\n' $(( ${#AL_MSG[@]} - mostrados ))
+      if [ "$MODO" = "completo" ]; then
+        printf '    … e mais %d alerta(s) nas seções abaixo.\n' \
+          $(( ${#AL_MSG[@]} - mostrados ))
+      else
+        printf '    … e mais %d alerta(s) — rode com --completo para ver todos.\n' \
+          $(( ${#AL_MSG[@]} - mostrados ))
+      fi
     fi
   fi
-  printf ' • %s\n' "$(contexto_aplicacao)"
+  printf '  Informações (sem alerta):\n'
+  if [ "${#APPS_LINHAS[@]}" -eq 0 ]; then
+    imprimir_quebrado "    • " "Nenhuma aplicação em destaque identificada (detalhe na seção 6)." "      "
+  else
+    mostrados=0
+    for i in $(indices_apps_exibicao); do
+      [ "$mostrados" -ge 4 ] && break
+      imprimir_quebrado "    • " "$(descricao_aplicacao "${APPS_LINHAS[$i]}")" "      "
+      mostrados=$(( mostrados + 1 ))
+    done
+    if [ "${#APPS_LINHAS[@]}" -gt "$mostrados" ]; then
+      printf '    • … e mais %d aplicação(ões) na seção 6.\n' $(( ${#APPS_LINHAS[@]} - mostrados ))
+    fi
+  fi
   for linha in "${NOTAS[@]}"; do
-    printf '   %s\n' "$(colorir 3 "Nota: $linha")"
+    imprimir_quebrado "    • " "Nota: $linha" "      "
   done
 
-  # 1) Identidade
-  titulo_secao "1) IDENTIDADE E UPTIME"
-  printf '   %-18s %s\n' "SO" "$DIAG_SO"
-  printf '   %-18s %s · %s · virtualização: %s\n' "Kernel" "$DIAG_KERNEL" "$DIAG_ARQ" "$DIAG_VIRT"
-  printf '   %-18s %s%s\n' "Uptime" "$(fmt_duracao "$DIAG_UPTIME_SEG")" \
-    "$([ -n "$DIAG_BOOT_TEXTO" ] && printf ' (desde %s)' "$DIAG_BOOT_TEXTO")"
-  printf '   %-18s %s%s\n' "Executado por" "$(usuario_exibicao "$DIAG_USUARIO")" \
-    "$([ "$IS_ROOT" -eq 1 ] && printf ' (root)' || printf ' (sem root)')"
+  # --- 1) Servidor ---
+  titulo_secao "1) SERVIDOR"
+  campo "Sistema" "$DIAG_SO · kernel $DIAG_KERNEL · $DIAG_ARQ"
+  campo "Virtualização" "$DIAG_VIRT"
+  campo "Uptime" "$(fmt_duracao "$DIAG_UPTIME_SEG")$([ -n "$DIAG_BOOT_TEXTO" ] && printf ' (desde %s)' "$DIAG_BOOT_TEXTO")"
+  if [ "$IS_ROOT" -eq 1 ]; then
+    campo "Executado por" "$(usuario_exibicao "$DIAG_USUARIO")"
+  else
+    campo "Executado por" "$(usuario_exibicao "$DIAG_USUARIO") (sem root)"
+  fi
 
-  # 2) CPU
+  # --- 2) CPU ---
   titulo_secao "2) CPU E CARGA"
-  printf '   %-18s %s lógicos · %s\n' "Núcleos" \
-    "$([ "$DIAG_NUCLEOS" -gt 0 ] && printf '%s' "$DIAG_NUCLEOS" || printf '?')" \
-    "$(truncar "$DIAG_CPU_MODELO" 52)"
-  local load1_pn nivel_load=0
-  load1_pn=$(load_por_nucleo_c "$DIAG_LOAD1_C")
-  if [ "$load1_pn" -gt 100 ]; then nivel_load=2
-  elif [ "$load1_pn" -ge 70 ]; then nivel_load=1; fi
-  printf '   %-18s %s / %s / %s  (%s por núcleo)  %s\n' "Load 1/5/15" \
-    "$(fmt_centesimos "$DIAG_LOAD1_C")" "$(fmt_centesimos "$DIAG_LOAD5_C")" \
-    "$(fmt_centesimos "$DIAG_LOAD15_C")" "$(fmt_centesimos "$load1_pn")" \
-    "$(rotulo_nivel "$nivel_load")"
+  campo "Núcleos" "$([ "$DIAG_NUCLEOS" -gt 0 ] && printf '%s' "$DIAG_NUCLEOS" || printf '?') lógicos · $(truncar "$DIAG_CPU_MODELO" $(( LARGURA - 40 )))"
+  campo "Load 1/5/15" "$(fmt_centesimos "$DIAG_LOAD1_C") / $(fmt_centesimos "$DIAG_LOAD5_C") / $(fmt_centesimos "$DIAG_LOAD15_C")  ($(fmt_centesimos "$load1_pn") por núcleo)  $(rotulo_curto "$nivel_load")"
   if [ "$DIAG_CPU_USO_D" -ge 0 ]; then
-    local nivel_cpu nivel_iowait nivel_steal
-    nivel_cpu=$(nivel_por_pct_alto "$DIAG_CPU_USO_D" "$LIM_CPU_USO_ATENCAO" "$LIM_CPU_USO_CRITICO")
-    nivel_iowait=$(nivel_por_pct_alto "$DIAG_CPU_IOWAIT_D" "$LIM_IOWAIT_ATENCAO" "$LIM_IOWAIT_CRITICO")
-    nivel_steal=$(nivel_por_pct_alto "$DIAG_CPU_STEAL_D" "$LIM_STEAL_ATENCAO" "$LIM_STEAL_CRITICO")
-    printf '   %-18s %s %s%%  user %s%% · system %s%% · idle %s%%\n' "Uso agora" \
-      "$(barra "$DIAG_CPU_USO_D" "$nivel_cpu")" "$(fmt_decimos "$DIAG_CPU_USO_D")" \
-      "$(fmt_decimos "$DIAG_CPU_USER_D")" "$(fmt_decimos "$DIAG_CPU_SYS_D")" \
-      "$(fmt_decimos "$DIAG_CPU_IDLE_D")"
-    printf '   %-18s %s%% %s        %-10s %s%% %s\n' "Iowait" \
-      "$(fmt_decimos "$DIAG_CPU_IOWAIT_D")" "$(rotulo_nivel "$nivel_iowait")" \
-      "Steal" "$(fmt_decimos "$DIAG_CPU_STEAL_D")" "$(rotulo_nivel "$nivel_steal")"
-    printf '   %s\n' "$(colorir 3 "Janela de amostragem: $(fmt_decimos $(( JANELA_MS / 100 )))s (delta de duas leituras de /proc/stat). Steal = CPU roubada pelo hipervisor.")"
-  else
-    printf '   %-18s — indisponível\n' "Uso agora"
-  fi
-  if [ "$DIAG_PSI_DISPONIVEL" -eq 1 ]; then
-    printf '   %-18s CPU some60 %s%% · memória some60 %s%% (full %s%%) · IO some60 %s%% (full %s%%)\n' \
-      "Pressão (PSI)" "$(fmt_centesimos "$DIAG_PSI_CPU_SOME60_C")" \
-      "$(fmt_centesimos "$DIAG_PSI_MEM_SOME60_C")" "$(fmt_centesimos "$DIAG_PSI_MEM_FULL60_C")" \
-      "$(fmt_centesimos "$DIAG_PSI_IO_SOME60_C")" "$(fmt_centesimos "$DIAG_PSI_IO_FULL60_C")"
-  else
-    printf '   %-18s — indisponível neste kernel\n' "Pressão (PSI)"
-  fi
-  printf '   %-18s %s em execução / %s no total · processos: %s (D: %s · zumbi: %s)\n' \
-    "Threads" "$DIAG_THREADS_RUNNING" "$DIAG_THREADS_TOTAL" \
-    "$DIAG_PROC_TOTAL" "$DIAG_PROC_D" "$DIAG_PROC_Z"
-
-  # 3) Memória
-  titulo_secao "3) MEMÓRIA E SWAP (+ configuração)"
-  if [ "$DIAG_MEM_TOTAL_KIB" -gt 0 ]; then
-    local nivel_mem=0
-    if [ "$DIAG_MEM_DISP_D" -lt 100 ]; then nivel_mem=2
-    elif [ "$DIAG_MEM_DISP_D" -lt 200 ]; then nivel_mem=1; fi
-    printf '   %-18s %s %s%% usada · %s de %s\n' "RAM" \
-      "$(barra "$DIAG_MEM_USADA_D" "$nivel_mem")" "$(fmt_decimos "$DIAG_MEM_USADA_D")" \
-      "$(fmt_kib "$DIAG_MEM_USADA_KIB")" "$(fmt_kib "$DIAG_MEM_TOTAL_KIB")"
-    printf '   %-18s %s (%s%%)  %s\n' "Disponível" "$(fmt_kib "$DIAG_MEM_DISP_KIB")" \
-      "$(fmt_decimos "$DIAG_MEM_DISP_D")" "$(rotulo_nivel "$nivel_mem")"
-    printf '   %-18s livre %s · buffers %s · cache %s · slab %s · shmem %s\n' "Detalhe" \
-      "$(fmt_kib "${MEMINFO[MemFree]:--1}")" "$(fmt_kib "${MEMINFO[Buffers]:--1}")" \
-      "$(fmt_kib "${MEMINFO[Cached]:--1}")" "$(fmt_kib "${MEMINFO[Slab]:--1}")" \
-      "$(fmt_kib "${MEMINFO[Shmem]:--1}")"
-    printf '   %s\n' "$(colorir 3 "Cache alto é normal no Linux; o que importa é o disponível (MemAvailable).")"
-    if [ "$DIAG_CGROUP_LIMITE_KIB" -gt 0 ]; then
-      printf '   %-18s limite %s · atual %s (cgroup)\n' "Limite cgroup" \
-        "$(fmt_kib "$DIAG_CGROUP_LIMITE_KIB")" "$(fmt_kib "$DIAG_CGROUP_ATUAL_KIB")"
+    local barra_w=20; [ "$LARGURA" -lt 96 ] && barra_w=14
+    campo "Uso agora" "$(barra "$DIAG_CPU_USO_D" "$nivel_cpu_uso" "$barra_w") $(fmt_decimos "$DIAG_CPU_USO_D")%  user $(fmt_decimos "$DIAG_CPU_USER_D")% · system $(fmt_decimos "$DIAG_CPU_SYS_D")% · idle $(fmt_decimos "$DIAG_CPU_IDLE_D")%"
+    campo "Iowait / Steal" "iowait $(fmt_decimos "$DIAG_CPU_IOWAIT_D")% $(rotulo_curto "$nivel_iowait") · steal $(fmt_decimos "$DIAG_CPU_STEAL_D")% $(rotulo_curto "$nivel_steal")"
+    if [ "$MODO" = "completo" ]; then
+      imprimir_quebrado "  " "Janela de amostragem: $(fmt_decimos $(( JANELA_MS / 100 )))s (delta de duas leituras de /proc/stat). Steal = CPU roubada pelo hipervisor." "  "
     fi
   else
-    printf '   — indisponível (/proc/meminfo ilegível)\n'
+    campo "Uso agora" "— indisponível"
+  fi
+  # PSI só quando relevante ou no completo (é detalhe técnico)
+  if [ "$DIAG_PSI_DISPONIVEL" -eq 1 ]; then
+    if [ "$MODO" = "completo" ] || [ "$DIAG_PSI_MEM_SOME60_C" -gt 1000 ] \
+       || [ "$DIAG_PSI_IO_SOME60_C" -gt 1000 ] || [ "$DIAG_PSI_CPU_SOME60_C" -gt 1000 ]; then
+      campo "Pressão (PSI)" "CPU $(fmt_centesimos "$DIAG_PSI_CPU_SOME60_C")% · memória $(fmt_centesimos "$DIAG_PSI_MEM_SOME60_C")% (full $(fmt_centesimos "$DIAG_PSI_MEM_FULL60_C")%) · IO $(fmt_centesimos "$DIAG_PSI_IO_SOME60_C")% (full $(fmt_centesimos "$DIAG_PSI_IO_FULL60_C")%) — média de 60s"
+    fi
+  elif [ "$MODO" = "completo" ]; then
+    campo "Pressão (PSI)" "— indisponível neste kernel"
+  fi
+  campo "Threads" "$DIAG_THREADS_RUNNING executando / $DIAG_THREADS_TOTAL no total · $DIAG_PROC_TOTAL processos (D $DIAG_PROC_D · zumbi $DIAG_PROC_Z)"
+
+  # --- 3) Memória ---
+  titulo_secao "3) MEMÓRIA E SWAP"
+  if [ "$DIAG_MEM_TOTAL_KIB" -gt 0 ]; then
+    local barra_w=20; [ "$LARGURA" -lt 96 ] && barra_w=14
+    campo "RAM usada" "$(barra "$DIAG_MEM_USADA_D" "$nivel_mem" "$barra_w") $(fmt_decimos "$DIAG_MEM_USADA_D")% · $(fmt_kib "$DIAG_MEM_USADA_KIB") de $(fmt_kib "$DIAG_MEM_TOTAL_KIB")"
+    campo "Disponível" "$(fmt_kib "$DIAG_MEM_DISP_KIB") ($(fmt_decimos "$DIAG_MEM_DISP_D")%)  $(rotulo_curto "$nivel_mem")"
+    if [ "$MODO" = "completo" ]; then
+      campo "Detalhe" "livre $(fmt_kib "${MEMINFO[MemFree]:--1}") · buffers $(fmt_kib "${MEMINFO[Buffers]:--1}") · cache $(fmt_kib "${MEMINFO[Cached]:--1}") · slab $(fmt_kib "${MEMINFO[Slab]:--1}") · shmem $(fmt_kib "${MEMINFO[Shmem]:--1}")"
+      imprimir_quebrado "  " "Cache alto é normal no Linux; o que importa é o disponível (MemAvailable)." "  "
+      if [ "$DIAG_CGROUP_LIMITE_KIB" -gt 0 ]; then
+        campo "Limite cgroup" "limite $(fmt_kib "$DIAG_CGROUP_LIMITE_KIB") · atual $(fmt_kib "$DIAG_CGROUP_ATUAL_KIB")"
+      fi
+    elif [ "$DIAG_CGROUP_LIMITE_KIB" -gt 0 ]; then
+      campo "Limite cgroup" "limite $(fmt_kib "$DIAG_CGROUP_LIMITE_KIB") · atual $(fmt_kib "$DIAG_CGROUP_ATUAL_KIB")"
+    fi
+  else
+    printf '  — indisponível (/proc/meminfo ilegível)\n'
   fi
   if [ "$DIAG_SWAP_TOTAL_KIB" -eq 0 ]; then
-    printf '   %-18s sem swap configurada %s\n' "Swap" "$(rotulo_nivel 0)"
+    campo "Swap" "sem swap configurada  $(rotulo_curto 0)"
   elif [ "$DIAG_SWAP_TOTAL_KIB" -gt 0 ]; then
-    local nivel_swap=0 atividade_txt="sem atividade na janela"
+    local nivel_swap=0 atividade_txt="sem atividade"
     if [ "$DIAG_SWAP_USADA_D" -ge 600 ] && { [ "$DIAG_SWAP_IN_DELTA" -gt 0 ] || [ "$DIAG_SWAP_OUT_DELTA" -gt 0 ]; }; then
       nivel_swap=2
     elif [ "$DIAG_SWAP_USADA_D" -ge 250 ] || [ "$DIAG_SWAP_IN_DELTA" -gt 0 ] || [ "$DIAG_SWAP_OUT_DELTA" -gt 0 ]; then
       nivel_swap=1
     fi
     if [ "$DIAG_SWAP_IN_DELTA" -gt 0 ] || [ "$DIAG_SWAP_OUT_DELTA" -gt 0 ]; then
-      atividade_txt="atividade na janela: in ${DIAG_SWAP_IN_DELTA} / out ${DIAG_SWAP_OUT_DELTA} páginas"
+      atividade_txt="atividade: in ${DIAG_SWAP_IN_DELTA} / out ${DIAG_SWAP_OUT_DELTA} páginas"
     fi
-    printf '   %-18s %s %s%% · %s de %s · %s  %s\n' "Swap" \
-      "$(barra "$DIAG_SWAP_USADA_D" "$nivel_swap")" "$(fmt_decimos "$DIAG_SWAP_USADA_D")" \
-      "$(fmt_kib "$DIAG_SWAP_USADA_KIB")" "$(fmt_kib "$DIAG_SWAP_TOTAL_KIB")" \
-      "$atividade_txt" "$(rotulo_nivel "$nivel_swap")"
+    local barra_w=20; [ "$LARGURA" -lt 96 ] && barra_w=14
+    local swap_txt="$(barra "$DIAG_SWAP_USADA_D" "$nivel_swap" "$barra_w") $(fmt_decimos "$DIAG_SWAP_USADA_D")% · $(fmt_kib "$DIAG_SWAP_USADA_KIB") de $(fmt_kib "$DIAG_SWAP_TOTAL_KIB")"
+    # "sem atividade" só interessa no completo; atividade agora sempre aparece
+    if [ "$MODO" = "completo" ] || [ "$DIAG_SWAP_IN_DELTA" -gt 0 ] || [ "$DIAG_SWAP_OUT_DELTA" -gt 0 ]; then
+      swap_txt="$swap_txt · $atividade_txt"
+    fi
+    campo "Swap" "$swap_txt  $(rotulo_curto "$nivel_swap")"
   fi
-  printf '   %-18s swappiness %s (%s)\n' "Configuração" \
-    "${DIAG_SWAPPINESS:-?}" "$(interpretar_swappiness "$DIAG_SWAPPINESS")"
-  printf '   %-18s overcommit %s (%s, ratio %s) · dirty_ratio %s · dirty_background %s\n' "" \
-    "${DIAG_OVERCOMMIT:-?}" "$(interpretar_overcommit "$DIAG_OVERCOMMIT")" \
-    "${DIAG_OVERCOMMIT_RATIO:-?}" "${DIAG_DIRTY_RATIO:-?}" "${DIAG_DIRTY_BG_RATIO:-?}"
-  if eh_inteiro "$DIAG_HUGE_TOTAL" && [ "$DIAG_HUGE_TOTAL" -gt 0 ]; then
-    printf '   %-18s hugepages: %s no total, %s livres\n' "" "$DIAG_HUGE_TOTAL" "$DIAG_HUGE_LIVRE"
+  campo "Configuração" "swappiness ${DIAG_SWAPPINESS:-?} ($(interpretar_swappiness "$DIAG_SWAPPINESS")) · overcommit ${DIAG_OVERCOMMIT:-?} ($(interpretar_overcommit "$DIAG_OVERCOMMIT"))"
+  if [ "$MODO" = "completo" ]; then
+    campo "" "overcommit_ratio ${DIAG_OVERCOMMIT_RATIO:-?} · dirty_ratio ${DIAG_DIRTY_RATIO:-?} · dirty_background ${DIAG_DIRTY_BG_RATIO:-?}"
+    if eh_inteiro "$DIAG_HUGE_TOTAL" && [ "$DIAG_HUGE_TOTAL" -gt 0 ]; then
+      campo "" "hugepages: $DIAG_HUGE_TOTAL no total, $DIAG_HUGE_LIVRE livres"
+    fi
   fi
 
-  # 4) Disco
+  # --- 4) Disco ---
   titulo_secao "4) DISCO E INODE"
   if [ "${#DISCOS_LINHAS[@]}" -eq 0 ]; then
-    printf '   — indisponível (ver seção 8)\n'
+    printf '  — indisponível (ver seção 8)\n'
   else
-    printf '   %-24s %-8s %10s %10s %6s  %-22s %6s\n' \
-      "MONTAGEM" "TIPO" "TAMANHO" "LIVRE" "USO" "" "INODE"
-    for linha in "${DISCOS_LINHAS[@]}"; do
-      IFS="$(printf '\t')" read -r -a c <<< "$linha"
-      local nivel_disco=0
-      if eh_inteiro "${c[5]}" && [ "${c[5]}" -ge "$LIM_DISCO_CRITICO" ]; then nivel_disco=2
-      elif eh_inteiro "${c[5]}" && [ "${c[5]}" -ge "$LIM_DISCO_ATENCAO" ]; then nivel_disco=1; fi
-      local uso_txt="-" inode_txt="-" barra_disco=""
-      if eh_inteiro "${c[5]}" && [ "${c[5]}" -ge 0 ]; then
-        uso_txt="${c[5]}%"
-        barra_disco=$(barra $(( c[5] * 10 )) "$nivel_disco" 14)
-      else
-        barra_disco="— tamanho indisponível"
-      fi
-      if eh_inteiro "${c[6]}" && [ "${c[6]}" -ge 0 ]; then inode_txt="${c[6]}%"; fi
-      printf '   %-24s %-8s %10s %10s %6s  %-22s %6s %s%s\n' \
-        "$(truncar "$(sanitizar_caminho_exibicao "${c[0]}")" 24)" "$(truncar "${c[1]}" 8)" \
-        "$([ "${c[2]}" -ge 0 ] && fmt_kib "${c[2]}" || printf -- '-')" \
-        "$([ "${c[4]}" -ge 0 ] && fmt_kib "${c[4]}" || printf -- '-')" \
-        "$uso_txt" "$barra_disco" "$inode_txt" \
-        "$(rotulo_nivel "$nivel_disco")" \
-        "$([ "${c[7]}" = "1" ] && printf ' (rede)')"
+    local barra_disco_w=0
+    if [ "$LARGURA" -ge 110 ]; then barra_disco_w=16
+    elif [ "$LARGURA" -ge 96 ]; then barra_disco_w=12; fi
+    local mont_w=$(( LARGURA - 53 ))
+    [ "$barra_disco_w" -gt 0 ] && mont_w=$(( mont_w - barra_disco_w - 3 ))
+    [ "$mont_w" -lt 18 ] && mont_w=18
+    [ "$mont_w" -gt 48 ] && mont_w=48
+    # No rápido, no máximo 8 montagens (as de maior uso), sempre incluindo "/"
+    local -a disco_idx=()
+    limite=8; [ "$MODO" = "completo" ] && limite=999
+    for i in "${!DISCOS_LINHAS[@]}"; do
+      [ "${#disco_idx[@]}" -lt "$limite" ] && disco_idx+=("$i")
     done
+    if [ "${#DISCOS_LINHAS[@]}" -gt "$limite" ]; then
+      local tem_raiz=0
+      for i in "${disco_idx[@]}"; do
+        IFS="$(printf '\t')" read -r -a c <<< "${DISCOS_LINHAS[$i]}"
+        [ "${c[0]}" = "/" ] && tem_raiz=1
+      done
+      if [ "$tem_raiz" -eq 0 ]; then
+        for i in "${!DISCOS_LINHAS[@]}"; do
+          IFS="$(printf '\t')" read -r -a c <<< "${DISCOS_LINHAS[$i]}"
+          if [ "${c[0]}" = "/" ]; then disco_idx+=("$i"); break; fi
+        done
+      fi
+    fi
+    printf '  '; alinha_esq "MONTAGEM" "$mont_w"
+    printf ' %-7s %9s %9s %5s ' "TIPO" "TAMANHO" "LIVRE" "USO"
+    [ "$barra_disco_w" -gt 0 ] && printf '%*s ' $(( barra_disco_w + 2 )) ""
+    printf '%6s %s\n' "INODE" "NÍVEL"
+    for i in "${disco_idx[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "${DISCOS_LINHAS[$i]}"
+      local nivel_linha=0
+      if eh_inteiro "${c[5]}" && [ "${c[5]}" -ge "$LIM_DISCO_CRITICO" ]; then nivel_linha=2
+      elif eh_inteiro "${c[5]}" && [ "${c[5]}" -ge "$LIM_DISCO_ATENCAO" ]; then nivel_linha=1; fi
+      if eh_inteiro "${c[6]}" && [ "${c[6]}" -ge "$LIM_INODE_CRITICO" ]; then nivel_linha=2
+      elif eh_inteiro "${c[6]}" && [ "${c[6]}" -ge "$LIM_INODE_ATENCAO" ] && [ "$nivel_linha" -lt 1 ]; then nivel_linha=1; fi
+      local uso_txt="-" inode_txt="-"
+      eh_inteiro "${c[5]}" && [ "${c[5]}" -ge 0 ] && uso_txt="${c[5]}%"
+      eh_inteiro "${c[6]}" && [ "${c[6]}" -ge 0 ] && inode_txt="${c[6]}%"
+      local montagem_txt
+      montagem_txt=$(truncar_meio "$(sanitizar_caminho_exibicao "${c[0]}")" "$mont_w")
+      printf '  '; alinha_esq "$montagem_txt" "$mont_w"
+      printf ' %-7s %9s %9s %5s ' "$(truncar "${c[1]}" 7)" \
+        "$([ "${c[2]}" -ge 0 ] && fmt_kib "${c[2]}" || printf -- '-')" \
+        "$([ "${c[4]}" -ge 0 ] && fmt_kib "${c[4]}" || printf -- '-')" "$uso_txt"
+      if [ "$barra_disco_w" -gt 0 ]; then
+        if eh_inteiro "${c[5]}" && [ "${c[5]}" -ge 0 ]; then
+          printf '%s ' "$(barra $(( c[5] * 10 )) "$nivel_linha" "$barra_disco_w")"
+        else
+          printf '—%*s ' $(( barra_disco_w + 1 )) ""
+        fi
+      fi
+      printf '%6s %s\n' "$inode_txt" "$(rotulo_curto "$nivel_linha")"
+    done
+    if [ "${#DISCOS_LINHAS[@]}" -gt "${#disco_idx[@]}" ]; then
+      printf '  … e mais %d montagem(ns) — rode com --completo para ver todas.\n' \
+        $(( ${#DISCOS_LINHAS[@]} - ${#disco_idx[@]} ))
+    fi
   fi
   if [ "$MODO" = "completo" ]; then
-    printf '   %s\n' "$(colorir 3 "Maiores diretórios (profundidade 1, um filesystem, com timeout; sem root pode subestimar):")"
+    printf '  Maiores diretórios (profundidade 1; sem root pode subestimar):\n'
     if [ "${#MAIORES_DIRS_LINHAS[@]}" -eq 0 ]; then
-      printf '   — nenhum diretório acima de 100 MiB nos alvos varridos (ou varredura indisponível)\n'
+      printf '    — nenhum acima de 100 MiB nos alvos varridos (ou varredura indisponível)\n'
     else
-      local maior_dir=0
+      local maior_dir=0 caminho_w=$(( LARGURA - 30 ))
+      [ "$caminho_w" -lt 20 ] && caminho_w=20
       IFS="$(printf '\t')" read -r -a c <<< "${MAIORES_DIRS_LINHAS[0]}"
       maior_dir="${c[0]}"
       for linha in "${MAIORES_DIRS_LINHAS[@]}"; do
         IFS="$(printf '\t')" read -r -a c <<< "$linha"
-        local caminho_dir
-        caminho_dir=$(sanitizar_caminho_exibicao "${c[1]}")
-        printf '   %10s  %s %s\n' "$(fmt_kib "${c[0]}")" \
+        printf '    %10s  %s %s\n' "$(fmt_kib "${c[0]}")" \
           "$(barra "$(pct_decimos "${c[0]}" "$maior_dir")" 0 14)" \
-          "$(truncar "$caminho_dir" 48)"
+          "$(truncar_meio "$(sanitizar_caminho_exibicao "${c[1]}")" "$caminho_w")"
       done
     fi
     if [ "$APAGADOS_QTD" -ge 0 ]; then
-      printf '   %-18s %s arquivo(s), %s retidos\n' "Apagados abertos" \
-        "$APAGADOS_QTD" "$(fmt_kib "$APAGADOS_KIB")"
+      campo "Apagados abertos" "$APAGADOS_QTD arquivo(s), $(fmt_kib "$APAGADOS_KIB") retidos"
     fi
   else
-    printf '   %s\n' "$(colorir 3 "Modo rápido: sem varredura de diretórios nem apagados-abertos (use --completo).")"
+    imprimir_quebrado "  " "Sem varredura de diretórios no modo rápido (use --completo)." "  "
   fi
 
-  # 5) Top consumidores
+  # --- 5) Processos ---
   titulo_secao "5) PROCESSOS QUE MAIS CONSOMEM"
-  printf '   CPU agora (delta na janela; 100%% = 1 núcleo inteiro):\n'
-  printf '   %8s %-8s %-18s %-14s %10s %10s %s\n' "CPU%" "PID" "PROCESSO" "USUÁRIO" "RSS" "TEMPO" "EST"
+  local usuario_w=12 proc_w
+  [ "$LARGURA" -ge 110 ] && usuario_w=18
+  limite=5; [ "$MODO" = "completo" ] && limite=10
+  printf '  CPU agora (100%% = 1 núcleo inteiro):\n'
+  proc_w=$(( LARGURA - 44 - usuario_w ))
+  [ "$proc_w" -lt 16 ] && proc_w=16
+  [ "$proc_w" -gt 30 ] && proc_w=30
+  printf '  %7s %7s ' "CPU%" "PID"; alinha_esq "PROCESSO" "$proc_w"
+  printf ' '; alinha_esq "USUÁRIO" "$usuario_w"
+  printf ' %10s %9s %s\n' "RSS" "TEMPO" "EST"
+  mostrados=0
   for linha in "${TOP_CPU_LINHAS[@]}"; do
+    [ "$mostrados" -ge "$limite" ] && break
     IFS="$(printf '\t')" read -r -a c <<< "$linha"
     local cpu_txt="-"
     [ "${c[0]}" -ge 0 ] && cpu_txt="$(fmt_decimos "${c[0]}")%"
-    printf '   %8s %-8s %-18s %-14s %10s %10s %s\n' "$cpu_txt" "${c[1]}" \
-      "$(truncar "${c[2]}" 18)" "$(truncar "${c[3]}" 14)" \
-      "$(fmt_kib "${c[4]}")" "$(fmt_duracao "${c[5]}")" "${c[6]}"
+    printf '  %7s %7s ' "$cpu_txt" "${c[1]}"
+    alinha_esq "$(truncar "${c[2]}" "$proc_w")" "$proc_w"
+    printf ' '; alinha_esq "$(truncar "${c[3]}" "$usuario_w")" "$usuario_w"
+    printf ' %10s %9s %s\n' "$(fmt_kib "${c[4]}")" "$(fmt_duracao "${c[5]}")" "${c[6]}"
+    mostrados=$(( mostrados + 1 ))
   done
-  printf '   Memória (RSS; inclui páginas compartilhadas):\n'
-  printf '   %10s %7s %-8s %-18s %-14s %10s %s\n' "RSS" "%RAM" "PID" "PROCESSO" "USUÁRIO" "TEMPO" "EST"
+  printf '  Memória (RSS):\n'
+  proc_w=$(( LARGURA - 43 - usuario_w ))
+  [ "$proc_w" -lt 16 ] && proc_w=16
+  [ "$proc_w" -gt 30 ] && proc_w=30
+  printf '  %10s %6s %7s ' "RSS" "%RAM" "PID"; alinha_esq "PROCESSO" "$proc_w"
+  printf ' '; alinha_esq "USUÁRIO" "$usuario_w"
+  printf ' %9s %s\n' "TEMPO" "EST"
+  mostrados=0
   for linha in "${TOP_MEM_LINHAS[@]}"; do
+    [ "$mostrados" -ge "$limite" ] && break
     IFS="$(printf '\t')" read -r -a c <<< "$linha"
-    printf '   %10s %6s%% %-8s %-18s %-14s %10s %s\n' \
-      "$(fmt_kib "${c[0]}")" "$(fmt_decimos "${c[7]}")" "${c[1]}" \
-      "$(truncar "${c[2]}" 18)" "$(truncar "${c[3]}" 14)" \
-      "$(fmt_duracao "${c[5]}")" "${c[6]}"
+    printf '  %10s %5s%% %7s ' "$(fmt_kib "${c[0]}")" "$(fmt_decimos "${c[7]}")" "${c[1]}"
+    alinha_esq "$(truncar "${c[2]}" "$proc_w")" "$proc_w"
+    printf ' '; alinha_esq "$(truncar "${c[3]}" "$usuario_w")" "$usuario_w"
+    printf ' %9s %s\n' "$(fmt_duracao "${c[5]}")" "${c[6]}"
+    mostrados=$(( mostrados + 1 ))
   done
-  printf '   %s\n' "$(colorir 3 "Estado: R executando · S dormindo · D espera de IO · Z zumbi. CPU é delta real, não a média de vida do ps.")"
+  if [ "$MODO" = "completo" ]; then
+    imprimir_quebrado "  " "Estado: R executando · S dormindo · D espera de IO · Z zumbi. CPU é delta real na janela, não a média de vida do ps. RSS inclui páginas compartilhadas." "  "
+  fi
 
-  # 6) Aplicações em destaque
-  titulo_secao "6) FLUIG / WILDFLY / JAVA E PROTHEUS EM DESTAQUE"
+  # --- 6) Aplicações ---
+  titulo_secao "6) APLICAÇÕES EM DESTAQUE"
   if [ "${#APPS_LINHAS[@]}" -eq 0 ]; then
-    printf '   Nenhuma aplicação identificada.%s\n' \
-      "$([ "$IS_ROOT" -eq 0 ] && printf ' Sem root e com hidepid, processo de outro usuário pode não aparecer — não conclua que caiu só por isso.')"
+    imprimir_quebrado "  " "Nenhuma aplicação identificada.$([ "$IS_ROOT" -eq 0 ] && printf ' Sem root e com hidepid, processo de outro usuário pode não aparecer — não conclua que caiu só por isso.')" "  "
   else
-    for linha in "${APPS_LINHAS[@]}"; do
+    for i in $(indices_apps_exibicao); do
+      linha="${APPS_LINHAS[$i]}"
       IFS="$(printf '\t')" read -r -a c <<< "$linha"
       local pct_ram_app=-1
       [ "$DIAG_MEM_TOTAL_KIB" -gt 0 ] && pct_ram_app=$(pct_decimos "${c[6]}" "$DIAG_MEM_TOTAL_KIB")
-      printf '   %s · PID %s · usuário %s · no ar há %s · estado %s\n' \
-        "$(colorir 0 "${c[1]}")" "${c[2]}" "${c[3]}" "$(fmt_duracao "${c[4]}")" "${c[8]}"
-      printf '      RSS %s (%s%% da RAM) · CPU agora %s%% · threads %s' \
-        "$(fmt_kib "${c[6]}")" "$(fmt_decimos "$pct_ram_app")" \
-        "$([ "${c[5]}" -ge 0 ] && fmt_decimos "${c[5]}" || printf -- '-')" "${c[7]}"
-      [ "${c[15]}" != "-" ] && printf ' · portas: %s' "${c[15]}"
-      printf '\n'
+      local portas_txt="porta(s): não visível(is)"
+      [ "${c[15]}" != "-" ] && portas_txt="porta(s): ${c[15]}"
+      imprimir_quebrado "  " "${c[1]} · PID ${c[2]} · $portas_txt · usuário ${c[3]} · no ar há $(fmt_duracao "${c[4]}") · estado ${c[8]}" "    "
+      imprimir_quebrado "    " "RSS $(fmt_kib "${c[6]}") ($(fmt_decimos "$pct_ram_app")% da RAM) · CPU agora $([ "${c[5]}" -ge 0 ] && fmt_decimos "${c[5]}" || printf -- '-')% · threads ${c[7]}" "    "
       case "${c[0]}" in
         fluig|wildfly|jvm)
           if [ "${c[10]}" -gt 0 ]; then
             local xmx_pct_app
             xmx_pct_app=$(pct_decimos "${c[10]}" "$DIAG_MEM_TOTAL_KIB")
-            printf '      Heap: Xms %s · Xmx %s (%s%% da RAM)' \
-              "$([ "${c[9]}" -gt 0 ] && fmt_kib "${c[9]}" || printf 'não definido')" \
-              "$(fmt_kib "${c[10]}")" "$(fmt_decimos "$xmx_pct_app")"
+            local heap_txt="Heap: Xms $([ "${c[9]}" -gt 0 ] && fmt_kib "${c[9]}" || printf 'não definido') · Xmx $(fmt_kib "${c[10]}") ($(fmt_decimos "$xmx_pct_app")% da RAM)"
+            [ "${c[11]}" -gt 0 ] && heap_txt="$heap_txt · MaxMetaspace $(fmt_kib "${c[11]}")"
+            [ "${c[12]}" != "-" ] && heap_txt="$heap_txt · GC ${c[12]}"
+            imprimir_quebrado "    " "$heap_txt" "    "
           else
-            printf '      Heap: Xms %s · Xmx não definido (padrão da JVM) %s' \
-              "$([ "${c[9]}" -gt 0 ] && fmt_kib "${c[9]}" || printf 'não definido')" \
-              "$(rotulo_nivel 1)"
+            imprimir_quebrado "    " "Heap: Xms $([ "${c[9]}" -gt 0 ] && fmt_kib "${c[9]}" || printf 'não definido') · Xmx não definido (padrão da JVM)  [ATENÇÃO]" "    "
           fi
-          [ "${c[11]}" -gt 0 ] && printf ' · MaxMetaspace %s' "$(fmt_kib "${c[11]}")"
-          [ "${c[12]}" != "-" ] && printf ' · GC %s' "${c[12]}"
-          printf '\n'
-          printf '      %s\n' "$(colorir 3 "RSS acima do Xmx pode ser normal (metaspace, threads, buffers); compare com a pressão de memória.")"
+          if [ "$MODO" = "completo" ]; then
+            imprimir_quebrado "    " "RSS acima do Xmx pode ser normal (metaspace, threads, buffers); compare com a pressão de memória." "    "
+          fi
           ;;
       esac
       if [ "${c[13]}" -ge 0 ] || [ "${c[14]}" -ge 0 ]; then
-        printf '      Arquivos abertos: %s / limite %s\n' \
-          "$([ "${c[13]}" -ge 0 ] && printf '%s' "${c[13]}" || printf 'sem permissão')" \
-          "$([ "${c[14]}" -ge 0 ] && printf '%s' "${c[14]}" || printf '?')"
+        imprimir_quebrado "    " "Arquivos abertos: $([ "${c[13]}" -ge 0 ] && printf '%s' "${c[13]}" || printf 'sem permissão') / limite $([ "${c[14]}" -ge 0 ] && printf '%s' "${c[14]}" || printf '?')" "    "
       fi
-      [ "${c[16]}" != "-" ] && printf '      Diretório-base: %s\n' "$(truncar "${c[16]}" 64)"
+      if [ "${c[16]}" != "-" ]; then
+        imprimir_quebrado "    " "Diretório-base: $(truncar_meio "${c[16]}" $(( LARGURA - 22 )))" "    "
+      fi
     done
-    printf '   %s\n' "$(colorir 3 "Linha de comando completa nunca é exibida (pode conter segredo); só campos extraídos.")"
+    if [ "$MODO" = "completo" ]; then
+      imprimir_quebrado "  " "Linha de comando completa nunca é exibida (pode conter segredo); só campos extraídos." "  "
+    fi
   fi
 
-  # 7) Rede
+  # --- 7) Rede ---
   titulo_secao "7) REDE (resumo)"
   if [ "${#REDE_LINHAS[@]}" -eq 0 ]; then
-    printf '   — nenhuma interface além de loopback identificada\n'
+    printf '  — nenhuma interface além de loopback identificada\n'
   else
-    printf '   %-14s %-10s %-18s %12s %12s %14s %s\n' \
-      "INTERFACE" "ESTADO" "IP" "RX total" "TX total" "TAXA aprox." "ERROS/DROPS"
-    for linha in "${REDE_LINHAS[@]}"; do
-      IFS="$(printf '\t')" read -r -a c <<< "$linha"
+    # Rápido: só interfaces ativas (máx. 4), sem totais acumulados.
+    local -a rede_idx=()
+    if [ "$MODO" = "completo" ]; then
+      for i in "${!REDE_LINHAS[@]}"; do rede_idx+=("$i"); done
+    else
+      for i in "${!REDE_LINHAS[@]}"; do
+        IFS="$(printf '\t')" read -r -a c <<< "${REDE_LINHAS[$i]}"
+        if [ "${c[1]}" = "up" ] && [ "${#rede_idx[@]}" -lt 4 ]; then rede_idx+=("$i"); fi
+      done
+      if [ "${#rede_idx[@]}" -eq 0 ]; then
+        for i in "${!REDE_LINHAS[@]}"; do
+          [ "${#rede_idx[@]}" -lt 4 ] && rede_idx+=("$i")
+        done
+      fi
+    fi
+    local iface_w=14
+    if [ "$LARGURA" -ge 110 ]; then iface_w=22
+    elif [ "$LARGURA" -ge 96 ]; then iface_w=16; fi
+    local rede_com_totais=0
+    [ "$MODO" = "completo" ] && [ "$LARGURA" -ge 110 ] && rede_com_totais=1
+    printf '  '; alinha_esq "INTERFACE" "$iface_w"
+    printf ' %-9s ' "ESTADO"; alinha_esq "IP" 15
+    if [ "$rede_com_totais" -eq 1 ]; then
+      printf ' %11s %11s %-22s %s\n' "RX total" "TX total" "TAXA aprox." "ERROS/DROPS"
+    else
+      printf ' %-22s %s\n' "TAXA aprox." "ERROS/DROPS"
+    fi
+    for i in "${rede_idx[@]}"; do
+      IFS="$(printf '\t')" read -r -a c <<< "${REDE_LINHAS[$i]}"
       local taxa="-"
       if [ "${c[7]}" -ge 0 ]; then
-        taxa="↓$(fmt_bytes "${c[7]}")/s ↑$(fmt_bytes "${c[8]}")/s"
-        [ "$USAR_UTF8" -eq 0 ] && taxa="rx $(fmt_bytes "${c[7]}")/s tx $(fmt_bytes "${c[8]}")/s"
+        if [ "$USAR_UTF8" -eq 1 ]; then
+          taxa="↓$(fmt_bytes "${c[7]}")/s ↑$(fmt_bytes "${c[8]}")/s"
+        else
+          taxa="rx $(fmt_bytes "${c[7]}")/s tx $(fmt_bytes "${c[8]}")/s"
+        fi
       fi
-      printf '   %-14s %-10s %-18s %12s %12s %14s %s/%s\n' \
-        "$(truncar "${c[0]}" 14)" "${c[1]}" "${c[2]}" \
-        "$(fmt_bytes "${c[3]}")" "$(fmt_bytes "${c[4]}")" "$taxa" "${c[5]}" "${c[6]}"
+      printf '  '; alinha_esq "$(truncar "${c[0]}" "$iface_w")" "$iface_w"
+      printf ' %-9s ' "${c[1]}"; alinha_esq "$(truncar "${c[2]}" 15)" 15
+      if [ "$rede_com_totais" -eq 1 ]; then
+        printf ' %11s %11s %-22s %s/%s\n' "$(fmt_bytes "${c[3]}")" \
+          "$(fmt_bytes "${c[4]}")" "$taxa" "${c[5]}" "${c[6]}"
+      else
+        printf ' %-22s %s/%s\n' "$taxa" "${c[5]}" "${c[6]}"
+      fi
     done
+    if [ "${#REDE_LINHAS[@]}" -gt "${#rede_idx[@]}" ]; then
+      printf '  … e mais %d interface(s) — rode com --completo para ver todas.\n' \
+        $(( ${#REDE_LINHAS[@]} - ${#rede_idx[@]} ))
+    fi
   fi
-  printf '   %-18s estabelecidas %s · TIME-WAIT %s · escutando %s · gateway %s · nameservers %s\n' \
-    "TCP" "$DIAG_TCP_ESTAB" "$DIAG_TCP_TIMEWAIT" "$DIAG_TCP_LISTEN" \
-    "$([ "$DIAG_GATEWAY" -eq 1 ] && printf 'presente' || printf 'ausente')" \
-    "$([ "$DIAG_NAMESERVERS" -ge 0 ] && printf '%s' "$DIAG_NAMESERVERS" || printf '?')"
+  campo "TCP" "estab. $DIAG_TCP_ESTAB · TIME-WAIT $DIAG_TCP_TIMEWAIT · escutando $DIAG_TCP_LISTEN · gateway $([ "$DIAG_GATEWAY" -eq 1 ] && printf 'ok' || printf 'AUSENTE') · DNS $([ "$DIAG_NAMESERVERS" -ge 0 ] && printf '%s' "$DIAG_NAMESERVERS" || printf '?')"
 
-  # 8) Serviços, OOM, usuários, limites
+  # --- 8) Serviços, OOM, usuários e limites ---
   titulo_secao "8) SERVIÇOS, OOM, USUÁRIOS E LIMITES"
   case "$DIAG_SERVICOS_STATUS" in
-    nao_aplicavel) printf '   %-18s não aplicável (PID 1 não é systemd)\n' "Serviços falhos" ;;
-    indisponivel)  printf '   %-18s — indisponível\n' "Serviços falhos" ;;
+    nao_aplicavel) campo "Serviços falhos" "não aplicável (PID 1 não é systemd)" ;;
+    indisponivel)  campo "Serviços falhos" "— indisponível" ;;
     *)
       if [ "${#SERVICOS_FALHOS_LINHAS[@]}" -eq 0 ]; then
-        printf '   %-18s nenhum %s\n' "Serviços falhos" "$(rotulo_nivel 0)"
+        campo "Serviços falhos" "nenhum  $(rotulo_curto 0)"
       else
-        printf '   %-18s %d unidade(s):\n' "Serviços falhos" "${#SERVICOS_FALHOS_LINHAS[@]}"
+        campo "Serviços falhos" "${#SERVICOS_FALHOS_LINHAS[@]} unidade(s):"
+        limite=5; [ "$MODO" = "completo" ] && limite=999
+        mostrados=0
         for linha in "${SERVICOS_FALHOS_LINHAS[@]}"; do
+          [ "$mostrados" -ge "$limite" ] && break
           IFS="$(printf '\t')" read -r -a c <<< "$linha"
-          printf '      • %s — %s\n' "${c[0]}" "${c[1]}"
+          imprimir_quebrado "    • " "${c[0]} — ${c[1]:-}" "      "
+          mostrados=$(( mostrados + 1 ))
         done
+        if [ "${#SERVICOS_FALHOS_LINHAS[@]}" -gt "$mostrados" ]; then
+          printf '    … e mais %d unidade(s) — rode com --completo.\n' \
+            $(( ${#SERVICOS_FALHOS_LINHAS[@]} - mostrados ))
+        fi
       fi
       ;;
   esac
   if [ "$DIAG_OOM_24H" -ge 0 ] || [ "$DIAG_OOM_7D" -ge 0 ]; then
-    printf '   %-18s últimas 24h: %s · até 7 dias: %s%s\n' "OOM killer" \
-      "$([ "$DIAG_OOM_24H" -ge 0 ] && printf '%s evento(s)' "$DIAG_OOM_24H" || printf 'não consultado')" \
-      "$([ "$DIAG_OOM_7D" -ge 0 ] && printf '%s evento(s)' "$DIAG_OOM_7D" || printf 'não consultado (use --completo)')" \
-      "$([ -n "$DIAG_OOM_ULTIMO" ] && printf ' · mais recente: %s' "$DIAG_OOM_ULTIMO")"
+    campo "OOM killer" "últimas 24h: $([ "$DIAG_OOM_24H" -ge 0 ] && printf '%s evento(s)' "$DIAG_OOM_24H" || printf 'não consultado') · até 7 dias: $([ "$DIAG_OOM_7D" -ge 0 ] && printf '%s evento(s)' "$DIAG_OOM_7D" || printf '— (--completo)')$([ -n "$DIAG_OOM_ULTIMO" ] && printf ' · mais recente: %s' "$DIAG_OOM_ULTIMO")"
   else
-    printf '   %-18s — indisponível (sem permissão; não significa "sem OOM")\n' "OOM killer"
+    campo "OOM killer" "— indisponível (sem permissão; não significa \"sem OOM\")"
   fi
-  printf '   %-18s %s sessão(ões)%s\n' "Usuários logados" \
-    "$([ "$DIAG_SESSOES" -ge 0 ] && printf '%s' "$DIAG_SESSOES" || printf '?')" \
-    "$([ -n "$DIAG_USUARIOS_LOGADOS" ] && printf ' · %s' "$DIAG_USUARIOS_LOGADOS")"
-  printf '   %-18s arquivos abertos (ulimit -n) %s · processos (ulimit -u) %s\n' \
-    "Limites da sessão" "${DIAG_ULIMIT_N:-?}" "${DIAG_ULIMIT_U:-?}"
-  printf '   %s\n' "$(colorir 3 "Limites acima são da sua sessão; o limite do serviço pode ser outro (ver FDs na seção 6).")"
+  campo "Usuários logados" "$([ "$DIAG_SESSOES" -ge 0 ] && printf '%s' "$DIAG_SESSOES" || printf '?') sessão(ões)$([ -n "$DIAG_USUARIOS_LOGADOS" ] && printf ' · %s' "$DIAG_USUARIOS_LOGADOS")"
+  campo "Limites da sessão" "arquivos (ulimit -n) ${DIAG_ULIMIT_N:-?} · processos (ulimit -u) ${DIAG_ULIMIT_U:-?}"
+  if [ "$MODO" = "completo" ]; then
+    imprimir_quebrado "  " "Limites acima são da sua sessão; o limite do serviço pode ser outro (ver arquivos abertos na seção 6)." "  "
+  fi
   if [ -n "$DIAG_NTP" ]; then
-    printf '   %-18s sincronizado: %s\n' "Relógio (NTP)" "$([ "$DIAG_NTP" = "yes" ] && printf 'sim' || printf 'não')"
+    campo "Relógio (NTP)" "sincronizado: $([ "$DIAG_NTP" = "yes" ] && printf 'sim' || printf 'não')"
   fi
   if [ "${#IND_COLETA[@]}" -gt 0 ]; then
-    printf '   Coletas indisponíveis:\n'
-    for i in "${!IND_COLETA[@]}"; do
-      printf '      • %s — %s\n' "${IND_COLETA[$i]}" "${IND_MOTIVO[$i]}"
-    done
+    if [ "$MODO" = "completo" ]; then
+      printf '  Coletas indisponíveis:\n'
+      for i in "${!IND_COLETA[@]}"; do
+        imprimir_quebrado "    • " "${IND_COLETA[$i]} — ${IND_MOTIVO[$i]}" "      "
+      done
+    else
+      local nomes_ind=""
+      for i in "${!IND_COLETA[@]}"; do
+        nomes_ind="${nomes_ind:+$nomes_ind, }${IND_COLETA[$i]}"
+      done
+      campo "Indisponível" "$nomes_ind (motivos no --completo)"
+    fi
   fi
 
-  # 9) Veredito
-  titulo_secao "9) VEREDITO E PRÓXIMOS PASSOS"
-  case "$PIOR_NIVEL" in
-    2) printf '   %s Há sinal crítico provável de incidente agora — ver alertas do resumo.\n' "$(rotulo_nivel 2)" ;;
-    1) printf '   %s Há ponto(s) de atenção que podem explicar lentidão — investigar em breve.\n' "$(rotulo_nivel 1)" ;;
-    *) printf '   %s Nenhum limiar cruzado nesta foto do momento.\n' "$(rotulo_nivel 0)" ;;
-  esac
-  printf '   Próximos passos sugeridos (somente leitura; nada é executado por este script):\n'
+  # --- 9) Próximos passos ---
+  titulo_secao "9) PRÓXIMOS PASSOS (somente leitura)"
+  limite=3; [ "$MODO" = "completo" ] && limite=4
+  mostrados=0
   while IFS= read -r linha; do
-    [ -n "$linha" ] && printf '   • %s\n' "$linha"
+    [ -n "$linha" ] || continue
+    [ "$mostrados" -ge "$limite" ] && break
+    imprimir_quebrado "  • " "$linha" "    "
+    mostrados=$(( mostrados + 1 ))
   done <<EOF
 $(proximos_passos)
 EOF
-  printf '%s\n' "$sep"
-  printf ' Coleta concluída em %ss · modo %s · nada foi alterado neste servidor.\n' \
-    "$(fmt_decimos "$DURACAO_TENTHS")" \
-    "$([ "$MODO" = "completo" ] && printf 'completo' || printf 'rápido')"
+  linha_separadora
+  imprimir_quebrado " " "Coleta concluída em $(fmt_decimos "$DURACAO_TENTHS")s · modo $modo_txt · nada foi alterado neste servidor." " "
 }
+
 
 # --- Apresentação: JSON ------------------------------------------------------------
 mostrar_json() {
@@ -2160,8 +2567,9 @@ Códigos de saída: 0 = OK · 1 = ATENÇÃO · 2 = CRÍTICO ·
                   64 = erro de uso · 70 = erro interno · 130 = interrompido
 (1 e 2 não significam que o script falhou; refletem o semáforo.)
 
-Ambiente: NO_COLOR desliga cores. DIAG_TIMEOUT_TOTAL (segundos) ajusta o
-teto global das coletas opcionais mais lentas.
+Ambiente: NO_COLOR desliga cores. COLUMNS força a largura de exibição
+(80 a 120 colunas). DIAG_TIMEOUT_TOTAL (segundos) ajusta o teto global
+das coletas opcionais mais lentas.
 EOF
 }
 
@@ -2238,6 +2646,7 @@ main() {
   aguardar_janela
   amostrar_b_e_calcular_cpu
   coletar_processos_e_aplicacoes
+  nomear_aplicacoes
   coletar_rede
   coletar_servicos
   coletar_oom
@@ -2255,6 +2664,7 @@ main() {
   if [ "$SAIDA_JSON" -eq 1 ]; then
     mostrar_json
   else
+    detectar_largura
     mostrar_terminal
   fi
   exit "$PIOR_NIVEL"

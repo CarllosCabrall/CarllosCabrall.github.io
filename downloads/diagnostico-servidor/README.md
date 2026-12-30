@@ -3,8 +3,12 @@
 Foto diagnóstica de uma VM Linux em português, direto no terminal: CPU,
 memória e sua configuração, disco/inode, maiores consumidores, processos
 Fluig/WildFly/Java e Protheus em destaque, rede resumida, serviços falhos,
-OOM recente — com **semáforo OK / ATENÇÃO / CRÍTICO no topo**, alertas por
-cor **e** rótulo textual, barras de uso e próximos passos de investigação.
+OOM recente — com **veredito no topo** (semáforo OK / ATENÇÃO / CRÍTICO +
+CPU, memória, disco, aplicação principal e principal atenção, legível em
+10 segundos), alertas por cor **e** rótulo textual, barras de uso e
+próximos passos de investigação. A saída se adapta à largura do terminal
+(80 a 120 colunas) e o modo rápido mostra só o essencial; o detalhe
+técnico secundário fica no `--completo`.
 
 Feito para o dia a dia de suporte em VM de cliente: **não instala nada, não
 altera nada** e roda sem root (degradando com aviso do que ficou limitado).
@@ -25,8 +29,8 @@ altera nada** e roda sem root (degradando com aviso do que ficou limitado).
    # ou: chmod +x /tmp/diag-servidor.sh && /tmp/diag-servidor.sh
    ```
 
-3. **Leia o resumo executivo no topo** e, se precisar aprofundar, rode o
-   modo completo ou gere JSON para anexar ao chamado:
+3. **Leia o veredito e o resumo no topo** e, se precisar aprofundar, rode
+   o modo completo ou gere JSON para anexar ao chamado:
 
    ```bash
    /tmp/diag-servidor.sh --completo
@@ -39,23 +43,29 @@ altera nada** e roda sem root (degradando com aviso do que ficou limitado).
 
 | Seção | Conteúdo |
 |---|---|
-| Resumo executivo | Semáforo geral, alertas ordenados por gravidade, contexto da aplicação (Fluig/Protheus no ar ou não identificado) e notas de limitação |
-| 1) Identidade e uptime | Distro, kernel, arquitetura, virtualização, uptime e horário do boot |
-| 2) CPU e carga | Núcleos e modelo, load 1/5/15 **por núcleo**, uso **agora** por delta de duas amostras (user/system/idle), **iowait** e **steal** em destaque, pressão PSI (CPU/memória/IO) quando o kernel oferece, threads e processos em D/zumbi |
-| 3) Memória e swap | RAM usada/disponível por **MemAvailable** (nunca só o "free"), cache/buffers/slab/shmem, limite de cgroup se houver, swap usada **e atividade na janela** (swap parado ≠ problema), e a **configuração**: `swappiness`, `overcommit_memory/ratio`, `dirty_ratio`, hugepages |
-| 4) Disco e inode | Tabela de montagens locais e de rede (barra, %, GB livres), **% de inodes**, e no `--completo`: maiores diretórios (profundidade 1, um filesystem, com timeout) e arquivos **apagados mas ainda abertos** |
-| 5) Maiores consumidores | Top por **CPU agora** (delta real de ticks na janela; 100% = 1 núcleo — não é a média de vida do `ps`) e top por memória RSS, com usuário, tempo de vida e estado (R/S/D/Z) |
-| 6) Fluig/WildFly/Java e Protheus | Um cartão por aplicação: PID, usuário, tempo no ar, RSS e % da RAM, CPU agora, threads, portas escutando, arquivos abertos × limite, e para JVM: **-Xms/-Xmx/MaxMetaspace extraídos**, GC e diretório-base. A linha de comando completa **nunca** é exibida |
-| 7) Rede (resumo) | Interfaces, estado, IP, RX/TX total e taxa aproximada na janela, erros/drops, conexões TCP (estabelecidas/TIME-WAIT/escutando), gateway e nameservers |
-| 8) Serviços, OOM, usuários e limites | Unidades systemd falhas, eventos de OOM killer (24h; 7 dias no completo), sessões logadas, `ulimit` da sessão, sincronização NTP e a lista de coletas indisponíveis |
-| 9) Veredito | Frase de fechamento e próximos passos **de investigação somente leitura**, derivados dos alertas |
+| Veredito | Semáforo geral + frase curta e 5 linhas do que importa: CPU, memória, disco (pior montagem), aplicação principal e principal atenção — cada área com seu rótulo `[OK]`/`[ATENÇÃO]`/`[CRÍTICO]` |
+| Resumo | **Precisa de atenção** (alertas por gravidade) separado de **Informações (sem alerta)** (aplicações no ar e notas de limitação) |
+| 1) Servidor | Distro, kernel, arquitetura, virtualização, uptime e horário do boot |
+| 2) CPU e carga | Núcleos e modelo, load 1/5/15 **por núcleo**, uso **agora** por delta de duas amostras (user/system/idle), **iowait** e **steal**; pressão PSI (CPU/memória/IO) no `--completo` ou quando passa de 10%; threads e processos em D/zumbi |
+| 3) Memória e swap | RAM usada/disponível por **MemAvailable** (nunca só o "free"), limite de cgroup se houver, swap usada **e atividade na janela** (swap parado ≠ problema), `swappiness` e `overcommit`; cache/buffers/slab/shmem, `dirty_ratio` e hugepages no `--completo` |
+| 4) Disco e inode | Tabela de montagens locais e de rede (barra quando a largura permite, %, GB livres), **% de inodes**; no rápido, as 8 de maior uso (sempre incluindo `/`); no `--completo`, todas + maiores diretórios (profundidade 1, um filesystem, com timeout) e arquivos **apagados mas ainda abertos** |
+| 5) Processos que mais consomem | Top 5 (rápido) ou top 10 (completo) por **CPU agora** (delta real de ticks na janela; 100% = 1 núcleo — não é a média de vida do `ps`) e por memória RSS, com usuário, tempo de vida e estado (R/S/D/Z) |
+| 6) Aplicações em destaque | Um cartão por aplicação com **nome amigável que distingue instâncias** (ex.: *Fluig principal* na porta 8983 × *Fluig realtime* na 8888; sem porta conhecida, *instância 1/2* com PID e porta): PID, portas, usuário, tempo no ar, RSS e % da RAM, CPU agora, threads, arquivos abertos × limite, e para JVM: **-Xms/-Xmx/MaxMetaspace extraídos**, GC e diretório-base. A linha de comando completa **nunca** é exibida |
+| 7) Rede (resumo) | Interfaces ativas (todas no `--completo`), estado, IP, taxa aproximada na janela, erros/drops, conexões TCP (estabelecidas/TIME-WAIT/escutando), gateway e DNS; RX/TX acumulados no `--completo` com terminal de 110+ colunas |
+| 8) Serviços, OOM, usuários e limites | Unidades systemd falhas, eventos de OOM killer (24h; 7 dias no completo), sessões logadas, `ulimit` da sessão, sincronização NTP e coletas indisponíveis (nomes no rápido, motivos no completo) |
+| 9) Próximos passos | Passos **de investigação somente leitura**, derivados dos alertas (máx. 3 no rápido, 4 no completo) |
+
+A largura de exibição vem de `COLUMNS` ou do terminal (`tput cols`), com
+piso de 80 e teto de 120 colunas; sem terminal (pipe/arquivo) usa 100.
+Hostname longo quebra em linha própria e caminhos longos são truncados no
+meio (`/opt/…/standalone`), mantendo o alinhamento das tabelas.
 
 ## Modos
 
 | Opção | O que faz |
 |---|---|
-| `--rapido` | Padrão. Janela de amostragem de 1s, sem varredura de diretórios. Meta: poucos segundos |
-| `--completo` | Janela de 2s, top 15 processos, maiores diretórios, apagados-abertos e OOM de 7 dias. Meta: até ~30s, com tetos de tempo por etapa |
+| `--rapido` | Padrão. Janela de amostragem de 1s, sem varredura de diretórios, saída enxuta (top 5 processos, até 6 alertas no resumo, detalhe técnico omitido). Meta: poucos segundos |
+| `--completo` | Janela de 2s, top 10 processos exibidos, todos os alertas do resumo, PSI/detalhe de memória/configuração completa, maiores diretórios, apagados-abertos e OOM de 7 dias. Meta: até ~30s, com tetos de tempo por etapa |
 | `--sem-cor` | Desliga cores e emojis (rótulos `[OK]`/`[ATENÇÃO]`/`[CRÍTICO]` continuam). Útil para colar em chamado |
 | `--anonimo` | Oculta hostname, IPs, usuários e caminhos `/home/<usuario>`; diretório-base da aplicação também é ocultado. Para compartilhar a saída |
 | `--json` | Um único objeto JSON no stdout (implica `--sem-cor`), chaves estáveis e números crus; campo desconhecido vira `null`. Cmdline completa nunca entra |
@@ -68,8 +78,10 @@ Cor também desliga sozinha se a saída for redirecionada (pipe/arquivo), se
 `NO_COLOR` estiver definido ou se `TERM=dumb`. Sem locale UTF-8, barras e
 separadores usam ASCII (`#`/`-`).
 
-Variável avançada: `DIAG_TIMEOUT_TOTAL=<segundos>` ajusta o teto global
-antes das varreduras opcionais mais lentas do modo completo.
+Variáveis avançadas: `DIAG_TIMEOUT_TOTAL=<segundos>` ajusta o teto global
+antes das varreduras opcionais mais lentas do modo completo;
+`COLUMNS=<n>` força a largura de exibição (limitada a 80–120), útil ao
+colar a saída num chamado: `COLUMNS=100 ./diag-servidor.sh --sem-cor`.
 
 ### Códigos de saída
 
@@ -152,7 +164,10 @@ contexto do cliente.
   processo e sinais na linha de comando (`fluig`, `jboss`, `wildfly`,
   `appserver`, `protheus`...). Processo com nome muito customizado pode
   não ser reconhecido; sem root e com `hidepid`, processo de outro usuário
-  pode nem aparecer — ausência aqui não prova que o serviço caiu.
+  pode nem aparecer — ausência aqui não prova que o serviço caiu. O nome
+  amigável (*principal* × *realtime*) é inferido só pela porta escutando
+  (8983/8080/8443/80/443 × 8888); sem porta visível (ex.: sem root para o
+  `ss -p`), as instâncias são numeradas com PID — confira antes de agir.
 - Inode pode aparecer como `-` quando o filesystem não reporta inodes
   (ex.: overlay/btrfs em alguns ambientes).
 - Maiores diretórios: só profundidade 1, só alvos padrão e diretório-base
@@ -171,8 +186,9 @@ contexto do cliente.
 ## Arquivos desta pasta
 
 - `diag-servidor.sh` — o script (arquivo único, executável)
-- `exemplo-saida.txt` — saída de exemplo gerada em simulação local, com
-  dados fictícios/genéricos e Fluig/Protheus simulados
+- `exemplo-saida.txt` — saída de exemplo do modo completo em 100 colunas,
+  com **todos os dados fictícios** (dois Fluig — principal e realtime —,
+  Protheus, hostname longo e disco em atenção)
 - `agente1-pesquisa.md` / `agente2-arquitetura.md` — pesquisa e
   especificação que originaram o script
 - `PROMPT.md` — prompt interno do pipeline que produziu esta entrega
