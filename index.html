@@ -623,7 +623,7 @@
       <ul class="proof-grid">
         <li><b>2 anos e 5 meses</b><span>cloud na TOTVS</span></li>
         <li><b>Linux pleno</b><span>operação em produção</span></li>
-        <li><b>9 projetos</b><span>ciclo DevOps + ferramentas</span></li>
+        <li><b>10 projetos</b><span>ciclo DevOps + ferramentas</span></li>
         <li><b>111/111</b><span>testes locais aprovados</span></li>
         <li><b>4 runbooks</b><span>um por alerta</span></li>
       </ul>
@@ -634,7 +634,7 @@
       <dl>
         <div><dt>Alvo</dt><dd>Cloud/DevOps<span>vagas remotas na LatAm</span></dd></div>
         <div><dt>Experiência</dt><dd>TOTVS · 2 anos e 5 meses<span>serviço cloud · Linux pleno</span></dd></div>
-        <div><dt>Prova</dt><dd>9 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
+        <div><dt>Prova</dt><dd>10 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
         <div><dt>Base</dt><dd>Brasil · UTC−3<span>pipeline, Kubernetes, observabilidade, backup</span></dd></div>
       </dl>
     </div>
@@ -646,7 +646,7 @@
       <div class="sec-head reveal">
         <p class="sec-tag">01 · projetos devops</p>
         <h2>DevOps: Build → Ship → Run → Protect</h2>
-        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops, a automação de certificado do PIMS e o diagnóstico de servidor nasceram de dores reais da operação cloud.</p>
+        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops, a automação de certificado do PIMS e o diagnóstico de servidor nasceram de dores reais da operação cloud. E o FinCore Lab mostra o lado full stack: React, NestJS e PostgreSQL com regras de dinheiro cobertas por testes.</p>
       </div>
 
       <div class="devops-flow reveal" role="img" aria-label="Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.">
@@ -786,6 +786,21 @@
           </ul>
           <div class="pf-tags"><span>Bash</span><span>Linux</span><span>diagnóstico</span><span>somente leitura</span><span>Fluig/WildFly</span><span>Protheus</span></div>
           <a class="repo-link" href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/diagnostico-servidor" target="_blank" rel="noopener noreferrer" aria-label="Ver o diag-servidor.sh no GitHub (script e README)">Ver scripts e README <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card devops-card reveal d1">
+          <div class="devops-top"><span class="stage-pill">Full stack</span><span class="test-badge">13 testes</span></div>
+          <h3>FinCore Lab — finanças pessoais full stack</h3>
+          <p class="repo mono">fincore-lab</p>
+          <p class="result">Sistema financeiro pessoal completo: contas, categorias, lançamentos, transferência entre contas e painel do mês — front em React, API em NestJS e PostgreSQL.</p>
+          <ul class="judge">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Transferência entre contas em uma única transação de banco, com chave de idempotência: clique duplo ou retry de rede não transfere duas vezes</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Autenticação com senha em hash bcrypt, access token JWT de 15 minutos e refresh token rotativo guardado como hash e revogado no logout</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Valores monetários em centavos inteiros, extrato paginado com filtros e painel do mês com gráfico dos últimos 6 meses</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> React 19 + TypeScript no front; NestJS 11 + Prisma + PostgreSQL na API, com Docker Compose, Swagger/OpenAPI e CI no GitHub Actions</li>
+          </ul>
+          <div class="pf-tags"><span>React</span><span>TypeScript</span><span>NestJS</span><span>Prisma</span><span>PostgreSQL</span><span>JWT</span></div>
+          <a class="repo-link" href="https://carlloscabrall.github.io/fincore-lab/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o FinCore Lab">Ver projeto <span aria-hidden="true">↗</span></a>
+          <a class="repo-link" href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/fincore-lab" target="_blank" rel="noopener noreferrer" aria-label="Ver o FinCore Lab no GitHub (código completo)">Ver no GitHub <span aria-hidden="true">↗</span></a>
         </article>
       </div>
 
@@ -1060,6 +1075,7 @@
       <li><strong><a href="https://carlloscabrall.github.io/sentinela-ops/" target="_blank" rel="noopener noreferrer">Sentinela Ops</a></strong> — monitoramento externo de disponibilidade de URLs (status HTTP, latência por fase, certificado, incidentes com linha do tempo e proteção anti-SSRF); painel público somente leitura de disponibilidade e incidentes</li>
       <li><strong><a href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/automacao-certificado-pims" target="_blank" rel="noopener noreferrer">Automação de certificado PIMS</a></strong> — comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time</li>
       <li><strong><a href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/diagnostico-servidor" target="_blank" rel="noopener noreferrer">diag-servidor.sh</a></strong> — diagnóstico de servidor Linux somente leitura em Bash (veredito OK/ATENÇÃO/CRÍTICO, CPU, memória, disco e inodes, processos que mais consomem, Fluig/WildFly e Protheus em destaque e configurações do Fluig lidas do domain.xml sem exibir senha); nasceu de 6 tickets de um time parceiro numa semana pedindo as mesmas informações e foi validado em servidor real RHEL</li>
+      <li><strong><a href="https://carlloscabrall.github.io/fincore-lab/" target="_blank" rel="noopener noreferrer">FinCore Lab</a></strong> — sistema financeiro pessoal full stack (React 19 + TypeScript, NestJS 11 + Prisma + PostgreSQL): contas, lançamentos, transferência entre contas com idempotência em transação única, JWT com refresh token rotativo e valores em centavos inteiros · 13 testes</li>
         <li>Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado.</li>
     </ul>
 
@@ -1289,6 +1305,7 @@
       {b:"AssetWatch - full-stack expiry monitoring for TLS certificates, domains, URLs and licenses (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, Argo CD GitOps, SLO burn-rate alerts, supply chain) · 47 backend tests · github.com/CarllosCabrall/AssetWatch"},
       {b:"PIMS certificate automation - interactive Bash command that imports the Protheus public certificate into the PIMS Connector cacerts truststore (dry-run, fingerprint check, dated backup, rollback and audit log), replacing the manual browser/WinSCP/keytool process; validated on a real ticket and shared with my team - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/automacao-certificado-pims)"},
       {b:"diag-servidor.sh - read-only Linux server diagnostics in Bash (OK/WARNING/CRITICAL verdict, CPU, memory, disk and inodes, top processes, Fluig/WildFly and Protheus highlighted, and Fluig settings read from domain.xml without ever showing a password); born from 6 tickets from a partner team in one week asking for the same information, validated on a real RHEL server - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/diagnostico-servidor)"},
+      {b:"FinCore Lab - full-stack personal finance system (React 19 + TypeScript, NestJS 11 + Prisma + PostgreSQL): accounts, transactions, account-to-account transfers with idempotency in a single database transaction, JWT with rotating refresh tokens and money stored as integer cents - 13 tests - carlloscabrall.github.io/fincore-lab"},
       {b:"Method: 111/111 local tests (Level 1) passed independent review; Level 2 validation (Docker/Helm/Terraform) is still to be run on my machine; no production deployment is claimed."},
       {h:"Product - Nexo"},
       {p:"Mobile-first personal finance system (my own product, in development and testing): fast entry, vault with savings pots, recurring bills, limits, credit card, due-date alerts, bank statement import, invite-only login with per-user data isolation, export to spreadsheet and PDF. Architecture: installable web app (PWA), API/server, SQLite database."},
@@ -1323,6 +1340,7 @@
       {b:"AssetWatch - monitoramento full stack de vencimentos de certificados TLS, domínios, URLs e licenças (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, GitOps Argo CD, SLO/burn rate, supply chain) · 47 testes backend · github.com/CarllosCabrall/AssetWatch"},
       {b:"Automação de certificado PIMS - comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, conferência de fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/automacao-certificado-pims)"},
       {b:"diag-servidor.sh - diagnóstico de servidor Linux somente leitura em Bash (veredito OK/ATENÇÃO/CRÍTICO, CPU, memória, disco e inodes, processos que mais consomem, Fluig/WildFly e Protheus em destaque e configurações do Fluig lidas do domain.xml sem nunca exibir senha); nasceu de 6 tickets de um time parceiro numa semana pedindo as mesmas informações, validado em servidor real RHEL - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/diagnostico-servidor)"},
+      {b:"FinCore Lab - sistema financeiro pessoal full stack (React 19 + TypeScript, NestJS 11 + Prisma + PostgreSQL): contas, lançamentos, transferência entre contas com idempotência em transação única, JWT com refresh token rotativo e valores em centavos inteiros - 13 testes - carlloscabrall.github.io/fincore-lab"},
       {b:"Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado."},
       {h:"Produto - Nexo"},
       {p:"Sistema de controle financeiro pessoal mobile-first (produto próprio, em desenvolvimento e teste): lançamento rápido, cofre com caixinhas, contas recorrentes, limites, cartão, avisos de vencimento, importação de extrato bancário, login por convite com dados isolados por usuário, exportação para planilha e PDF. Arquitetura: aplicação web instalável (PWA), API/servidor, banco de dados SQLite."},
@@ -1458,12 +1476,12 @@
     "Ver projetos DevOps":"View DevOps projects","Baixar currículo":"Download résumé",
     "2 anos e 5 meses":"2 years 5 months","cloud na TOTVS":"cloud at TOTVS",
     "Linux pleno":"Linux, mid-level","operação em produção":"production operations",
-    "9 projetos":"9 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
+    "10 projetos":"10 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
     "testes locais aprovados":"local tests passing",
     "4 runbooks":"4 runbooks","um por alerta":"one per alert",
     "01 · projetos devops":"01 · devops projects",
-    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops, a automação de certificado do PIMS e o diagnóstico de servidor nasceram de dores reais da operação cloud.":
-      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto, Sentinela Ops, the PIMS certificate automation and the server diagnostics script came from real cloud-operations pain points.",
+    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops, a automação de certificado do PIMS e o diagnóstico de servidor nasceram de dores reais da operação cloud. E o FinCore Lab mostra o lado full stack: React, NestJS e PostgreSQL com regras de dinheiro cobertas por testes.":
+      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto, Sentinela Ops, the PIMS certificate automation and the server diagnostics script came from real cloud-operations pain points. And FinCore Lab shows the full-stack side: React, NestJS and PostgreSQL with money rules covered by tests.",
     "CI/CD e imagem":"CI/CD and image","Kubernetes com Helm":"Kubernetes with Helm",
     "Métricas, logs e alertas":"Metrics, logs and alerts","Backup e recuperação":"Backup and recovery",
     "28 testes":"28 tests","27 testes":"27 tests","20 testes":"20 tests","36 testes":"36 tests",
@@ -1642,7 +1660,7 @@
     "Resumo em 30 segundos":"30-second summary","Alvo":"Target","Prova":"Proof","Base":"Based in",
     "vagas remotas na LatAm":"remote roles across LatAm",
     "serviço cloud · Linux pleno":"cloud service · mid-level Linux",
-    "9 projetos publicados":"9 published projects",
+    "10 projetos publicados":"10 published projects",
     "111/111 testes locais · Nexo em teste":"111/111 local tests · Nexo in testing",
     "pipeline, Kubernetes, observabilidade, backup":"pipelines, Kubernetes, observability, backups",
     "Monitoramento":"Monitoring","66+23 testes":"66+23 tests",
@@ -1719,6 +1737,22 @@
     "Abrir o Sentinela Ops (monitoramento somente leitura)":"Open Sentinela Ops (read-only monitoring)",
     "Ver a automação de certificado PIMS no GitHub (scripts e README)":"View the PIMS certificate automation on GitHub (scripts and README)",
     "Ver o diag-servidor.sh no GitHub (script e README)":"View diag-servidor.sh on GitHub (script and README)",
+    "13 testes":"13 tests",
+    "FinCore Lab — finanças pessoais full stack":"FinCore Lab — full-stack personal finance",
+    "Sistema financeiro pessoal completo: contas, categorias, lançamentos, transferência entre contas e painel do mês — front em React, API em NestJS e PostgreSQL.":
+      "A complete personal finance system: accounts, categories, transactions, account-to-account transfers and a monthly dashboard — React front end, NestJS API and PostgreSQL.",
+    "Transferência entre contas em uma única transação de banco, com chave de idempotência: clique duplo ou retry de rede não transfere duas vezes":
+      "Account-to-account transfers in a single database transaction, with an idempotency key: a double click or network retry never transfers twice",
+    "Autenticação com senha em hash bcrypt, access token JWT de 15 minutos e refresh token rotativo guardado como hash e revogado no logout":
+      "Authentication with bcrypt-hashed passwords, a 15-minute JWT access token and a rotating refresh token stored as a hash and revoked on logout",
+    "Valores monetários em centavos inteiros, extrato paginado com filtros e painel do mês com gráfico dos últimos 6 meses":
+      "Money stored as integer cents, a paginated statement with filters and a monthly dashboard with a 6-month chart",
+    "React 19 + TypeScript no front; NestJS 11 + Prisma + PostgreSQL na API, com Docker Compose, Swagger/OpenAPI e CI no GitHub Actions":
+      "React 19 + TypeScript on the front end; NestJS 11 + Prisma + PostgreSQL on the API, with Docker Compose, Swagger/OpenAPI and CI on GitHub Actions",
+    "Abrir o FinCore Lab":"Open FinCore Lab",
+    "Ver o FinCore Lab no GitHub (código completo)":"View FinCore Lab on GitHub (full source code)",
+    "— sistema financeiro pessoal full stack (React 19 + TypeScript, NestJS 11 + Prisma + PostgreSQL): contas, lançamentos, transferência entre contas com idempotência em transação única, JWT com refresh token rotativo e valores em centavos inteiros · 13 testes":
+      "— full-stack personal finance system (React 19 + TypeScript, NestJS 11 + Prisma + PostgreSQL): accounts, transactions, account-to-account transfers with idempotency in a single database transaction, JWT with rotating refresh tokens and money stored as integer cents · 13 tests",
     "Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.":
       "Pulse API flow: Build with pulse-api-cicd, Ship with pulse-api-helm-chart, Run with lgtm-observability-lab and Protect with backup-guardian."
   };
