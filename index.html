@@ -623,7 +623,7 @@
       <ul class="proof-grid">
         <li><b>2 anos e 5 meses</b><span>cloud na TOTVS</span></li>
         <li><b>Linux pleno</b><span>operação em produção</span></li>
-        <li><b>8 projetos</b><span>ciclo DevOps + ferramentas</span></li>
+        <li><b>9 projetos</b><span>ciclo DevOps + ferramentas</span></li>
         <li><b>111/111</b><span>testes locais aprovados</span></li>
         <li><b>4 runbooks</b><span>um por alerta</span></li>
       </ul>
@@ -634,7 +634,7 @@
       <dl>
         <div><dt>Alvo</dt><dd>Cloud/DevOps<span>vagas remotas na LatAm</span></dd></div>
         <div><dt>Experiência</dt><dd>TOTVS · 2 anos e 5 meses<span>serviço cloud · Linux pleno</span></dd></div>
-        <div><dt>Prova</dt><dd>8 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
+        <div><dt>Prova</dt><dd>9 projetos publicados<span>111/111 testes locais · Nexo em teste</span></dd></div>
         <div><dt>Base</dt><dd>Brasil · UTC−3<span>pipeline, Kubernetes, observabilidade, backup</span></dd></div>
       </dl>
     </div>
@@ -646,7 +646,7 @@
       <div class="sec-head reveal">
         <p class="sec-tag">01 · projetos devops</p>
         <h2>DevOps: Build → Ship → Run → Protect</h2>
-        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops e a automação de certificado do PIMS nasceram de dores reais da operação cloud.</p>
+        <p>A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops, a automação de certificado do PIMS e o diagnóstico de servidor nasceram de dores reais da operação cloud.</p>
       </div>
 
       <div class="devops-flow reveal" role="img" aria-label="Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.">
@@ -771,6 +771,21 @@
           </ul>
           <div class="pf-tags"><span>Bash</span><span>Linux</span><span>keytool</span><span>cacerts</span><span>TLS</span><span>automação</span></div>
           <a class="repo-link" href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/automacao-certificado-pims" target="_blank" rel="noopener noreferrer" aria-label="Ver a automação de certificado PIMS no GitHub (scripts e README)">Ver scripts e README <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card devops-card reveal">
+          <div class="devops-top"><span class="stage-pill">Diagnóstico · operação real</span><span class="test-badge">somente leitura</span></div>
+          <h3>diag-servidor.sh — diagnóstico em um comando</h3>
+          <p class="repo mono">diag-servidor.sh</p>
+          <p class="result">O time DIGTE abriu 6 tickets numa semana pedindo as mesmas informações do servidor. Montei um script que puxa tudo de uma vez, em português, direto no terminal.</p>
+          <ul class="judge">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Veredito OK / ATENÇÃO / CRÍTICO no topo, legível em segundos, com CPU, memória, disco e inodes e os processos que mais consomem logo abaixo</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Fluig/WildFly/Java e Protheus em destaque: PID, portas, tempo no ar, memória, threads e heap configurado (-Xms/-Xmx) de cada instância</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Configurações do Fluig lidas do domain.xml por lista branca — pool de conexões do banco, timeout de transação, threads web e heap — sem nunca exibir senha, usuário de banco ou URL de conexão</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Somente leitura de verdade: não instala, não altera e não grava nada; roda sem root, com modo --anonimo para compartilhar a saída e --json para anexar ao chamado</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Validado por mim em servidor real (RHEL); a linha de comando completa dos processos nunca é exibida, porque pode conter senha</li>
+          </ul>
+          <div class="pf-tags"><span>Bash</span><span>Linux</span><span>diagnóstico</span><span>somente leitura</span><span>Fluig/WildFly</span><span>Protheus</span></div>
+          <a class="repo-link" href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/diagnostico-servidor" target="_blank" rel="noopener noreferrer" aria-label="Ver o diag-servidor.sh no GitHub (script e README)">Ver scripts e README <span aria-hidden="true">↗</span></a>
         </article>
       </div>
 
@@ -1044,6 +1059,7 @@
       <li><strong><a href="https://carlloscabrall.github.io/pfx-pronto/" target="_blank" rel="noopener noreferrer">PFX Pronto</a></strong> — ferramenta 100% local no navegador que extrai fullchain + chave privada de certificado .pfx com senha, sem enviar arquivo nem senha para a internet</li>
       <li><strong><a href="https://carlloscabrall.github.io/sentinela-ops/" target="_blank" rel="noopener noreferrer">Sentinela Ops</a></strong> — monitoramento externo de disponibilidade de URLs (status HTTP, latência por fase, certificado, incidentes com linha do tempo e proteção anti-SSRF); demonstração pública somente leitura com dados fictícios</li>
       <li><strong><a href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/automacao-certificado-pims" target="_blank" rel="noopener noreferrer">Automação de certificado PIMS</a></strong> — comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time</li>
+      <li><strong><a href="https://github.com/CarllosCabrall/CarllosCabrall.github.io/tree/main/downloads/diagnostico-servidor" target="_blank" rel="noopener noreferrer">diag-servidor.sh</a></strong> — diagnóstico de servidor Linux somente leitura em Bash (veredito OK/ATENÇÃO/CRÍTICO, CPU, memória, disco e inodes, processos que mais consomem, Fluig/WildFly e Protheus em destaque e configurações do Fluig lidas do domain.xml sem exibir senha); nasceu de 6 tickets de um time parceiro numa semana pedindo as mesmas informações e foi validado em servidor real RHEL</li>
         <li>Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado.</li>
     </ul>
 
@@ -1272,6 +1288,7 @@
       {b:"backup-guardian - backup and disaster recovery in Python and Bash, hash-proven restore in an automated drill; Terraform module for the target (AWS S3 example designed, validation pending, never applied) · 36 tests · github.com/CarllosCabrall/backup-guardian-projeto-Protect"},
       {b:"AssetWatch - full-stack expiry monitoring for TLS certificates, domains, URLs and licenses (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, Argo CD GitOps, SLO burn-rate alerts, supply chain) · 47 backend tests · github.com/CarllosCabrall/AssetWatch"},
       {b:"PIMS certificate automation - interactive Bash command that imports the Protheus public certificate into the PIMS Connector cacerts truststore (dry-run, fingerprint check, dated backup, rollback and audit log), replacing the manual browser/WinSCP/keytool process; validated on a real ticket and shared with my team - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/automacao-certificado-pims)"},
+      {b:"diag-servidor.sh - read-only Linux server diagnostics in Bash (OK/WARNING/CRITICAL verdict, CPU, memory, disk and inodes, top processes, Fluig/WildFly and Protheus highlighted, and Fluig settings read from domain.xml without ever showing a password); born from 6 tickets from a partner team in one week asking for the same information, validated on a real RHEL server - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/diagnostico-servidor)"},
       {b:"Method: 111/111 local tests (Level 1) passed independent review; Level 2 validation (Docker/Helm/Terraform) is still to be run on my machine; no production deployment is claimed."},
       {h:"Product - Nexo"},
       {p:"Mobile-first personal finance system (my own product, in development and testing): fast entry, vault with savings pots, recurring bills, limits, credit card, due-date alerts, bank statement import, invite-only login with per-user data isolation, export to spreadsheet and PDF. Architecture: installable web app (PWA), API/server, SQLite database."},
@@ -1305,6 +1322,7 @@
       {b:"backup-guardian - backup e disaster recovery em Python e Bash, restore provado por hash em drill automatizado; módulo Terraform para o destino (exemplo AWS S3 desenhado, validação pendente, nunca aplicado) · 36 testes · github.com/CarllosCabrall/backup-guardian-projeto-Protect"},
       {b:"AssetWatch - monitoramento full stack de vencimentos de certificados TLS, domínios, URLs e licenças (React, FastAPI, PostgreSQL, Docker, CI/CD, Prometheus/Grafana, runbooks, Terraform, Kubernetes/Helm, GitOps Argo CD, SLO/burn rate, supply chain) · 47 testes backend · github.com/CarllosCabrall/AssetWatch"},
       {b:"Automação de certificado PIMS - comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, conferência de fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/automacao-certificado-pims)"},
+      {b:"diag-servidor.sh - diagnóstico de servidor Linux somente leitura em Bash (veredito OK/ATENÇÃO/CRÍTICO, CPU, memória, disco e inodes, processos que mais consomem, Fluig/WildFly e Protheus em destaque e configurações do Fluig lidas do domain.xml sem nunca exibir senha); nasceu de 6 tickets de um time parceiro numa semana pedindo as mesmas informações, validado em servidor real RHEL - github.com/CarllosCabrall/CarllosCabrall.github.io (downloads/diagnostico-servidor)"},
       {b:"Método: 111/111 testes locais (Nível 1) aprovados em revisão independente; validação de Nível 2 (Docker/Helm/Terraform) ainda será rodada na minha máquina; nenhum deploy em produção é alegado."},
       {h:"Produto - Nexo"},
       {p:"Sistema de controle financeiro pessoal mobile-first (produto próprio, em desenvolvimento e teste): lançamento rápido, cofre com caixinhas, contas recorrentes, limites, cartão, avisos de vencimento, importação de extrato bancário, login por convite com dados isolados por usuário, exportação para planilha e PDF. Arquitetura: aplicação web instalável (PWA), API/servidor, banco de dados SQLite."},
@@ -1440,12 +1458,12 @@
     "Ver projetos DevOps":"View DevOps projects","Baixar currículo":"Download résumé",
     "2 anos e 5 meses":"2 years 5 months","cloud na TOTVS":"cloud at TOTVS",
     "Linux pleno":"Linux, mid-level","operação em produção":"production operations",
-    "8 projetos":"8 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
+    "9 projetos":"9 projects","ciclo DevOps + ferramentas":"DevOps lifecycle + tools",
     "testes locais aprovados":"local tests passing",
     "4 runbooks":"4 runbooks","um por alerta":"one per alert",
     "01 · projetos devops":"01 · devops projects",
-    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops e a automação de certificado do PIMS nasceram de dores reais da operação cloud.":
-      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto, Sentinela Ops and the PIMS certificate automation came from real cloud-operations pain points.",
+    "A mesma API (Pulse API) atravessa as 4 etapas — como em produção, não quatro tutoriais soltos. Além do ciclo, o AssetWatch, o PFX Pronto, o Sentinela Ops, a automação de certificado do PIMS e o diagnóstico de servidor nasceram de dores reais da operação cloud.":
+      "The same API (Pulse API) goes through all 4 stages — like in production, not four disconnected tutorials. Beyond the lifecycle, AssetWatch, PFX Pronto, Sentinela Ops, the PIMS certificate automation and the server diagnostics script came from real cloud-operations pain points.",
     "CI/CD e imagem":"CI/CD and image","Kubernetes com Helm":"Kubernetes with Helm",
     "Métricas, logs e alertas":"Metrics, logs and alerts","Backup e recuperação":"Backup and recovery",
     "28 testes":"28 tests","27 testes":"27 tests","20 testes":"20 tests","36 testes":"36 tests",
@@ -1624,7 +1642,7 @@
     "Resumo em 30 segundos":"30-second summary","Alvo":"Target","Prova":"Proof","Base":"Based in",
     "vagas remotas na LatAm":"remote roles across LatAm",
     "serviço cloud · Linux pleno":"cloud service · mid-level Linux",
-    "8 projetos publicados":"8 published projects",
+    "9 projetos publicados":"9 published projects",
     "111/111 testes locais · Nexo em teste":"111/111 local tests · Nexo in testing",
     "pipeline, Kubernetes, observabilidade, backup":"pipelines, Kubernetes, observability, backups",
     "Monitoramento":"Monitoring","66+23 testes":"66+23 tests",
@@ -1660,6 +1678,23 @@
     "Automação de certificado PIMS":"PIMS certificate automation",
     "— comando interativo em Bash que importa o certificado público do Protheus no truststore cacerts do PIMS Connector (dry-run, fingerprint, backup datado, rollback e log de auditoria), substituindo o processo manual de navegador, WinSCP e keytool; validado em ticket real e compartilhado com o time":
       "— interactive Bash command that imports the Protheus public certificate into the PIMS Connector cacerts truststore (dry-run, fingerprint, dated backup, rollback and audit log), replacing the manual browser, WinSCP and keytool process; validated on a real ticket and shared with my team",
+    "Diagnóstico · operação real":"Diagnostics · real operations","somente leitura":"read-only",
+    "diag-servidor.sh — diagnóstico em um comando":"diag-servidor.sh — server diagnostics in one command",
+    "O time DIGTE abriu 6 tickets numa semana pedindo as mesmas informações do servidor. Montei um script que puxa tudo de uma vez, em português, direto no terminal.":
+      "The DIGTE team opened 6 tickets in one week asking for the same server information. I built a script that pulls it all at once, in Portuguese, right in the terminal.",
+    "Veredito OK / ATENÇÃO / CRÍTICO no topo, legível em segundos, com CPU, memória, disco e inodes e os processos que mais consomem logo abaixo":
+      "An OK / WARNING / CRITICAL verdict at the top, readable in seconds, with CPU, memory, disk and inodes and the top processes right below",
+    "Fluig/WildFly/Java e Protheus em destaque: PID, portas, tempo no ar, memória, threads e heap configurado (-Xms/-Xmx) de cada instância":
+      "Fluig/WildFly/Java and Protheus highlighted: PID, ports, uptime, memory, threads and configured heap (-Xms/-Xmx) for each instance",
+    "Configurações do Fluig lidas do domain.xml por lista branca — pool de conexões do banco, timeout de transação, threads web e heap — sem nunca exibir senha, usuário de banco ou URL de conexão":
+      "Fluig settings read from domain.xml through a whitelist — database connection pool, transaction timeout, web threads and heap — without ever showing a password, database user or connection URL",
+    "Somente leitura de verdade: não instala, não altera e não grava nada; roda sem root, com modo --anonimo para compartilhar a saída e --json para anexar ao chamado":
+      "Truly read-only: it installs, changes and writes nothing; it runs without root, with an --anonimo mode for sharing the output and --json to attach to a ticket",
+    "Validado por mim em servidor real (RHEL); a linha de comando completa dos processos nunca é exibida, porque pode conter senha":
+      "Validated by me on a real server (RHEL); the full process command line is never shown, because it may contain a password",
+    "diagnóstico":"diagnostics",
+    "— diagnóstico de servidor Linux somente leitura em Bash (veredito OK/ATENÇÃO/CRÍTICO, CPU, memória, disco e inodes, processos que mais consomem, Fluig/WildFly e Protheus em destaque e configurações do Fluig lidas do domain.xml sem exibir senha); nasceu de 6 tickets de um time parceiro numa semana pedindo as mesmas informações e foi validado em servidor real RHEL":
+      "— read-only Linux server diagnostics in Bash (OK/WARNING/CRITICAL verdict, CPU, memory, disk and inodes, top processes, Fluig/WildFly and Protheus highlighted, and Fluig settings read from domain.xml without showing any password); born from 6 tickets from a partner team in one week asking for the same information, and validated on a real RHEL server",
     "Projetos":"Projects","Currículo":"Résumé","TOTVS · 2 anos e 5 meses":"TOTVS · 2 years 5 months","Brasil · UTC−3":"Brazil · UTC−3"
   };
   var ATTRS = {
@@ -1683,6 +1718,7 @@
     "Abrir o PFX Pronto (extração 100% local no navegador)":"Open PFX Pronto (100% local in-browser extraction)",
     "Ver demonstração do Sentinela Ops (dados fictícios, somente leitura)":"View the Sentinela Ops demo (fictional data, read-only)",
     "Ver a automação de certificado PIMS no GitHub (scripts e README)":"View the PIMS certificate automation on GitHub (scripts and README)",
+    "Ver o diag-servidor.sh no GitHub (script e README)":"View diag-servidor.sh on GitHub (script and README)",
     "Fluxo da Pulse API: Build com pulse-api-cicd, Ship com pulse-api-helm-chart, Run com lgtm-observability-lab e Protect com backup-guardian.":
       "Pulse API flow: Build with pulse-api-cicd, Ship with pulse-api-helm-chart, Run with lgtm-observability-lab and Protect with backup-guardian."
   };
