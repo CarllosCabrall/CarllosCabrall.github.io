@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContaCore — API de contas e transferências em Java/Spring Boot</title>
+<meta name="description" content="ContaCore: API Java 21 + Spring Boot 3 de contas e transferências instantâneas com idempotência, ledger, outbox e Kafka.">
+<style>
+:root{--bg:#071018;--card:#0d1b28;--line:#1c3348;--txt:#e8f2f8;--mut:#9db8c9;--acc:#37d99a;--acc2:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#123a52,var(--bg));color:var(--txt)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800}.logo span{color:var(--acc)}
+a{color:var(--acc2);text-decoration:none}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:42px 0 14px}
+.sub{color:var(--mut);font-size:18px;max-width:760px;line-height:1.55}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.pill{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:999px;font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 8px;font-size:17px}.card p{color:var(--mut);line-height:1.5;margin:0;font-size:14px}
+.sim{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.accts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.accts{grid-template-columns:1fr}}
+.acct{border:1px solid var(--line);border-radius:14px;padding:16px;background:#0a1622}
+.bal{font-size:30px;font-weight:800;margin:6px 0}
+label{font-size:13px;color:var(--mut);display:block;margin:14px 0 6px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#08131e;color:var(--txt);font-size:16px}
+button{margin-top:16px;background:var(--acc);color:#04240f;border:0;padding:13px 20px;border-radius:11px;font-weight:800;font-size:15px;cursor:pointer;width:100%}
+button.alt{background:transparent;color:var(--acc2);border:1px solid var(--line)}
+.log{margin-top:16px;font-family:ui-monospace,monospace;font-size:13px;color:var(--mut);white-space:pre-wrap;line-height:1.6}
+code{background:#08131e;border:1px solid var(--line);padding:2px 6px;border-radius:6px}
+pre{background:#08131e;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;font-size:13px;line-height:1.6}
+footer{color:var(--mut);margin-top:44px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="logo">Conta<span>Core</span></div><a href="https://carlloscabrall.github.io/">← Portfólio de Carlos Cabral</a></header>
+<h1>Transferência que não duplica.<br>Saldo que não some.</h1>
+<p class="sub">API de contas e transferências instantâneas em <strong>Java 21 + Spring Boot 3</strong>, construída estudando o que bancos e fintechs pedem: idempotência, ledger, outbox com Kafka, testes de integração e observabilidade.</p>
+<div class="pills"><span class="pill">Java 21</span><span class="pill">Spring Boot 3</span><span class="pill">Spring Security + JWT</span><span class="pill">JPA / PostgreSQL</span><span class="pill">Kafka</span><span class="pill">Docker Compose</span><span class="pill">JUnit + MockMvc</span><span class="pill">Prometheus</span><span class="pill">GitHub Actions</span></div>
+
+<section class="sim">
+<h2 style="margin-top:0">Teste a regra de idempotência</h2>
+<p style="color:var(--mut)">A mesma regra da API, rodando aqui no navegador: envie a transferência duas vezes com a mesma <code>Idempotency-Key</code> e veja o débito acontecer uma vez só.</p>
+<div class="accts">
+<div class="acct"><div>Conta de origem · 100001-1</div><div class="bal" id="balA">R$ 1.000,00</div><div style="color:var(--mut);font-size:13px">Carlos</div></div>
+<div class="acct"><div>Conta de destino · 200002-2</div><div class="bal" id="balB">R$ 250,00</div><div style="color:var(--mut);font-size:13px">Destinatário</div></div>
+</div>
+<label>Valor (R$)</label><input id="amt" type="number" value="100" min="1" step="0.01">
+<label>Idempotency-Key</label><input id="key" value="pedido-123">
+<button onclick="transfer()">Enviar transferência</button>
+<button class="alt" onclick="document.getElementById('key').value='pedido-'+Math.floor(Math.random()*100000)">Gerar nova chave</button>
+<div class="log" id="log"></div>
+</section>
+
+<div class="grid">
+<div class="card"><h3>Idempotência de verdade</h3><p>Chave obrigatória com constraint única por conta. Retry de rede devolve a mesma transferência, sem debitar de novo.</p></div>
+<div class="card"><h3>Ledger completo</h3><p>Cada débito e crédito vira lançamento com saldo após a operação. Extrato paginado, valores em centavos inteiros.</p></div>
+<div class="card"><h3>Outbox + Kafka</h3><p>Evento gravado na mesma transação da transferência e publicado depois. Nada de evento perdido se o broker cair.</p></div>
+<div class="card"><h3>Concorrência segura</h3><p>Lock pessimista nas duas contas, sempre na mesma ordem: sem deadlock e sem saldo negativo.</p></div>
+<div class="card"><h3>Segurança</h3><p>Spring Security stateless, JWT curto, senha com BCrypt e conta acessível só pelo dono.</p></div>
+<div class="card"><h3>Testes e CI</h3><p>Testes de integração do fluxo completo, idempotência e saldo insuficiente, rodando no GitHub Actions.</p></div>
+</div>
+
+<h2 style="margin-top:40px">Como rodar</h2>
+<pre>mvn spring-boot:run            # local, banco H2
+mvn package -DskipTests
+docker compose up --build      # PostgreSQL + Kafka + API</pre>
+<p style="color:var(--mut)">Swagger em <code>localhost:8080/swagger-ui.html</code> · métricas em <code>/actuator/prometheus</code></p>
+
+<footer>Projeto de estudo e portfólio de Carlos Eduardo Borges Cabral, analista de serviço cloud evoluindo para desenvolvimento e DevOps. Não é integração Pix real nem sistema bancário de produção — os limites estão documentados no README do código.</footer>
+</div>
+<script>
+let a=100000,b=25000;const seen={};
+const fmt=c=>'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+function render(){balA.textContent=fmt(a);balB.textContent=fmt(b)}
+function transfer(){
+ const cents=Math.round(parseFloat(amt.value)*100),k=key.value.trim(),log=document.getElementById('log');
+ if(!k){log.textContent='400 — Idempotency-Key é obrigatório';return}
+ if(seen[k]){log.textContent='200 — chave "'+k+'" já processada: devolvendo a transferência '+seen[k]+' sem debitar de novo.';return}
+ if(cents<=0){log.textContent='400 — valor deve ser positivo';return}
+ if(cents>a){log.textContent='422 — saldo insuficiente';return}
+ a-=cents;b+=cents;const id='tx-'+Math.random().toString(16).slice(2,10);seen[k]=id;render();
+ log.textContent='201 — transferência '+id+' de '+fmt(cents)+' concluída.\nLedger: débito na origem, crédito no destino.\nOutbox: evento transfer.completed gravado para o Kafka.';
+}
+render();
+</script>
+</body></html>
