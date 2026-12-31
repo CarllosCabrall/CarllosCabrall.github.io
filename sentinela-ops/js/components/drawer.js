@@ -479,8 +479,7 @@ export function openAboutModal(ctx) {
       ]),
       ctx.mode === "demo"
         ? el("p", {},
-            "Nesta página os endereços são de exemplo " +
-            "(*.exemplo.invalid) e ela é somente leitura: nenhum cadastro é feito aqui.")
+            "Esta página é somente leitura: nenhum cadastro é feito aqui.")
         : el("p", {},
             "Uso local: não exponha esta tela na rede sem token de leitura " +
             "ou proxy autenticado."),

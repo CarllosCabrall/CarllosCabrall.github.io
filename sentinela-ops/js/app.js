@@ -11,6 +11,9 @@ import { mountMonitor } from "./views/monitor.js";
 import { mountIncidents } from "./views/incidents.js";
 
 const ds = createDataSource();
+document.addEventListener("visibilitychange", () => {
+  document.documentElement.classList.toggle("bg-paused", document.hidden);
+});
 const main = document.getElementById("app");
 const bannerRoot = document.getElementById("banner");
 const toastRoot = document.getElementById("toast");
@@ -102,7 +105,7 @@ function renderBanner() {
   if (ds.mode === "demo") {
     banners.push(el("div", { class: "banner", role: "note" }, [
       el("strong", {}, "Somente leitura —"),
-      " os endereços exibidos são de exemplo (*.exemplo.invalid); nenhum cadastro é feito nesta página.",
+      " cadastro e ações ficam desativados nesta página.",
       el("span", { class: "spacer" }),
       el("button", {
         class: "btn btn-ghost btn-sm", type: "button",

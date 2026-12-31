@@ -78,7 +78,7 @@ export function monitorTable(ctx, rows, state, onStateChange) {
       el("span", { class: barCls }));
     if (uptime != null) bar.firstChild.style.setProperty("--w", `${Math.min(100, uptime)}%`);
 
-    const tr = el("tr", { class: "row-link" }, [
+    const tr = el("tr", { class: `row-link row-${row.state || "unknown"}` }, [
       el("td", { class: "col-state" }, [
         statePill(row.state),
         el("div", { class: "state-reason" }, reasonText(row)),
@@ -130,7 +130,7 @@ export function monitorTable(ctx, rows, state, onStateChange) {
       body.replaceChildren(emptyState(
         "Nenhum monitor ainda",
         ctx.mode === "demo"
-          ? "Os endereços exibidos aqui são de exemplo (*.exemplo.invalid) e a página é somente leitura."
+          ? "Somente leitura nesta página: cadastro e ações ficam desativados aqui."
           : "Cadastre o primeiro cliente — só nome e URL — ou importe a lista de uma vez.",
         ctx.writeEnabled
           ? el("button", { class: "btn btn-primary", type: "button", onclick: () => ctx.openNewMonitor() }, "+ Novo cliente")

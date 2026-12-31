@@ -1,11 +1,23 @@
-/* Base: reset, tipografia, foco visível, movimento reduzido. */
+/* Base: reset, tipografia, fundo animado (CSS puro), foco, movimento reduzido.
+   Fundo: dois brilhos radiais vermelhos derivando devagar (só transform/opacity,
+   ciclo 28s/34s) + grade técnica estática + vinheta. Sem biblioteca, sem canvas. */
 * { box-sizing: border-box; }
 
-html { color-scheme: dark; }
+html {
+  color-scheme: dark;
+  overflow-x: clip;
+}
 
 body {
   margin: 0;
-  background: var(--bg);
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 38%, transparent 55%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    var(--bg);
+  background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-body);
@@ -13,10 +25,54 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-h1, h2, h3 { color: var(--text-strong); margin: 0; font-weight: 600; }
+/* Brilhos do fundo: ambiente contido (máx. ~16%), nunca competem com status. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+body::before {
+  top: -38vmax;
+  left: -24vmax;
+  background: radial-gradient(circle, rgba(225, 6, 0, 0.16), transparent 65%);
+  animation: glow-drift-a 28s ease-in-out infinite alternate;
+}
+body::after {
+  right: -28vmax;
+  bottom: -42vmax;
+  background: radial-gradient(circle, rgba(225, 6, 0, 0.12), transparent 65%);
+  animation: glow-drift-b 34s ease-in-out infinite alternate;
+}
+@keyframes glow-drift-a {
+  from { transform: translate(0, 0) scale(1); opacity: 0.85; }
+  to   { transform: translate(9vmax, 6vmax) scale(1.14); opacity: 1; }
+}
+@keyframes glow-drift-b {
+  from { transform: translate(0, 0) scale(1.1); opacity: 1; }
+  to   { transform: translate(-8vmax, -7vmax) scale(0.96); opacity: 0.8; }
+}
+/* Aba oculta: pausa o fundo (painel fica aberto por horas). */
+html.bg-paused body::before,
+html.bg-paused body::after { animation-play-state: paused; }
+
+/* Conteúdo acima dos brilhos. */
+#topbar, #banner, main, .page-footer { position: relative; z-index: 1; }
+
+h1, h2, h3 { color: var(--text); margin: 0; font-weight: 600; line-height: 1.2; }
 p { margin: 0; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--down-text); }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -24,22 +80,28 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 :focus { outline: none; }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--down-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
-::selection { background: rgba(87, 148, 242, 0.35); }
+::selection { background: rgba(225, 6, 0, 0.45); color: #fff; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 5px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-dim); }
 
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 200;
-  background: var(--panel-2);
-  color: var(--text-strong);
+  background: var(--surface-2);
+  color: var(--text);
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
+  text-decoration: none;
 }
 .skip-link:focus { left: 8px; top: 8px; }
 
@@ -53,14 +115,14 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   border: 0;
 }
 
-.muted { color: var(--text-muted); }
+.muted { color: var(--text-3); }
 .small { font-size: var(--fs-small); }
 .mono { font-family: var(--font-mono); font-size: var(--fs-small); }
 .nowrap { white-space: nowrap; }
 
 main {
   padding: 16px;
-  max-width: 1600px;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -69,26 +131,37 @@ main {
 
 .page-footer {
   padding: 4px 16px 20px;
-  max-width: 1600px;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
   align-items: center;
-  color: var(--text-muted);
+  color: var(--text-3);
   font-size: var(--fs-small);
 }
 .page-footer .spacer { flex: 1; }
 
+@media (min-width: 768px) {
+  main { padding: 20px 24px; }
+  .page-footer { padding: 4px 24px 24px; }
+}
 @media (max-width: 639px) {
-  main { padding: 10px; }
-  .page-footer { padding: 4px 10px 16px; }
+  main { padding: 12px; }
+  .page-footer { padding: 4px 12px 16px; }
 }
 
+/* Movimento reduzido: fundo parado (continua bonito), pulso vira anel fixo,
+   sem entradas; transições viram fade curto. Seletores listados de propósito. */
 @media (prefers-reduced-motion: reduce) {
+  body::before, body::after,
+  .pill.state-down::after,
+  .drawer,
+  .loading {
+    animation: none !important;
+  }
+  .pill.state-down { box-shadow: 0 0 0 3px rgba(255, 45, 45, 0.35); }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

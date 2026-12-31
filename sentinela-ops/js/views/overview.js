@@ -1,7 +1,7 @@
 // Visão geral (#/): 4 stat panels + tabela por gravidade + incidentes
 // abertos. Responde em ~3 segundos (§8.3) — sem formulário nem token aqui.
 import { el, loadingPanel, errorPanel } from "../components/ui.js";
-import { statPanels } from "../components/stat-panel.js";
+import { statPanels, statusBanner } from "../components/stat-panel.js";
 import { monitorTable } from "../components/monitor-table.js";
 import { openIncidentsPanel } from "../components/incident-list.js";
 
@@ -29,7 +29,7 @@ export function mountOverview(ctx, container) {
         render(summary, rows, incidents);
       },
     });
-    container.replaceChildren(stats, table.element, openIncidentsPanel(ctx, incidents));
+    container.replaceChildren(statusBanner(summary, rows), stats, table.element, openIncidentsPanel(ctx, incidents));
     if (statFocused) {
       container.querySelector(`[data-filter="${statFocused}"]`)?.focus();
     }

@@ -4,10 +4,11 @@
 
 import { formatLatency, formatClock, formatDateTime, WINDOW_SECONDS } from "./format.js";
 
+// Paleta vermelho/preto: linha neutra, alarme só no fora, verde só no ok.
 const COLORS = {
-  line: "#5794f2", warn: "#ff9830", bad: "#f2495c", ok: "#73bf69",
-  paused: "#8e8e8e", unknown: "#6e6a9e", grid: "#2c3235", text: "#9fa7b3",
-  band: "rgba(242, 73, 92, 0.13)",
+  line: "#b8b8c0", warn: "#fbbf24", bad: "#ff2d2d", ok: "#4ade80",
+  paused: "#9ca3af", unknown: "#9ca3af", grid: "#2a2a30", text: "#8e8e99",
+  band: "rgba(255, 45, 45, 0.15)",
 };
 const STATE_COLORS = {
   up: COLORS.ok, degraded: COLORS.warn, down: COLORS.bad,
@@ -137,7 +138,7 @@ export function drawLatencyChart(canvas, tooltip, { points, slowThresholdMs, inc
     const ticks = tickValues(maxV);
     const top = ticks[ticks.length - 1];
     const y = (v) => m.top + plotH - (v / top) * plotH;
-    geometry = { m, plotW, plotH, x, y, top };
+    geometry = { m, plotW, plotH, x, y, top, width };
     ctx.clearRect(0, 0, width, height);
     ctx.font = "11px system-ui, sans-serif";
 
@@ -191,7 +192,7 @@ export function drawLatencyChart(canvas, tooltip, { points, slowThresholdMs, inc
         if (!started) { ctx.moveTo(x(p.t), y(p.latency_max_ms)); started = true; }
         else ctx.lineTo(x(p.t), y(p.latency_max_ms));
       }
-      ctx.strokeStyle = "rgba(87, 148, 242, 0.4)";
+      ctx.strokeStyle = "rgba(225, 6, 0, 0.45)";
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -260,7 +261,8 @@ export function drawLatencyChart(canvas, tooltip, { points, slowThresholdMs, inc
     if (p.fail_count) parts.push(`${p.fail_count} falha(s) na hora`);
     tooltip.textContent = parts.join(" · ");
     tooltip.hidden = false;
-    tooltip.style.left = `${geometry.x(p.t)}px`;
+    const half = tooltip.offsetWidth / 2;
+    tooltip.style.left = `${Math.min(Math.max(geometry.x(p.t), half), Math.max(half, geometry.width - half))}px`;
     tooltip.style.top = `${geometry.y(p.latency_ms ?? 0)}px`;
     canvas.setAttribute("aria-label",
       `Latência em ${formatDateTime(p.at)}: ${formatLatency(p.latency_ms)}. ` +
@@ -315,7 +317,7 @@ export function drawStateTimeline(canvas, segments, window) {
     const { ctx, width, height } = setupCanvas(canvas);
     ctx.clearRect(0, 0, width, height);
     const barH = Math.min(26, height - 18);
-    ctx.fillStyle = "#262a31";
+    ctx.fillStyle = "#26262b";
     ctx.fillRect(0, 2, width, barH);
     for (const seg of fractions) {
       ctx.fillStyle = STATE_COLORS[seg.state] || COLORS.unknown;

@@ -274,7 +274,7 @@ export function mountMonitor(ctx, container, monitorId) {
           "período de incidente"]),
       ]),
     ]);
-    latencyPanel.body.querySelector(".legend-swatch").style.background = "#5794f2";
+    latencyPanel.body.querySelector(".legend-swatch").style.background = "#b8b8c0";
 
     // State timeline.
     const timelineCanvas = el("canvas", {
@@ -287,8 +287,8 @@ export function mountMonitor(ctx, container, monitorId) {
     const timelinePanel = panel("Estado ao longo do tempo", {}, [
       timelineCanvas,
       el("div", { class: "chart-legend" }, [
-        ["#73bf69", "operacional"], ["#ff9830", "instável"],
-        ["#f2495c", "fora do ar"], ["#8e8e8e", "pausado/sem dados"],
+        ["#4ade80", "operacional"], ["#fbbf24", "instável"],
+        ["#ff2d2d", "fora do ar"], ["#9ca3af", "pausado/sem dados"],
       ].map(([color, label]) => {
         const swatch = el("span", { class: "legend-swatch legend-band", "aria-hidden": "true" });
         swatch.style.background = color;
