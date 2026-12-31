@@ -314,7 +314,7 @@ export function mountMonitor(ctx, container, monitorId) {
 
     const phases = stats.phases_ms || {};
     const phase = (v) => (v == null ? "—" : formatLatency(v));
-    const configPanel = panel("Configuração", { subtitle: "parâmetros do monitor" }, [
+    const configPanel = panel("Configuração", { subtitle: "somente leitura aqui" }, [
       el("dl", { class: "kv" }, [
         el("dt", {}, "Grupo"), el("dd", {}, detail.group_name || "—"),
         el("dt", {}, "Intervalo"), el("dd", {}, `a cada ${cfg.interval_seconds ?? "—"} s`),
@@ -331,7 +331,9 @@ export function mountMonitor(ctx, container, monitorId) {
       ]),
       !ctx.writeEnabled
         ? el("p", { class: "muted small" },
-            "Editar, pausar e checar agora pedem o token de administrador (Configurações).")
+            ctx.mode === "demo"
+              ? "Somente leitura nesta página: editar, pausar e checar agora ficam desativados aqui."
+              : "Editar, pausar e checar agora pedem o token de administrador (Configurações).")
         : null,
     ]);
 

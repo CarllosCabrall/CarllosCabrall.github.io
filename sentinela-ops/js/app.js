@@ -53,6 +53,9 @@ const ctx = {
   openNewMonitor() {
     openMonitorDrawer(ctx, null, () => refreshCurrent(true));
   },
+  openImportClients() {
+    openMonitorDrawer(ctx, null, () => refreshCurrent(true), { startMode: "import" });
+  },
   refresh: async () => { await refreshHealth(); refreshCurrent(true); },
 };
 
@@ -69,6 +72,7 @@ const topbar = createTopbar(ctx, {
     storage.set("sentinela_refresh", String(seconds));
   },
   onNewMonitor: () => ctx.openNewMonitor(),
+  onImportClients: () => ctx.openImportClients(),
   onSettings: () => openSettingsDrawer(ctx),
 });
 document.getElementById("topbar").replaceChildren(topbar.element);
@@ -95,6 +99,17 @@ async function refreshHealth() {
 
 function renderBanner() {
   const banners = [];
+  if (ds.mode === "demo") {
+    banners.push(el("div", { class: "banner", role: "note" }, [
+      el("strong", {}, "Somente leitura —"),
+      " os endereços exibidos são de exemplo (*.exemplo.invalid); nenhum cadastro é feito nesta página.",
+      el("span", { class: "spacer" }),
+      el("button", {
+        class: "btn btn-ghost btn-sm", type: "button",
+        onclick: () => openAboutModal(ctx),
+      }, "Sobre e limites"),
+    ]));
+  }
   if (ctx.health?.allow_private_targets) {
     banners.push(el("div", { class: "banner banner-error", role: "alert" }, [
       el("strong", {}, "Atenção:"),

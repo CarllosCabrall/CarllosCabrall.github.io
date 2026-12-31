@@ -129,9 +129,11 @@ export function monitorTable(ctx, rows, state, onStateChange) {
     if (!rows.length) {
       body.replaceChildren(emptyState(
         "Nenhum monitor ainda",
-        "Cadastre a primeira URL para começar a monitorar.",
+        ctx.mode === "demo"
+          ? "Os endereços exibidos aqui são de exemplo (*.exemplo.invalid) e a página é somente leitura."
+          : "Cadastre o primeiro cliente — só nome e URL — ou importe a lista de uma vez.",
         ctx.writeEnabled
-          ? el("button", { class: "btn btn-primary", type: "button", onclick: () => ctx.openNewMonitor() }, "+ Novo monitor")
+          ? el("button", { class: "btn btn-primary", type: "button", onclick: () => ctx.openNewMonitor() }, "+ Novo cliente")
           : null,
       ));
       return;

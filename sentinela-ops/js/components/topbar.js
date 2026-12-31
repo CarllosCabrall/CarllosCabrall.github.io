@@ -33,7 +33,14 @@ export function createTopbar(ctx, callbacks) {
     title: ctx.writeEnabled ? null
       : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken),
     onclick: () => callbacks.onNewMonitor(),
-  }, "+ Novo monitor");
+  }, "+ Novo cliente");
+  const importButton = el("button", {
+    class: "btn", type: "button",
+    disabled: !ctx.writeEnabled,
+    title: ctx.writeEnabled ? null
+      : (ctx.mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken),
+    onclick: () => callbacks.onImportClients(),
+  }, "Importar lista");
 
   const header = el("header", { class: "topbar" }, [
     el("a", { class: "brand", href: "#/", "aria-label": "Sentinela Ops — visão geral" }, [
@@ -54,6 +61,7 @@ export function createTopbar(ctx, callbacks) {
       refreshSelect,
       updatedAt,
     ]),
+    importButton,
     newButton,
     el("button", {
       class: "btn btn-ghost", type: "button",
@@ -77,8 +85,11 @@ export function createTopbar(ctx, callbacks) {
     },
     setUpdatedText(text) { updatedAt.textContent = text; },
     setWriteEnabled(enabled, mode) {
+      const title = enabled ? "" : (mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken);
       newButton.disabled = !enabled;
-      newButton.title = enabled ? "" : (mode === "demo" ? WRITE_REASONS.readOnly : WRITE_REASONS.noToken);
+      newButton.title = title;
+      importButton.disabled = !enabled;
+      importButton.title = title;
     },
   };
 }

@@ -122,7 +122,9 @@ export function incidentBlock(ctx, incident, { onChanged } = {}) {
     block.append(actions, form);
     if (!ctx.writeEnabled) {
       block.append(el("p", { class: "muted small" },
-        "Reconhecer e anotar pedem o token de administrador (Configurações)."));
+        ctx.mode === "demo"
+          ? "Somente leitura nesta página: reconhecer e anotar ficam desativados aqui."
+          : "Reconhecer e anotar pedem o token de administrador (Configurações)."));
     }
   }
   return block;

@@ -144,6 +144,8 @@ input.input::placeholder, textarea.input::placeholder { color: var(--text-muted)
 }
 @media (min-width: 1632px) { .banner { margin-left: auto; margin-right: auto; } }
 .banner-error { border-color: var(--bad-solid); background: var(--bad-bg); }
+.banner-info { border-color: var(--accent); background: rgba(87,148,242,.1); }
+.banner .spacer { flex: 1; }
 
 /* ---------- Painéis ---------- */
 .panel {
@@ -636,3 +638,23 @@ details.advanced summary:hover { color: var(--text-strong); }
   box-shadow: var(--shadow-drawer);
 }
 .toast-error { border-left-color: var(--bad-solid); }
+
+/* ---------- Cadastro rápido / importação em massa ---------- */
+.import-tabs { margin-bottom: 14px; }
+.import-text {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 150px;
+}
+.import-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+.import-summary { font-weight: 600; color: var(--text-strong); margin: 8px 0; }
+.import-table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table.data.import-table td { padding: 7px 10px; vertical-align: top; }
+table.data.import-table th { padding: 6px 10px; }
+.import-status { font-weight: 700; font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .03em; }
+.import-ready, .import-created { color: var(--ok); }
+.import-duplicate { color: var(--warn); }
+.import-error { color: var(--bad); }
+.import-ignored { color: var(--text-muted); }

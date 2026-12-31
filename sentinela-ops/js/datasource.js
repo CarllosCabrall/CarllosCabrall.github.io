@@ -1,9 +1,9 @@
 // datasource.js — a costura entre o front e os dados (arquitetura §10.1).
 // As views só falam com esta interface; nunca com fetch direto.
-//   ApiDataSource  -> /api/v1 (com ETag e token da aba)
-//   DemoDataSource -> demo-data.json (arquivo estático, mesmo schema da
-//                     API, somente leitura)
-// É isso que faz as duas fontes usarem o MESMO front, sem duplicar código.
+//   ApiDataSource  -> /api/v1 (sistema real, com ETag e token da aba)
+//   DemoDataSource -> demo-data.json (GitHub Pages, mesmo schema da API,
+//                     somente leitura, só dados fictícios *.exemplo.invalid)
+// É isso que faz a demo ser o MESMO front, sem duplicar código.
 
 export class DataError extends Error {
   constructor(code, message, status = 0) {
@@ -13,10 +13,9 @@ export class DataError extends Error {
   }
 }
 
-const DEMO_READ_ONLY = () => new DataError(
+const READ_ONLY = () => new DataError(
   "demo_read_only",
-  "Acesso somente leitura: cadastro e ações ficam desativados neste " +
-  "ambiente. Esta ação pede o token de administrador.",
+  "Somente leitura nesta página: cadastro e ações ficam desativados aqui.",
   403,
 );
 
@@ -98,6 +97,17 @@ export class ApiDataSource {
   }
 
   createMonitor(data) { return this._request("api/v1/monitors", { method: "POST", body: data }); }
+  // Cadastro rápido: só nome do cliente + URL (padrões no servidor).
+  createClientQuick({ name, url }) {
+    return this._request("api/v1/monitors/quick", { method: "POST", body: { name, url } });
+  }
+  // Importação em massa: prévia não grava; importar revalida no servidor.
+  previewImport(text) {
+    return this._request("api/v1/monitors/import", { method: "POST", body: { text, dry_run: true } });
+  }
+  importMonitors(text) {
+    return this._request("api/v1/monitors/import", { method: "POST", body: { text, dry_run: false } });
+  }
   updateMonitor(id, data) { return this._request(`api/v1/monitors/${id}`, { method: "PATCH", body: data }); }
   deleteMonitor(id) { return this._request(`api/v1/monitors/${id}`, { method: "DELETE" }); }
   checkNow(id) { return this._request(`api/v1/monitors/${id}/check`, { method: "POST", body: {} }); }
@@ -106,7 +116,7 @@ export class ApiDataSource {
 }
 
 // ---------------------------------------------------------------------------
-// Fonte estática: lê demo-data.json UMA vez e responde no mesmo schema da API.
+// Demo: lê demo-data.json UMA vez e responde no mesmo schema da API.
 //
 // Formato esperado do arquivo (gerado pelo build, nunca editado à mão):
 // {
@@ -118,11 +128,11 @@ export class ApiDataSource {
 //   "checks":    { "1": { "items": [...] } ou [...] }      // opcional
 //   "incidents": [ {...} ]                                 // opcional
 // }
-// * Sem summary/details/series, a fonte estática deriva da linha do monitor
+// * Sem summary/details/series, a DemoDataSource deriva da linha do monitor
 //   (contadores, sparkline) para a tela nunca ficar vazia por falta de chave.
 // Horários podem vir como ISO-8601 OU como número = deslocamento em segundos
 // em relação à abertura da página (negativo = passado) nos campos *_at, at,
-// from e until — assim os horários acompanham a abertura da página (§10.2).
+// from e until — assim a demo nunca parece velha (arquitetura §10.2).
 // ---------------------------------------------------------------------------
 
 const TIME_KEYS = new Set(["at", "from", "until"]);
@@ -179,9 +189,9 @@ export class DemoDataSource {
         try {
           res = await this._fetch(this._dataUrl);
         } catch {
-          throw new DataError("network_error", "Não consegui carregar os dados de monitoramento.");
+          throw new DataError("network_error", "Não consegui carregar os dados desta página.");
         }
-        if (!res.ok) throw new DataError("not_found", "Dados de monitoramento não encontrados.", res.status);
+        if (!res.ok) throw new DataError("not_found", "Dados desta página não encontrados.", res.status);
         const raw = await res.json();
         this._loadedAt = this._now();
         this._data = materialize(raw, this._loadedAt);
@@ -191,8 +201,9 @@ export class DemoDataSource {
     return this._loading;
   }
 
-  // Variação determinística de latência (§10.2): quem está no ar oscila
-  // um pouco a cada 15 s; quem está fora continua fora.
+  // Tick fictício determinístico (§10.2): a latência de quem está no ar
+  // oscila um pouco a cada 15 s; quem está fora continua fora. Nada de
+  // fingir escrita — é só a página respirando.
   _tickFactor(id) {
     if (!this._loadedAt) return 1;
     const tick = Math.floor((this._now() - this._loadedAt) / 15000);
@@ -222,7 +233,7 @@ export class DemoDataSource {
   async getHealth() {
     const data = await this._load();
     return data.health || {
-      status: "ok", profile: "padrão", version: "0.2.0", time: new Date(this._now()).toISOString(),
+      status: "ok", profile: "demo", version: "demo", time: new Date(this._now()).toISOString(),
       write_enabled: false, read_token_required: false, allow_private_targets: false,
     };
   }
@@ -321,15 +332,18 @@ export class DemoDataSource {
     return rows.slice(0, limit);
   }
 
-  async createMonitor() { throw DEMO_READ_ONLY(); }
-  async updateMonitor() { throw DEMO_READ_ONLY(); }
-  async deleteMonitor() { throw DEMO_READ_ONLY(); }
-  async checkNow() { throw DEMO_READ_ONLY(); }
-  async ackIncident() { throw DEMO_READ_ONLY(); }
-  async addNote() { throw DEMO_READ_ONLY(); }
+  async createMonitor() { throw READ_ONLY(); }
+  async createClientQuick() { throw READ_ONLY(); }
+  async previewImport() { throw READ_ONLY(); }
+  async importMonitors() { throw READ_ONLY(); }
+  async updateMonitor() { throw READ_ONLY(); }
+  async deleteMonitor() { throw READ_ONLY(); }
+  async checkNow() { throw READ_ONLY(); }
+  async ackIncident() { throw READ_ONLY(); }
+  async addNote() { throw READ_ONLY(); }
 }
 
-/** Escolhe a fonte pelo config.js gerado ("api" ou fonte estática). */
+/** Escolhe a fonte pelo config.js gerado (app: "api"; Pages: "demo"). */
 export function createDataSource(config = globalThis.SENTINELA_CONFIG || {}) {
   if (config.mode === "demo") {
     return new DemoDataSource({ dataUrl: config.demoDataUrl || "demo-data.json" });

@@ -72,7 +72,7 @@ export function emptyState(title, text, action = null) {
   ]);
 }
 
-/** Botão de ação de escrita; sem permissão de escrita fica desabilitado COM explicação. */
+/** Botão de ação de escrita; somente leitura/sem token fica desabilitado COM explicação. */
 export function writeButton(label, { enabled, reason, primary = false, small = false, onClick }) {
   const btn = el("button", {
     class: `btn${primary ? " btn-primary" : ""}${small ? " btn-sm" : ""}`,
@@ -86,6 +86,6 @@ export function writeButton(label, { enabled, reason, primary = false, small = f
 }
 
 export const WRITE_REASONS = {
-  readOnly: "Acesso somente leitura: esta ação pede o token de administrador.",
+  readOnly: "Somente leitura nesta página: cadastro e ações ficam desativados aqui.",
   noToken: "Escrita desativada: configure o token de administrador no servidor (private/.env) e informe-o em Configurações.",
 };
