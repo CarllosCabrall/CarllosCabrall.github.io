@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: motorvigia-app
+  namespace: motorvigia
+  labels:
+    app: motorvigia-app
+spec:
+  # SQLite em volume local pede 1 réplica; escalar pede a evolução para
+  # PostgreSQL (ver docker-compose.yml, perfil "evolucao").
+  replicas: 1
+  selector:
+    matchLabels:
+      app: motorvigia-app
+  template:
+    metadata:
+      labels:
+        app: motorvigia-app
+    spec:
+      containers:
+        - name: app
+          image: motorvigia/app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: motorvigia-config
+            - secretRef:
+                name: motorvigia-secrets
+                optional: true
+          readinessProbe:
+            httpGet:
+              path: /api/saude
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/saude
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: dados
+              mountPath: /app/dados
+      volumes:
+        - name: dados
+          # Estudo local: emptyDir some com o pod. Persistir pede PVC;
+          # produção pede PostgreSQL gerenciado.
+          emptyDir: {}

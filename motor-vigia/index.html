@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotorVigia — monitoramento preditivo de motores industriais</title>
+<meta name="description" content="MotorVigia: projeto de estudo de IoT industrial com telemetria simulada, score de risco, alertas e ordem de serviço para manutenção agir antes da parada.">
+<style>
+:root{
+  --bg:#060d14; --bg2:#0a1620; --panel:#0d1c29; --panel2:#102534;
+  --line:#1e3a4d; --text:#e8f3f8; --muted:#a9c2d0; --faint:#7e9aab;
+  --cyan:#2dd4ee; --cyan-dim:#0e7490; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  --radius:16px; --max:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(45,212,238,.14),transparent 60%),
+  radial-gradient(700px 420px at -10% 30%,rgba(14,116,144,.16),transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2) 40%,var(--bg));
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--amber);color:#111;padding:.6rem 1rem;font-weight:700;z-index:50}
+.skip:focus{left:.5rem;top:.5rem}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 1.1rem}
+header.top{position:sticky;top:0;z-index:20;background:rgba(6,13,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:.7rem 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;letter-spacing:.02em;font-size:1.12rem;color:var(--text);text-decoration:none}
+.brand .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#0e7490,#164e63);border:1px solid var(--cyan-dim);flex:none}
+nav{display:flex;gap:.25rem;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;padding:.4rem .65rem;border-radius:999px;font-size:.92rem}
+nav a:hover{color:var(--text);background:var(--panel2)}
+.hero{padding:3.4rem 0 2.2rem}
+.eyebrow{display:inline-flex;gap:.5rem;align-items:center;border:1px solid var(--line);background:rgba(16,37,52,.7);
+  color:var(--cyan);border-radius:999px;padding:.32rem .8rem;font-size:.85rem;font-weight:600}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.05;margin:1rem 0 .6rem;letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(90deg,var(--cyan),#7dd3fc 55%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);max-width:46rem;margin:0 0 1.2rem}
+.lead strong{color:var(--text)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:1.4rem;align-items:start}
+.problem{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem}
+.problem h2{font-size:1rem;text-transform:uppercase;letter-spacing:.12em;color:var(--amber);margin:0 0 .5rem}
+.problem p{margin:0;color:var(--muted)}
+.problem p+p{margin-top:.6rem}
+.cta{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.3rem}
+.btn{appearance:none;border:1px solid var(--cyan-dim);cursor:pointer;font:inherit;font-weight:700;
+  border-radius:999px;padding:.65rem 1.25rem;text-decoration:none;display:inline-block}
+.btn.primary{background:linear-gradient(90deg,#0891b2,#0e7490);color:#fff}
+.btn.ghost{background:transparent;color:var(--cyan)}
+.btn:hover{filter:brightness(1.15)}
+section{padding:2.4rem 0}
+h2.sec{font-size:clamp(1.6rem,3.6vw,2.2rem);margin:0 0 .4rem;letter-spacing:-.01em}
+.sec-sub{color:var(--muted);max-width:48rem;margin:0 0 1.4rem}
+.panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.dash-head h3{margin:0;font-size:1.15rem}
+.live{display:flex;align-items:center;gap:.55rem;color:var(--muted);font-size:.92rem;flex-wrap:wrap}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+.pulse.paused{background:var(--amber);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn.small{padding:.42rem .9rem;font-size:.9rem;background:var(--panel);color:var(--cyan)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.8rem;margin-bottom:1rem}
+.sum-card{background:rgba(6,13,20,.45);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+.sum-card .n{font-size:1.7rem;font-weight:800;line-height:1.15}
+.sum-card .l{color:var(--muted);font-size:.86rem}
+.n.ok{color:var(--green)} .n.warn{color:var(--amber)} .n.crit{color:var(--red)}
+.alert-banner{display:none;border:1px solid rgba(248,113,113,.55);background:rgba(127,29,29,.28);
+  border-radius:12px;padding:.9rem 1.1rem;margin-bottom:1rem}
+.alert-banner.show{display:block}
+.alert-banner strong{color:#fecaca}
+.alert-banner p{margin:.25rem 0 0;color:#fee2e2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:1rem}
+.motor{text-align:left;width:100%;font:inherit;color:var(--text);cursor:pointer;
+  background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:1rem;transition:border-color .2s,transform .2s}
+.motor:hover{border-color:var(--cyan-dim)}
+.motor.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.motor.is-warn{border-color:rgba(251,191,36,.6)}
+.motor.is-crit{border-color:rgba(248,113,113,.75);box-shadow:0 0 18px rgba(248,113,113,.18)}
+.motor-top{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}
+.motor .motor-name{display:block;font-weight:700;font-size:1rem;line-height:1.35}
+.motor .area{color:var(--faint);font-size:.85rem}
+.badge{flex:none;font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:.28rem .6rem;border-radius:999px;border:1px solid}
+.badge.ok{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(6,78,59,.35)}
+.badge.warn{color:var(--amber);border-color:rgba(251,191,36,.55);background:rgba(120,53,15,.35)}
+.badge.crit{color:#fca5a5;border-color:rgba(248,113,113,.6);background:rgba(127,29,29,.45)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.85rem 0 .4rem}
+.metric .v{font-weight:800;font-size:1.05rem;white-space:nowrap}
+.metric .u{color:var(--faint);font-weight:400;font-size:.78rem}
+.metric .k{color:var(--muted);font-size:.76rem}
+.score-row{display:flex;align-items:center;gap:.6rem;margin-top:.55rem}
+.score-row .k{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:99px;background:#0a1a26;border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .6s,background .6s}
+.score-num{font-weight:800;min-width:2.2em;text-align:right}
+canvas.spark{width:100%;height:44px;display:block;margin-top:.6rem}
+.spark-cap{color:var(--faint);font-size:.74rem;margin-top:.2rem}
+.detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
+.detail h3{margin:.1rem 0 .3rem;font-size:1.1rem}
+.detail .cause{color:var(--muted);margin:.3rem 0 0}
+canvas.big{width:100%;height:220px;display:block}
+.legend{display:flex;gap:1.1rem;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:.5rem}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:.4rem}
+.os{border:1px dashed var(--cyan-dim);border-radius:12px;padding:.9rem 1rem;background:rgba(8,145,178,.08)}
+.os h4{margin:0 0 .4rem;font-size:.95rem;color:var(--cyan)}
+.os p{margin:.2rem 0;color:var(--muted);font-size:.93rem}
+.os strong{color:var(--text)}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.feed li{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:rgba(6,13,20,.4);font-size:.92rem;color:var(--muted)}
+.feed li strong{color:var(--text)}
+.feed .when{color:var(--faint);font-size:.8rem}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch}
+.step{position:relative;background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:14px;padding:1rem .9rem;margin-right:26px}
+.step:last-child{margin-right:0}
+.step::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);
+  color:var(--cyan);font-size:1.25rem;font-weight:800}
+.step:last-child::after{content:""}
+.step .ico{font-size:1.5rem;line-height:1}
+.step h3{margin:.5rem 0 .3rem;font-size:.98rem}
+.step p{margin:0;color:var(--muted);font-size:.88rem}
+.step .tag{display:inline-block;margin-top:.55rem;font-size:.74rem;font-weight:700;color:var(--cyan);
+  border:1px solid var(--cyan-dim);border-radius:999px;padding:.15rem .55rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem}
+.kpi{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}
+.kpi .n{font-size:2rem;font-weight:800;color:var(--cyan);line-height:1.1}
+.kpi h3{margin:.35rem 0 .3rem;font-size:1rem}
+.kpi p{margin:0;color:var(--muted);font-size:.9rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
+.card h3{margin:0 0 .6rem;font-size:1.08rem}
+.card ul{margin:0;padding-left:1.15rem;color:var(--muted)}
+.card li{margin:.35rem 0}
+.card li strong{color:var(--text)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--panel)}
+caption{text-align:left;padding:.9rem 1rem;color:var(--muted);font-size:.92rem}
+th,td{padding:.65rem 1rem;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{border-top:0;color:var(--cyan);font-size:.86rem;text-transform:uppercase;letter-spacing:.08em}
+td{color:var(--muted)} td:first-child{color:var(--text);font-weight:600}
+.pill{display:inline-block;font-size:.78rem;font-weight:800;border-radius:999px;padding:.18rem .6rem;border:1px solid;white-space:nowrap}
+.pill.full{color:var(--green);border-color:rgba(52,211,153,.5)}
+.pill.part{color:var(--amber);border-color:rgba(251,191,36,.55)}
+.honest{border:1px solid rgba(251,191,36,.45);background:linear-gradient(165deg,rgba(120,53,15,.22),var(--panel));
+  border-radius:var(--radius);padding:1.4rem}
+.honest h2{margin-top:0}
+.honest p{color:var(--muted);max-width:52rem}
+.honest p strong{color:var(--text)}
+footer{border-top:1px solid var(--line);padding:2rem 0 2.6rem;color:var(--faint);font-size:.92rem}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media (max-width:900px){
+  .hero-grid,.detail{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .step{margin-right:0;margin-bottom:26px}
+  .step:last-child{margin-bottom:0}
+  .step::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px;transform:translateX(-50%)}
+  .step:last-child::after{content:""}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pulse{animation:none}
+  .bar>i{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#dashboard">Pular para o painel de motores</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#inicio" aria-label="MotorVigia, início">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dd4ee" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+      </span>
+      MotorVigia
+    </a>
+    <nav aria-label="Seções da página">
+      <a href="#dashboard">Painel ao vivo</a>
+      <a href="#fluxo">Fluxo dos dados</a>
+      <a href="#kpis">Indicadores</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#conhecimentos">Conhecimentos</a>
+      <a href="#sobre">Sobre o projeto</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Projeto de estudo · IoT industrial · telemetria simulada</span>
+        <h1>MotorVigia<br><span class="grad">o motor avisa antes de quebrar.</span></h1>
+        <p class="lead">Monitoramento preditivo de motores industriais: vibração, temperatura e corrente
+        acompanhadas de forma contínua, um <strong>score de risco</strong> por motor e alerta com contexto
+        para a manutenção agir <strong>antes da parada não planejada</strong>.</p>
+        <div class="cta">
+          <a class="btn primary" href="#dashboard">Ver o painel funcionando</a>
+          <a class="btn ghost" href="#sobre">Como este projeto foi feito</a>
+        </div>
+      </div>
+      <aside class="problem" aria-labelledby="problema-titulo">
+        <h2 id="problema-titulo">O problema</h2>
+        <p>Quando um motor elétrico para sem aviso, a linha para junto: produção perdida, manutenção
+        corretiva cara e corrida atrás de peça.</p>
+        <p>Os sinais de degradação — vibração subindo, temperatura fora do padrão, corrente oscilando —
+        costumam aparecer horas ou dias antes da falha. Sem monitoramento contínuo, ninguém vê.
+        O MotorVigia transforma esses sinais em alerta antecipado e ordem de serviço.</p>
+      </aside>
+    </div>
+  </div>
+
+  <section id="dashboard" aria-labelledby="dash-titulo">
+    <div class="wrap">
+      <h2 class="sec" id="dash-titulo">Painel da planta, ao vivo</h2>
+      <p class="sec-sub">Oito motores de uma planta imaginada, com leituras geradas aqui no navegador
+      a cada poucos segundos. Repare no motor da bomba de recalque: ele está degradando aos poucos,
+      e o painel precisa perceber antes de virar parada. Clique em um motor para ver a tendência dele.</p>
+
+      <div class="panel">
+        <div class="dash-head">
+          <h3>Estado dos motores</h3>
+          <div class="live">
+            <span class="pulse" id="pulse" aria-hidden="true"></span>
+            <span id="live-status">Recebendo telemetria simulada · última leitura <time id="clock">—</time></span>
+            <span class="controls">
+              <button class="btn small" id="btn-pause" type="button" aria-pressed="false">Pausar</button>
+              <button class="btn small" id="btn-reset" type="button">Reiniciar simulação</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="summary" role="group" aria-label="Resumo da planta">
+          <div class="sum-card"><div class="n ok" id="sum-ok">–</div><div class="l">Operacionais</div></div>
+          <div class="sum-card"><div class="n warn" id="sum-warn">–</div><div class="l">Em atenção</div></div>
+          <div class="sum-card"><div class="n crit" id="sum-crit">–</div><div class="l">Críticos</div></div>
+          <div class="sum-card"><div class="n" id="sum-avail">–</div><div class="l">Disponibilidade estimada da planta</div></div>
+        </div>
+
+        <div class="alert-banner" id="alert-banner" role="alert" aria-live="assertive">
+          <strong id="alert-title">Alerta crítico</strong>
+          <p id="alert-text"></p>
+        </div>
+
+        <div class="grid" id="motor-grid"></div>
+
+        <div class="detail">
+          <div class="panel" style="padding:1rem 1.1rem">
+            <h3 id="detail-title">Tendência do motor selecionado</h3>
+            <canvas class="big" id="big-chart" role="img"
+              aria-label="Gráfico de tendência da vibração do motor selecionado, com linhas de limite de atenção e crítico"></canvas>
+            <div class="legend" aria-hidden="true">
+              <span><i style="background:#2dd4ee"></i>Vibração (mm/s RMS)</span>
+              <span><i style="background:#fbbf24"></i>Limite de atenção · 4,5 mm/s</span>
+              <span><i style="background:#f87171"></i>Limite crítico · 7,1 mm/s</span>
+            </div>
+            <p class="cause" id="detail-cause"></p>
+          </div>
+          <div style="display:grid;gap:1rem;align-content:start">
+            <div class="os" id="os-box" aria-live="polite">
+              <h4>Ordem de serviço</h4>
+              <p id="os-text">Nenhuma ordem aberta no momento. Se um motor entrar em estado crítico,
+              o alerta gera uma ordem automaticamente, com responsável e prazo por severidade.</p>
+            </div>
+            <div class="panel" style="padding:1rem 1.1rem">
+              <h3 style="margin-top:0">Eventos recentes</h3>
+              <ul class="feed" id="feed" aria-live="polite"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fluxo" aria-labelledby="fluxo-titulo">
+    <div class="wrap">
+      <h2 class="sec" id="fluxo-titulo">Fluxo dos dados</h2>
+      <p class="sec-sub">Do sinal físico até a ação da manutenção. Nesta página, o navegador faz o papel
+      de todas as etapas para a simulação rodar sozinha; no desenho do sistema completo, cada etapa é
+      um serviço separado, como está na seção de arquitetura.</p>
+      <div class="flow">
+        <div class="step"><div class="ico" aria-hidden="true">📡</div><h3>Sensor no motor</h3>
+          <p>Vibração, temperatura, corrente e rotação medidos no ativo. Aqui, um simulador gera esses sinais com cenários de falha controlados.</p>
+          <span class="tag">telemetria simulada</span></div>
+        <div class="step"><div class="ico" aria-hidden="true">📨</div><h3>MQTT</h3>
+          <p>O dispositivo publica o estado dele em tópicos; quem precisa, assina. Leve e feito para telemetria contínua.</p>
+          <span class="tag">publica / assina</span></div>
+        <div class="step"><div class="ico" aria-hidden="true">🧹</div><h3>Ingestão e ETL</h3>
+          <p>Validação e limpeza das leituras (fora de faixa, duplicada, atrasada), gravação em série temporal e agregações por minuto e hora.</p>
+          <span class="tag">qualidade do dado</span></div>
+        <div class="step"><div class="ico" aria-hidden="true">🧠</div><h3>Score de risco (ML)</h3>
+          <p>Regras de limite combinadas a um modelo simples de detecção de anomalia sobre os sinais agregados.</p>
+          <span class="tag">regras + anomalia</span></div>
+        <div class="step"><div class="ico" aria-hidden="true">🔔</div><h3>Alerta com contexto</h3>
+          <p>Severidade, causa provável, qual sinal desviou e desde quando — com histerese e deduplicação para não virar spam.</p>
+          <span class="tag">atenção / crítico</span></div>
+        <div class="step"><div class="ico" aria-hidden="true">🛠️</div><h3>Ordem de serviço</h3>
+          <p>Alerta crítico vira ordem com responsável e prazo. O técnico registra a ação — ou marca falso positivo, e isso volta como métrica do modelo.</p>
+          <span class="tag">ação registrada</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kpis" aria-labelledby="kpis-titulo">
+    <div class="wrap">
+      <h2 class="sec" id="kpis-titulo">Indicadores de confiabilidade</h2>
+      <p class="sec-sub">O que o gestor de manutenção acompanharia. Os valores abaixo são conceituais,
+      calculados sobre a simulação desta página — servem para mostrar o desenho dos indicadores,
+      não são resultado de planta nenhuma.</p>
+      <div class="kpis">
+        <div class="kpi"><div class="n" id="kpi-avail">–</div><h3>Disponibilidade</h3>
+          <p>Parcela do parque de motores operando sem estado crítico, recalculada a cada leitura do painel.</p></div>
+        <div class="kpi"><div class="n">412 h</div><h3>MTBF conceitual</h3>
+          <p>Tempo médio entre falhas. No sistema completo, sai do histórico de alertas críticos resolvidos por motor.</p></div>
+        <div class="kpi"><div class="n">3,8 h</div><h3>MTTR conceitual</h3>
+          <p>Tempo médio de reparo: da abertura da ordem de serviço ao fechamento com registro da ação.</p></div>
+        <div class="kpi"><div class="n" id="kpi-alerts">0</div><h3>Alertas nesta sessão</h3>
+          <p>Transições para atenção ou crítico desde que a página abriu. Um alerta aberto por motor e causa, atualizado em vez de duplicado.</p></div>
+        <div class="kpi"><div class="n">8%</div><h3>Falsos positivos (conceitual)</h3>
+          <p>Ordens fechadas como falso positivo pela manutenção. É a métrica que mostra se o alerta ajuda ou só faz barulho.</p></div>
+        <div class="kpi"><div class="n">26 min</div><h3>Resposta a alerta (conceitual)</h3>
+          <p>Tempo médio entre a criação do alerta e o reconhecimento pelo técnico, por equipe e turno.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="arquitetura" aria-labelledby="arq-titulo">
+    <div class="wrap">
+      <h2 class="sec" id="arq-titulo">Arquitetura e stack desenhadas</h2>
+      <p class="sec-sub">Estou construindo o sistema completo por partes, reaproveitando o que já uso no
+      trabalho e nos meus projetos. Esta página é a vitrine interativa; abaixo está o desenho que ela representa.
+      O que já está construído e testado é o back-end em Python (simulador, ingestão/ETL, score de risco,
+      alertas, ordens de serviço e API REST, com testes automatizados); Java/Spring, React/PWA e o restante
+      são o desenho de evolução, ainda não construídos.</p>
+      <div class="cols">
+        <div class="card"><h3>Serviços</h3>
+          <ul>
+            <li><strong>Simulador de telemetria</strong> em Python, com cenários nomeados: operação normal, desgaste de rolamento, sobrecarga e superaquecimento.</li>
+            <li><strong>Ingestão/ETL</strong> consumindo MQTT, validando leituras e gravando série temporal com agregação e retenção.</li>
+            <li><strong>API de ativos, alertas e ordens</strong> em Java/Spring Boot, com APIs REST documentadas.</li>
+            <li><strong>Serviço de ML</strong> em Python: detecção de anomalia versionada, servida via API, com métricas e registro de falsos positivos.</li>
+            <li><strong>Front</strong> em React/TypeScript, responsivo e instalável como PWA para o técnico no chão de fábrica.</li>
+          </ul></div>
+        <div class="card"><h3>Dados</h3>
+          <ul>
+            <li>Modelo relacional de setores, linhas, motores, usuários, alertas e ordens de serviço.</li>
+            <li>Série temporal de leituras com agregações de 1 minuto e 1 hora e política de retenção.</li>
+            <li>Trilha de auditoria: mudança de limite de alerta exige solicitação, justificativa e aprovação de outro papel.</li>
+          </ul></div>
+        <div class="card"><h3>Engenharia e operação</h3>
+          <ul>
+            <li>Serviços em containers, prontos para nuvem, com healthcheck, logs e métricas.</li>
+            <li>Git com branches e pull requests, CI a cada push, build Maven e análise estática.</li>
+            <li>Testes unitários com mocks e de integração; regras de alerta escritas com teste antes.</li>
+            <li>Autenticação com papéis (operador, manutenção, gestor, admin) e segredos fora do código.</li>
+          </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="conhecimentos" aria-labelledby="conh-titulo">
+    <div class="wrap">
+      <h2 class="sec" id="conh-titulo">Conhecimentos que o projeto exercita</h2>
+      <p class="sec-sub">Resumo honesto do desenho: <strong>22 itens cobertos bem</strong> e
+      <strong>6 parciais</strong>, marcados como parciais de propósito — sem inflar. Parcial quer dizer
+      que o item aparece de forma simulada, adaptada ou como conceito, e eu sei explicar o porquê de cada um.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Matriz resumida dos conhecimentos cobertos pelo desenho do MotorVigia</caption>
+          <thead><tr><th scope="col">Área</th><th scope="col">Cobertura</th><th scope="col">Como aparece</th></tr></thead>
+          <tbody>
+            <tr><td>Backend, APIs e linguagens</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Java/Spring, Python e TypeScript; APIs REST de ativos, leituras, alertas, ordens e indicadores.</td></tr>
+            <tr><td>Front-end e UX</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Painel com semáforo legível de relance, tendência por motor e alerta em linguagem simples.</td></tr>
+            <tr><td>ETL e modelagem de banco</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Ingestão MQTT com validação e limpeza, série temporal, agregações e retenção.</td></tr>
+            <tr><td>ML e acompanhamento de modelo</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Detecção de anomalia simples e explicável, versionada, com precisão/recall na base simulada e falsos positivos registrados.</td></tr>
+            <tr><td>DevOps, cloud e containers</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Microserviços containerizados, CI, observabilidade e desenho pronto para nuvem.</td></tr>
+            <tr><td>Testes, padrões e ciclo seguro</td><td><span class="pill full">● cobre bem</span></td>
+              <td>TDD nas regras de alerta, mocks, MVC e padrões GoF onde fazem sentido, papéis e auditoria.</td></tr>
+            <tr><td>Gestão de serviços e mudanças</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Alerta → ordem de serviço com prazo por severidade; mudança de limite com aprovação registrada.</td></tr>
+            <tr><td>Indicadores e relatórios</td><td><span class="pill full">● cobre bem</span></td>
+              <td>Disponibilidade, MTBF, MTTR, resposta a alerta e alertas por equipe, turno e motor.</td></tr>
+            <tr><td>Plataforma IoT industrial</td><td><span class="pill part">◐ parcial</span></td>
+              <td>Arquitetura inspirada nos conceitos públicos (ativo, telemetria via MQTT, regras, painel). Não uso nenhuma plataforma proprietária — nunca trabalhei com uma.</td></tr>
+            <tr><td>Big Data</td><td><span class="pill part">◐ parcial</span></td>
+              <td>Os conceitos aparecem (ingestão contínua, série temporal, downsampling), mas o volume é simulado, sem escala real.</td></tr>
+            <tr><td>Controle da qualidade</td><td><span class="pill part">◐ parcial</span></td>
+              <td>Indicadores de confiabilidade da manutenção; não é controle estatístico de processo produtivo.</td></tr>
+            <tr><td>Mobile Android/iOS</td><td><span class="pill part">◐ parcial</span></td>
+              <td>PWA instalável e responsivo cobre o uso do técnico; aplicativo nativo fica como evolução futura.</td></tr>
+            <tr><td>Planejamento de equipe e SCRUM</td><td><span class="pill part">◐ parcial</span></td>
+              <td>Projeto solo: backlog priorizado, sprints curtas e revisão do que foi entregue, adaptados a uma pessoa só.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre" aria-labelledby="sobre-titulo">
+    <div class="wrap">
+      <div class="honest">
+        <h2 class="sec" id="sobre-titulo">Sobre este projeto, sem exagero</h2>
+        <p>Sou o <strong>Carlos</strong>, analista de serviço cloud, trabalho com Linux e estou estudando
+        Engenharia de Software. O MotorVigia é um <strong>projeto de estudo meu</strong>, inspirado em
+        conceitos públicos de IoT industrial — ativo, telemetria, regra, alerta, painel — que eu construí
+        para aprender o domínio na prática, juntando com o que já faço de cloud, containers e desenvolvimento.</p>
+        <p>A <strong>telemetria é simulada</strong>, e eu digo isso abertamente: os motores, as áreas e as
+        leituras desta página são inventados e gerados no seu navegador, com cenários de falha controlados.
+        É assim que consigo testar alerta, score e ordem de serviço sem hardware. Não há cliente, planta
+        nem dado real por trás desta página, e o modelo de risco é simples de propósito — eu sei explicar
+        onde ele acerta e onde quebra.</p>
+        <p>Estou construindo e aprendendo. Se você trabalha com manutenção, automação ou IoT e enxergar
+        algo que eu ainda não enxergo, <strong>sugestões de melhoria são muito bem-vindas</strong>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MotorVigia — projeto de estudo de Carlos Eduardo Borges Cabral.</span>
+    <span>Telemetria simulada · nenhum dado real · feito para aprender</span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+var LIMIT_WARN = 4.5, LIMIT_CRIT = 7.1, TICK_MS = 2500, HISTORY = 48;
+
+function fmt(n, dec) {
+  return n.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function noise(scale) { return (Math.random() - 0.5) * 2 * scale; }
+
+var DEFS = [
+  { id: "MTR-01", name: "Motor da esteira principal", area: "Expedição · Linha 1", vib: 1.9, temp: 57, curr: 38, power: "30 kW" },
+  { id: "MTR-02", name: "Motor do compressor de ar", area: "Utilidades", vib: 2.6, temp: 64, curr: 71, power: "55 kW" },
+  { id: "MTR-03", name: "Motor do exaustor do forno", area: "Tratamento térmico", vib: 3.1, temp: 71, curr: 49, power: "37 kW" },
+  { id: "MTR-04", name: "Motor da prensa hidráulica", area: "Estamparia", vib: 2.2, temp: 59, curr: 84, power: "75 kW" },
+  { id: "MTR-05", name: "Motor do misturador", area: "Mistura · Tanque 2", vib: 1.6, temp: 52, curr: 29, power: "22 kW" },
+  { id: "MTR-06", name: "Motor da bomba de recalque", area: "Utilidades · Casa de bombas", vib: 3.4, temp: 66, curr: 44, power: "37 kW", degrading: true },
+  { id: "MTR-07", name: "Motor do ventilador da torre", area: "Utilidades · Torre 1", vib: 2.4, temp: 55, curr: 33, power: "30 kW" },
+  { id: "MTR-08", name: "Motor do moinho", area: "Moagem", vib: 3.8, temp: 73, curr: 96, power: "90 kW" }
+];
+
+var motors = [], selectedId = "MTR-06", timer = null, paused = false;
+var alertCount = 0, osOpened = false, osNumber = 14;
+
+function scoreOf(m) {
+  var sVib = clamp((m.vib - 1.2) / (8.5 - 1.2), 0, 1) * 55;
+  var sTemp = clamp((m.temp - 50) / (100 - 50), 0, 1) * 28;
+  var sCurr = clamp((m.curr / m.currBase - 0.95) / 0.45, 0, 1) * 17;
+  return Math.round(clamp(sVib + sTemp + sCurr, 2, 99));
+}
+function stateOf(m) {
+  if (m.vib >= LIMIT_CRIT || m.temp >= 95 || m.score >= 72) return "crit";
+  if (m.vib >= LIMIT_WARN || m.temp >= 80 || m.score >= 45) return "warn";
+  return "ok";
+}
+var STATE_LABEL = { ok: "OPERACIONAL", warn: "ATENÇÃO", crit: "CRÍTICO" };
+
+function initMotors() {
+  motors = DEFS.map(function (d) {
+    var m = { id: d.id, name: d.name, area: d.area, power: d.power,
+      vib: d.vib, temp: d.temp, curr: d.curr, currBase: d.curr,
+      degrading: !!d.degrading, hist: [], state: "ok", score: 0 };
+    // Histórico inicial: o motor degradando já vem subindo, para a tendência ser visível.
+    for (var i = 0; i < HISTORY; i++) {
+      var t = i / (HISTORY - 1);
+      var base = m.degrading ? (1.9 + t * 1.5) : d.vib;
+      m.hist.push(base + noise(0.12));
+    }
+    m.score = scoreOf(m); m.state = stateOf(m);
+    return m;
+  });
+  alertCount = 0; osOpened = false;
+}
+
+var grid = document.getElementById("motor-grid");
+var feedEl = document.getElementById("feed");
+
+function buildCards() {
+  grid.innerHTML = "";
+  motors.forEach(function (m) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "motor"; b.id = "card-" + m.id;
+    b.setAttribute("aria-label", m.id + ", " + m.name + ". Ver tendência.");
+    b.innerHTML =
+      '<span class="motor-top"><span><span class="motor-name">' + m.id + " · " + m.name + '</span>' +
+      '<span class="area">' + m.area + " · " + m.power + "</span></span>" +
+      '<span class="badge ok" data-role="badge">OPERACIONAL</span></span>' +
+      '<span class="metrics">' +
+      '<span class="metric"><span class="v" data-role="vib">–</span> <span class="u">mm/s</span><br><span class="k">Vibração</span></span>' +
+      '<span class="metric"><span class="v" data-role="temp">–</span> <span class="u">°C</span><br><span class="k">Temperatura</span></span>' +
+      '<span class="metric"><span class="v" data-role="curr">–</span> <span class="u">A</span><br><span class="k">Corrente</span></span>' +
+      "</span>" +
+      '<span class="score-row"><span class="k">Score de risco</span>' +
+      '<span class="bar" aria-hidden="true"><i data-role="bar"></i></span>' +
+      '<span class="score-num" data-role="score">–</span></span>' +
+      '<canvas class="spark" width="260" height="44" data-role="spark" aria-hidden="true"></canvas>' +
+      '<span class="spark-cap">Tendência da vibração nas últimas leituras</span>';
+    b.addEventListener("click", function () { selectedId = m.id; render(); });
+    grid.appendChild(b);
+    m.el = {
+      card: b,
+      badge: b.querySelector('[data-role="badge"]'),
+      vib: b.querySelector('[data-role="vib"]'),
+      temp: b.querySelector('[data-role="temp"]'),
+      curr: b.querySelector('[data-role="curr"]'),
+      bar: b.querySelector('[data-role="bar"]'),
+      score: b.querySelector('[data-role="score"]'),
+      spark: b.querySelector('[data-role="spark"]')
+    };
+  });
+}
+
+function drawSpark(m) {
+  var c = m.el.spark, ctx = c.getContext("2d");
+  var w = c.width, h = c.height, max = 9;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(251,191,36,.45)"; ctx.setLineDash([4, 4]); ctx.beginPath();
+  var yWarn = h - (LIMIT_WARN / max) * h; ctx.moveTo(0, yWarn); ctx.lineTo(w, yWarn); ctx.stroke();
+  ctx.setLineDash([]);
+  var color = m.state === "crit" ? "#f87171" : m.state === "warn" ? "#fbbf24" : "#2dd4ee";
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+  m.hist.forEach(function (v, i) {
+    var x = (i / (m.hist.length - 1)) * (w - 4) + 2;
+    var y = h - clamp(v / max, 0, 1) * (h - 6) - 3;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  var last = m.hist[m.hist.length - 1];
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.arc(w - 3, h - clamp(last / max, 0, 1) * (h - 6) - 3, 3, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawBig(m) {
+  var c = document.getElementById("big-chart"), ctx = c.getContext("2d");
+  var dpr = window.devicePixelRatio || 1;
+  var w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  var padL = 38, padR = 10, padT = 12, padB = 22, max = 9;
+  var iw = w - padL - padR, ih = h - padT - padB;
+  function X(i) { return padL + (i / (m.hist.length - 1)) * iw; }
+  function Y(v) { return padT + ih - clamp(v / max, 0, 1) * ih; }
+  ctx.font = "11px system-ui, sans-serif";
+  [0, 2, 4, 6, 8].forEach(function (v) {
+    ctx.strokeStyle = "rgba(30,58,77,.7)"; ctx.beginPath();
+    ctx.moveTo(padL, Y(v)); ctx.lineTo(w - padR, Y(v)); ctx.stroke();
+    ctx.fillStyle = "#7e9aab"; ctx.textAlign = "right";
+    ctx.fillText(String(v), padL - 6, Y(v) + 4);
+  });
+  [[LIMIT_WARN, "#fbbf24"], [LIMIT_CRIT, "#f87171"]].forEach(function (lim) {
+    ctx.strokeStyle = lim[1]; ctx.setLineDash([6, 5]); ctx.beginPath();
+    ctx.moveTo(padL, Y(lim[0])); ctx.lineTo(w - padR, Y(lim[0])); ctx.stroke(); ctx.setLineDash([]);
+  });
+  var color = m.state === "crit" ? "#f87171" : m.state === "warn" ? "#fbbf24" : "#2dd4ee";
+  ctx.beginPath();
+  m.hist.forEach(function (v, i) { if (i === 0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v)); });
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.lineTo(X(m.hist.length - 1), padT + ih); ctx.lineTo(X(0), padT + ih); ctx.closePath();
+  ctx.fillStyle = "rgba(45,212,238,.10)"; ctx.fill();
+  ctx.fillStyle = "#7e9aab"; ctx.textAlign = "left";
+  ctx.fillText("leituras anteriores", padL, h - 6);
+  ctx.textAlign = "right"; ctx.fillText("agora", w - padR, h - 6);
+}
+
+function causeText(m) {
+  if (m.state === "crit") return "Causa provável: desgaste avançado de rolamento — vibração acima do limite crítico, com temperatura e corrente acompanhando a subida. Recomendação do desenho: inspecionar antes da próxima janela de produção.";
+  if (m.state === "warn") return "Causa provável: desgaste de rolamento em evolução — a vibração vem subindo leitura após leitura e já cruzou o limite de atenção. É o momento de planejar a inspeção, não de esperar quebrar.";
+  if (m.degrading) return "Este motor está em cenário simulado de desgaste de rolamento: a vibração sobe um pouco a cada leitura. Acompanhe o score de risco e veja o alerta nascer quando o limite for cruzado.";
+  return "Sinais dentro da faixa esperada para este motor, sem tendência de degradação nas últimas leituras.";
+}
+
+function addFeed(html) {
+  var li = document.createElement("li");
+  var now = new Date();
+  li.innerHTML = html + ' <span class="when">· ' +
+    now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "</span>";
+  feedEl.insertBefore(li, feedEl.firstChild);
+  while (feedEl.children.length > 5) feedEl.removeChild(feedEl.lastChild);
+}
+
+function onTransition(m, prev) {
+  if (prev === m.state) return;
+  if (m.state === "warn") {
+    alertCount++;
+    addFeed("<strong>Atenção · " + m.id + "</strong> — vibração em " + fmt(m.vib, 1) +
+      " mm/s, acima do limite de atenção. Score de risco " + m.score + ".");
+  }
+  if (m.state === "crit") {
+    alertCount++;
+    addFeed("<strong>Crítico · " + m.id + "</strong> — vibração em " + fmt(m.vib, 1) +
+      " mm/s, acima do limite crítico. Score de risco " + m.score + ".");
+    if (!osOpened) {
+      osOpened = true;
+      document.getElementById("os-text").innerHTML =
+        "<strong>OS-" + osNumber + "</strong> aberta automaticamente a partir do alerta crítico do " +
+        "<strong>" + m.id + " · " + m.name + "</strong>.<br>Responsável: equipe de manutenção mecânica (turno atual). " +
+        "Prazo de reconhecimento: 30 min · início do atendimento: 4 h. " +
+        "Ao fechar, o técnico registra o que foi feito — ou marca falso positivo.";
+      addFeed("<strong>Ordem de serviço OS-" + osNumber + "</strong> gerada para o " + m.id + ", com responsável e prazo por severidade.");
+    }
+  }
+  if (m.state === "ok" && prev !== "ok") {
+    addFeed("<strong>Normalizado · " + m.id + "</strong> — sinais de volta à faixa esperada.");
+  }
+}
+
+function render() {
+  var counts = { ok: 0, warn: 0, crit: 0 };
+  motors.forEach(function (m) {
+    counts[m.state]++;
+    m.el.card.className = "motor" + (m.id === selectedId ? " selected" : "") +
+      (m.state === "warn" ? " is-warn" : m.state === "crit" ? " is-crit" : "");
+    m.el.card.setAttribute("aria-pressed", m.id === selectedId ? "true" : "false");
+    m.el.badge.className = "badge " + m.state;
+    m.el.badge.textContent = STATE_LABEL[m.state];
+    m.el.vib.textContent = fmt(m.vib, 1);
+    m.el.temp.textContent = fmt(m.temp, 0);
+    m.el.curr.textContent = fmt(m.curr, 0);
+    m.el.score.textContent = m.score;
+    m.el.bar.style.width = m.score + "%";
+    m.el.bar.style.background = m.state === "crit" ? "#f87171" : m.state === "warn" ? "#fbbf24" : "#34d399";
+    drawSpark(m);
+  });
+  document.getElementById("sum-ok").textContent = counts.ok;
+  document.getElementById("sum-warn").textContent = counts.warn;
+  document.getElementById("sum-crit").textContent = counts.crit;
+  var avail = Math.round(((motors.length - counts.crit) / motors.length) * 100);
+  document.getElementById("sum-avail").textContent = avail + "%";
+  document.getElementById("kpi-avail").textContent = avail + "%";
+  document.getElementById("kpi-alerts").textContent = alertCount;
+
+  var crit = motors.filter(function (m) { return m.state === "crit"; })[0];
+  var banner = document.getElementById("alert-banner");
+  if (crit) {
+    banner.className = "alert-banner show";
+    document.getElementById("alert-title").textContent =
+      "Alerta crítico · " + crit.id + " — " + crit.name;
+    document.getElementById("alert-text").textContent =
+      "Vibração em " + fmt(crit.vib, 1) + " mm/s (limite crítico " + fmt(LIMIT_CRIT, 1) +
+      " mm/s), temperatura " + fmt(crit.temp, 0) + " °C e score de risco " + crit.score +
+      ". Ordem de serviço gerada para a manutenção agir antes da parada.";
+  } else {
+    banner.className = "alert-banner";
+  }
+
+  var sel = motors.filter(function (m) { return m.id === selectedId; })[0] || motors[0];
+  document.getElementById("detail-title").textContent =
+    "Tendência · " + sel.id + " — " + sel.name + " (" + STATE_LABEL[sel.state] + ")";
+  document.getElementById("detail-cause").textContent = causeText(sel);
+  drawBig(sel);
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function tick() {
+  motors.forEach(function (m) {
+    var prev = m.state;
+    if (m.degrading) {
+      // Desgaste de rolamento: sobe um pouco a cada leitura até estabilizar em nível crítico.
+      m.vib = clamp(m.vib + 0.16 + noise(0.05), 0.5, 8.3);
+      m.temp = clamp(m.temp + 0.55 + noise(0.25), 30, 99);
+      m.curr = clamp(m.curr + 0.35 + noise(0.3), 5, m.currBase * 1.32);
+    } else {
+      var def = DEFS.filter(function (d) { return d.id === m.id; })[0];
+      m.vib = clamp(m.vib + (def.vib - m.vib) * 0.18 + noise(0.14), 0.6, 6.4);
+      m.temp = clamp(m.temp + (def.temp - m.temp) * 0.15 + noise(0.7), 35, 88);
+      m.curr = clamp(m.curr + (def.curr - m.curr) * 0.15 + noise(0.9), 5, def.curr * 1.18);
+    }
+    m.hist.push(m.vib);
+    if (m.hist.length > HISTORY) m.hist.shift();
+    m.score = scoreOf(m);
+    m.state = stateOf(m);
+    onTransition(m, prev);
+  });
+  render();
+}
+
+function start() {
+  if (timer) clearInterval(timer);
+  timer = setInterval(tick, TICK_MS);
+}
+function resetSim() {
+  initMotors();
+  buildCards();
+  feedEl.innerHTML = "";
+  document.getElementById("os-text").textContent =
+    "Nenhuma ordem aberta no momento. Se um motor entrar em estado crítico, o alerta gera uma ordem automaticamente, com responsável e prazo por severidade.";
+  addFeed("<strong>Simulação reiniciada</strong> — oito motores publicando telemetria simulada; o " +
+    "MTR-06 está em cenário de desgaste de rolamento.");
+  render();
+}
+
+document.getElementById("btn-pause").addEventListener("click", function () {
+  paused = !paused;
+  this.textContent = paused ? "Retomar" : "Pausar";
+  this.setAttribute("aria-pressed", paused ? "true" : "false");
+  document.getElementById("pulse").className = paused ? "pulse paused" : "pulse";
+  document.getElementById("live-status").firstChild.textContent = paused
+    ? "Simulação pausada · última leitura "
+    : "Recebendo telemetria simulada · última leitura ";
+  if (paused) { clearInterval(timer); timer = null; } else { tick(); start(); }
+});
+document.getElementById("btn-reset").addEventListener("click", resetSim);
+window.addEventListener("resize", render);
+
+resetSim();
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# MotorVigia — a app roda sozinha com SQLite; Mosquitto e PostgreSQL são
+# a evolução documentada (broker real e banco de produção), não requisito.
+#
+#   docker compose up --build            # app + mosquitto
+#   docker compose --profile evolucao up # + postgres
+#
+# Token da API (recomendado fora do estudo local):
+#   MOTORVIGIA_API_TOKEN=<segredo> docker compose up --build
+services:
+  app:
+    build: .
+    image: motorvigia/app:1.0.0
+    ports:
+      - "8080:8080"
+    environment:
+      MOTORVIGIA_API_TOKEN: "${MOTORVIGIA_API_TOKEN:-}"
+      MOTORVIGIA_SIMULACAO_INICIAL: "1"
+      MOTORVIGIA_MQTT_HOST: mosquitto
+      MOTORVIGIA_MQTT_PORTA: "1883"
+    volumes:
+      - dados-app:/app/dados
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    # Configuração sem autenticação é só para estudo local; fora daqui,
+    # broker exige usuário/senha e TLS (8883).
+    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+    ports:
+      - "1883:1883"
+    restart: unless-stopped
+
+  # Evolução: o mesmo desenho bronze/prata/ouro em PostgreSQL quando o
+  # volume deixar de ser simulado. A app atual não depende dele.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["evolucao"]
+    environment:
+      POSTGRES_DB: motorvigia
+      POSTGRES_USER: motorvigia
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no ambiente}"
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U motorvigia -d motorvigia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  dados-app:
+  dados-postgres:

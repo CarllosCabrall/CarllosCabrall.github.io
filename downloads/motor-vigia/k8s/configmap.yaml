@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: motorvigia-config
+  namespace: motorvigia
+data:
+  MOTORVIGIA_HOST: "0.0.0.0"
+  MOTORVIGIA_PORTA: "8080"
+  MOTORVIGIA_DB: "/app/dados/motorvigia.db"
+  MOTORVIGIA_SIMULACAO_INICIAL: "1"
+  MOTORVIGIA_LOG_NIVEL: "INFO"
+  # MOTORVIGIA_API_TOKEN NÃO fica aqui: vem de Secret (motorvigia-secrets),
+  # criado fora do Git, por exemplo:
+  #   kubectl -n motorvigia create secret generic motorvigia-secrets \
+  #     --from-literal=MOTORVIGIA_API_TOKEN=<segredo>
