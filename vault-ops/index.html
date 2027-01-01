@@ -372,6 +372,520 @@ dialog[open]{animation:dlgIn .28s cubic-bezier(.22,.9,.3,1)}
   .cursor{animation:none}
 }
 </style>
+<style>
+/* ===== VaultOps v2 — animações pós-login (partes-v2/animacoes.css) ===== */
+/* =====================================================================
+   VaultOps v2 — animações pós-login + UX (Agente 2)
+   ---------------------------------------------------------------------
+   COMO EMBUTIR: cole este bloco DEPOIS dos dois <style> existentes do
+   app/index.html (ele sobrescreve de propósito .card/.chip/#toast/
+   dialog/.bg-grid usando as variáveis que já existem no tema:
+   --bg --bg2 --panel --panel-solid --panel-2 --border --border-soft
+   --text --muted --faint --accent --accent-2 --accent-ink --danger
+   --warn --radius --radius-sm --shadow --mono --sans).
+   Nenhuma fonte/imagem/rede nova: CSP atual (default-src 'none';
+   style-src 'unsafe-inline') continua válida.
+
+   Classes/vars que o animacoes.js controla:
+     body.va-unlocked       cofre aberto (fumaça/grade/holograma vivos)
+     body.va-just-unlocked  ~1,4s após desbloquear (shimmer de entrada)
+     body.va-paused         aba oculta (pausa animações decorativas)
+     --mx / --my            posição do mouse em % (glow que segue)
+     --i                    índice p/ cascata (cards, chips, stats)
+     --rx / --ry            tilt do card sob o mouse (graus)
+   Regras de ouro: só transform/opacity/filter leve; nada anima
+   width/height/top/left; hover pesado só em (hover:hover)+(pointer:fine);
+   prefers-reduced-motion desliga tudo no fim do arquivo.
+   ===================================================================== */
+
+/* ---------- 1) Ambiente do cofre: fumaça, grade e holograma ---------- */
+/* A fumaça em si é o canvas #smoke-canvas (VaultSmoke). Pós-login ela
+   fica mais presente: intensidade recomendada 0.85 (ver INTEGRACAO),
+   aqui só reforçamos cor/opacidade no desktop. */
+@media (hover:hover) and (pointer:fine){
+  body.va-unlocked #smoke-canvas{opacity:1;filter:saturate(1.18) brightness(1.06)}
+}
+/* Grade existente (.bg-grid) ganha deriva lenta e mais presença. */
+body.va-unlocked .bg-grid{
+  opacity:.75;
+  animation:va-grid-drift 26s linear infinite;
+}
+@keyframes va-grid-drift{
+  from{background-position:0 0,0 0}
+  to{background-position:44px 44px,44px 44px} /* = 1 célula (44px): loop sem salto */
+}
+/* Glow que segue o mouse + véu holográfico, atrás do conteúdo do cofre.
+   #view-app já é position:relative;z-index:1, então z-index:-1 nos
+   pseudos fica acima da fumaça/grade e abaixo de todo o texto. */
+#view-app::before,#view-app::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+}
+#view-app::before{ /* glow do mouse (desktop; --mx/--my vêm do JS) */
+  background:radial-gradient(560px circle at var(--mx,50%) var(--my,-10%),
+    rgba(34,211,238,.10),rgba(52,211,153,.045) 42%,transparent 68%);
+  opacity:0;transition:opacity .45s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  body.va-unlocked #view-app::before{opacity:1}
+}
+#view-app::after{ /* scanlines de holograma + faixa de varredura lenta */
+  background:
+    linear-gradient(180deg,transparent 0%,rgba(103,232,249,.05) 48%,transparent 54%),
+    repeating-linear-gradient(180deg,rgba(103,232,249,.022) 0 1px,transparent 1px 4px);
+  background-size:100% 220%,100% 100%;
+  background-repeat:no-repeat,repeat;
+  opacity:0;transition:opacity .6s ease;
+}
+body.va-unlocked #view-app::after{
+  opacity:1;animation:va-holo-sweep 9s ease-in-out infinite;
+}
+@keyframes va-holo-sweep{
+  0%,100%{background-position:50% -60%,0 0}
+  50%{background-position:50% 160%,0 0}
+}
+/* Aba oculta: congela o decorativo (o JS também pausa terminal/tilt). */
+body.va-paused .bg-grid,
+body.va-paused #view-app::after,
+body.va-paused .va-orb,
+body.va-paused .va-orb::before,
+body.va-paused .va-orb::after{animation-play-state:paused !important}
+
+/* ---------- 2) Entrada ao desbloquear: cascata do topo + shimmer ----- */
+body.va-just-unlocked #view-app .page-head,
+body.va-just-unlocked #view-app .stats,
+body.va-just-unlocked #view-app .va-live-terminal,
+body.va-just-unlocked #view-app .toolbar,
+body.va-just-unlocked #view-app .va-quick-search{
+  animation:va-rise .55s cubic-bezier(.22,.9,.3,1) backwards;
+}
+body.va-just-unlocked #view-app .stats{animation-delay:.07s}
+body.va-just-unlocked #view-app .va-live-terminal{animation-delay:.14s}
+body.va-just-unlocked #view-app .toolbar{animation-delay:.2s}
+body.va-just-unlocked #view-app .va-quick-search{animation-delay:.26s}
+@keyframes va-rise{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
+}
+/* Shimmer: faixa de luz varrendo stats/cards uma vez ao desbloquear.
+   Serve também como esqueleto: .va-skeleton em qualquer bloco. */
+.stat,.card{overflow:hidden} /* contém glow/shimmer nos cantos arredondados */
+.stat::after,.va-skeleton::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(103,232,249,.14) 50%,transparent 68%);
+  transform:translateX(-120%);opacity:0;
+}
+.stat{position:relative}
+body.va-just-unlocked .stat::after{
+  opacity:1;animation:va-shimmer 1.05s ease calc(var(--i,0)*90ms) 1;
+}
+.va-skeleton{position:relative;background:var(--panel-2);border-radius:var(--radius-sm);min-height:1rem}
+.va-skeleton::after{opacity:1;animation:va-shimmer 1.4s ease-in-out infinite}
+@keyframes va-shimmer{to{transform:translateX(120%)}}
+/* Título com brilho passando uma vez (page-head h1 já existe). */
+body.va-just-unlocked .page-head h1{
+  background:linear-gradient(92deg,var(--text) 30%,var(--accent) 50%,var(--accent-2) 62%,var(--text) 82%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:va-title-sheen 1.5s ease .1s 1 backwards;
+}
+@keyframes va-title-sheen{from{background-position:110% 0}to{background-position:-60% 0}}
+
+/* ---------- 3) Stats / contadores ------------------------------------ */
+.stat{
+  animation:va-rise .5s cubic-bezier(.22,.9,.3,1) backwards;
+  animation-delay:calc(var(--i,0)*70ms);
+}
+.stat .num{font-variant-numeric:tabular-nums}
+.stat .num.va-counting{ /* JS adiciona enquanto conta */
+  color:var(--accent);text-shadow:0 0 18px rgba(34,211,238,.45);
+}
+@media (hover:hover) and (pointer:fine){
+  .stat:hover{box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 0 1px rgba(34,211,238,.14)}
+}
+
+/* ---------- 4) Cards: cascata, glow local, elevação e tilt leve ------ */
+/* animation-fill-mode:backwards (não "both") é de propósito: depois da
+   entrada, o transform do hover/tilt volta a mandar. O atraso vem de
+   --i (JS/integrador), limitado a 12 itens para a lista não "esperar". */
+.card{
+  animation:va-card-in .5s cubic-bezier(.22,.9,.3,1) backwards;
+  animation-delay:calc(min(var(--i,0),12)*45ms);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))
+            translateY(var(--lift,0px));
+  transition:transform .22s ease,border-color .18s ease,box-shadow .22s ease;
+  will-change:auto;
+}
+@keyframes va-card-in{
+  from{opacity:0;transform:perspective(900px) translateY(18px) scale(.985)}
+  to{opacity:1;transform:perspective(900px) translateY(0) scale(1)}
+}
+.card::before{ /* brilho que segue o mouse DENTRO do card */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),
+    rgba(34,211,238,.13),transparent 65%);
+  opacity:0;transition:opacity .25s ease;
+}
+.card::after{ /* fio de luz no topo, acende no hover */
+  content:"";position:absolute;left:12%;right:12%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent);
+  opacity:0;transition:opacity .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .card:hover{
+    --lift:-4px;
+    border-color:rgba(103,232,249,.55);
+    box-shadow:0 18px 42px rgba(0,0,0,.5),0 0 26px rgba(34,211,238,.14),
+               0 0 0 1px rgba(34,211,238,.14);
+  }
+  .card:hover::before,.card:hover::after{opacity:1}
+  .card.va-tilting{transition:transform .08s linear,border-color .18s ease,box-shadow .22s ease}
+  .card .code-preview{transition:border-color .2s ease,box-shadow .2s ease}
+  .card:hover .code-preview{
+    border-color:rgba(52,211,153,.4);box-shadow:inset 0 0 24px rgba(52,211,153,.06);
+  }
+}
+.card:active{--lift:-1px}
+/* Termo encontrado na busca (integrador envolve em <mark class="va-hit">) */
+/* Busca digitando: integrador pode pôr .va-sem-cascata no #grid para os
+   resultados trocarem instantâneos, sem reanimar a cada tecla. */
+#grid.va-sem-cascata .card{animation:none}
+mark.va-hit{
+  background:rgba(251,191,36,.32);color:#fff3d6;border-radius:4px;
+  padding:0 .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+
+/* ---------- 5) Chips (categoria/tag/favoritos/lixeira) --------------- */
+.chip{
+  animation:va-chip-in .38s cubic-bezier(.22,.9,.3,1) backwards;
+  animation-delay:calc(min(var(--i,0),14)*28ms);
+  transition:transform .16s ease,border-color .15s ease,background .15s ease,
+             color .15s ease,box-shadow .2s ease;
+}
+@keyframes va-chip-in{
+  from{opacity:0;transform:translateY(8px) scale(.94)}
+  to{opacity:1;transform:none}
+}
+.chip .count{transition:transform .18s ease,background .15s ease}
+.chip.on{
+  box-shadow:0 0 0 1px rgba(103,232,249,.25),0 4px 18px rgba(34,211,238,.16);
+}
+.chip.on .count{animation:va-pop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes va-pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (hover:hover) and (pointer:fine){
+  .chip:hover{transform:translateY(-1px)}
+  .chip:hover .count{transform:scale(1.12)}
+}
+.chip:active{transform:scale(.96)}
+.badge{transition:transform .15s ease,border-color .15s ease,color .15s ease}
+@media (hover:hover) and (pointer:fine){
+  .badge.tag:hover{transform:translateY(-1px)}
+}
+
+/* ---------- 6) Busca + chips de busca rápida ------------------------- */
+.search-box .input{transition:border-color .15s ease,box-shadow .25s ease}
+.search-box:focus-within::before{color:var(--accent)}
+.search-box:focus-within .input{
+  box-shadow:0 0 0 3px rgba(34,211,238,.2),0 0 26px rgba(34,211,238,.14);
+}
+.va-quick-search{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.1rem 0 .8rem;
+}
+.va-quick-search .row-lbl{
+  font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);margin-right:.2rem;
+}
+.va-quick-chip{ /* "Ver log", "Disco cheio", "Java pesado"... */
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.42rem .8rem;border-radius:999px;cursor:pointer;
+  border:1px dashed rgba(103,232,249,.4);
+  background:linear-gradient(92deg,rgba(34,211,238,.08),rgba(52,211,153,.07));
+  color:#c9ecf5;font-size:.85rem;font-weight:600;font-family:inherit;
+  animation:va-chip-in .38s cubic-bezier(.22,.9,.3,1) backwards;
+  animation-delay:calc(min(var(--i,0),14)*35ms);
+  transition:transform .16s ease,border-color .15s ease,background .15s ease,box-shadow .2s ease;
+}
+.va-quick-chip .va-q-ico{color:var(--accent-2);font-family:var(--mono);font-size:.8em}
+@media (hover:hover) and (pointer:fine){
+  .va-quick-chip:hover{
+    transform:translateY(-2px);border-style:solid;border-color:rgba(103,232,249,.7);
+    box-shadow:0 8px 22px rgba(34,211,238,.18);
+  }
+}
+.va-quick-chip:active{transform:scale(.96)}
+.va-quick-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- 7) Terminal vivo dentro do cofre ------------------------- */
+/* Reusa .terminal/.terminal-bar/.terminal-body/.cursor existentes.
+   No hero ele some no mobile (@media 920px); aqui dentro ele fica,
+   só mais compacto. */
+.va-live-terminal{
+  max-width:none;margin:0 0 1.1rem;
+  border-color:rgba(52,211,153,.28);
+  box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 30px rgba(52,211,153,.07);
+}
+.va-live-terminal .terminal-body{min-height:6.2em}
+.va-term-line{animation:va-term-in .25s ease backwards;overflow-wrap:anywhere}
+.va-term-line .va-term-out{color:var(--muted)}
+.va-term-line .va-term-ok{color:var(--accent-2)}
+@keyframes va-term-in{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+@media (max-width:920px){
+  .va-live-terminal{display:block}
+  .va-live-terminal .terminal-body{min-height:5em;font-size:.78rem;line-height:1.6}
+}
+
+/* ---------- 8) Transições lista -> detalhe/edição -------------------- */
+dialog[open]{animation:va-dlg-in .32s cubic-bezier(.22,.9,.3,1)}
+@keyframes va-dlg-in{
+  from{opacity:0;transform:translateY(22px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+dialog::backdrop{animation:va-backdrop-in .3s ease}
+@keyframes va-backdrop-in{from{opacity:0}to{opacity:1}}
+/* Conteúdo do detalhe entra em cascata curta (só os primeiros filhos). */
+#detail-body>*{animation:va-rise .4s cubic-bezier(.22,.9,.3,1) backwards}
+#detail-body>*:nth-child(2){animation-delay:.05s}
+#detail-body>*:nth-child(3){animation-delay:.1s}
+#detail-body>*:nth-child(4){animation-delay:.15s}
+#detail-body>*:nth-child(5){animation-delay:.2s}
+#detail-body>*:nth-child(n+6){animation-delay:.24s}
+.code-block{transition:border-color .2s ease,box-shadow .2s ease}
+@media (hover:hover) and (pointer:fine){
+  .code-block:hover{border-color:rgba(52,211,153,.42);box-shadow:0 0 24px rgba(52,211,153,.08)}
+}
+.empty{animation:va-rise .45s cubic-bezier(.22,.9,.3,1) backwards}
+.empty .big{display:inline-block;animation:va-float 3.2s ease-in-out infinite}
+@keyframes va-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.results-meta{transition:opacity .2s ease}
+
+/* ---------- 9) Toast animado ----------------------------------------- */
+/* Mantém o contrato atual: toast() alterna .show/.err e some em 3,2s.
+   Entrada com leve "mola", ícone ✓/! e barrinha de tempo sincronizada. */
+#toast{
+  display:flex;align-items:center;gap:.55rem;
+  transform:translate(-50%,90px) scale(.96);
+  transition:transform .38s cubic-bezier(.34,1.4,.64,1),opacity .28s ease;
+  overflow:hidden;
+}
+#toast::before{
+  content:"✓";flex:none;display:grid;place-items:center;
+  width:1.35rem;height:1.35rem;border-radius:50%;
+  background:rgba(52,211,153,.2);color:var(--accent-2);
+  font-size:.85rem;font-weight:800;
+}
+#toast.err::before{content:"!";background:rgba(248,113,113,.2);color:var(--danger)}
+#toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+#toast::after{ /* progresso dos 3,2s do toast() existente */
+  content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transform-origin:left;transform:scaleX(0);
+}
+#toast.show::after{animation:va-toast-bar 3.2s linear forwards}
+#toast.err::after{background:var(--danger)}
+@keyframes va-toast-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:640px){
+  #toast{bottom:5.6rem} /* não briga com o orbe do assistente */
+}
+
+/* ---------- 10) Assistente: orbe + painel ---------------------------- */
+.va-assistant-fab{ /* botão flutuante que abre o painel */
+  position:fixed;right:1.1rem;bottom:1.1rem;z-index:55;
+  width:3.6rem;height:3.6rem;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(103,232,249,.5);
+  background:radial-gradient(circle at 35% 30%,rgba(34,211,238,.35),rgba(10,18,27,.92) 68%);
+  box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 26px rgba(34,211,238,.28);
+  display:grid;place-items:center;
+  transition:transform .2s ease,box-shadow .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .va-assistant-fab:hover{
+    transform:translateY(-3px) scale(1.04);
+    box-shadow:0 18px 42px rgba(0,0,0,.55),0 0 38px rgba(34,211,238,.45);
+  }
+}
+.va-assistant-fab:active{transform:scale(.95)}
+.va-assistant-fab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.va-orb{ /* núcleo + anéis orbitais, só transform/opacity */
+  position:relative;width:1.9rem;height:1.9rem;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#d9fbff,var(--accent) 38%,rgba(52,211,153,.75) 72%,rgba(4,34,43,.9));
+  box-shadow:0 0 18px rgba(34,211,238,.65),inset 0 0 10px rgba(255,255,255,.35);
+  animation:va-orb-breathe 3.4s ease-in-out infinite;
+}
+.va-orb::before,.va-orb::after{
+  content:"";position:absolute;inset:-.42rem;border-radius:50%;
+  border:1.5px solid transparent;
+  border-top-color:rgba(103,232,249,.85);border-bottom-color:rgba(52,211,153,.55);
+  animation:va-orb-spin 5.5s linear infinite;
+}
+.va-orb::after{
+  inset:-.68rem;border-top-color:rgba(52,211,153,.6);border-bottom-color:transparent;
+  animation-duration:9s;animation-direction:reverse;
+}
+@keyframes va-orb-breathe{
+  0%,100%{transform:scale(1)}50%{transform:scale(1.1)}
+}
+@keyframes va-orb-spin{to{transform:rotate(360deg)}}
+.va-assistant-fab.is-thinking .va-orb{animation-duration:1.1s}
+.va-assistant-fab.is-thinking .va-orb::before{animation-duration:1.4s}
+.va-assistant-fab.is-thinking .va-orb::after{animation-duration:2.2s}
+.va-assistant-fab.is-open .va-orb{
+  background:radial-gradient(circle at 38% 32%,#fff,var(--accent-2) 45%,rgba(34,211,238,.8));
+}
+
+.va-assistant-panel{
+  position:fixed;right:1.1rem;bottom:5.4rem;z-index:56;
+  width:min(430px,calc(100vw - 2.2rem));
+  max-height:min(640px,calc(100vh - 7rem));
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--panel);border:1px solid var(--border-soft);
+  border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(12px);
+  transform-origin:bottom right;
+}
+.va-assistant-panel[hidden]{display:none}
+.va-assistant-panel.va-open{animation:va-panel-in .34s cubic-bezier(.22,.9,.3,1) backwards}
+@keyframes va-panel-in{
+  from{opacity:0;transform:translateY(18px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+.va-assistant-head{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.95rem 1.1rem;border-bottom:1px solid var(--border-soft);
+  background:linear-gradient(92deg,rgba(34,211,238,.1),rgba(52,211,153,.08));
+}
+.va-assistant-head .va-orb{width:1.5rem;height:1.5rem;flex:none}
+.va-assistant-head h2{font-size:1rem;line-height:1.25}
+.va-assistant-head p{color:var(--muted);font-size:.78rem;line-height:1.4}
+.va-assistant-close{margin-left:auto}
+.va-assistant-body{
+  flex:1;overflow-y:auto;padding:1rem 1.1rem;
+  display:flex;flex-direction:column;gap:.7rem;scroll-behavior:smooth;
+}
+.va-msg{
+  max-width:92%;padding:.65rem .85rem;border-radius:14px;
+  font-size:.9rem;line-height:1.55;overflow-wrap:anywhere;
+  animation:va-msg-in .32s cubic-bezier(.22,.9,.3,1) backwards;
+}
+@keyframes va-msg-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.va-msg-bot{
+  align-self:flex-start;background:var(--panel-2);
+  border:1px solid var(--border-soft);border-bottom-left-radius:5px;color:#d7e6ef;
+}
+.va-msg-user{
+  align-self:flex-end;color:var(--accent-ink);font-weight:600;
+  background:linear-gradient(92deg,var(--accent),var(--accent-2));
+  border-bottom-right-radius:5px;
+}
+.va-msg code{
+  font-family:var(--mono);font-size:.85em;
+  background:rgba(34,211,238,.14);color:#a5ecfb;padding:.1em .38em;border-radius:5px;
+}
+.va-msg-user code{background:rgba(4,34,43,.18);color:var(--accent-ink)}
+.va-typing{display:inline-flex;gap:.3rem;align-items:center;padding:.2rem 0}
+.va-typing i{
+  width:.45rem;height:.45rem;border-radius:50%;background:var(--accent);
+  animation:va-typing-dot 1.1s ease-in-out infinite;
+}
+.va-typing i:nth-child(2){animation-delay:.16s;background:var(--accent-2)}
+.va-typing i:nth-child(3){animation-delay:.32s}
+@keyframes va-typing-dot{
+  0%,60%,100%{transform:translateY(0);opacity:.45}
+  30%{transform:translateY(-4px);opacity:1}
+}
+.va-suggest{ /* script indicado pelo assistente */
+  border:1px solid rgba(52,211,153,.3);border-radius:var(--radius-sm);
+  background:rgba(52,211,153,.06);padding:.7rem .8rem;margin-top:.55rem;
+  animation:va-msg-in .36s cubic-bezier(.22,.9,.3,1) backwards;
+  animation-delay:calc(min(var(--i,0),6)*70ms);
+}
+.va-suggest h3{font-size:.9rem;line-height:1.35}
+.va-suggest p{color:var(--muted);font-size:.83rem;line-height:1.5;margin:.25rem 0 .55rem}
+.va-suggest .va-suggest-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.va-warn{
+  border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);
+  color:#fde9c0;border-radius:var(--radius-sm);
+  padding:.55rem .75rem;font-size:.83rem;line-height:1.5;
+}
+.va-assistant-quick{ /* perguntas prontas dentro do painel */
+  display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.1rem .7rem;
+}
+.va-assistant-form{
+  display:flex;gap:.55rem;padding:.85rem 1.1rem 1.05rem;
+  border-top:1px solid var(--border-soft);background:rgba(8,13,19,.55);
+}
+.va-assistant-form .input{flex:1;min-width:0}
+@media (max-width:640px){
+  .va-assistant-panel{
+    right:.6rem;left:.6rem;width:auto;bottom:5.2rem;
+    max-height:calc(100dvh - 6.4rem);border-radius:18px;
+  }
+  .va-assistant-fab{right:.9rem;bottom:.9rem;width:3.35rem;height:3.35rem}
+}
+
+/* ---------- 11) Mobile / sem hover: leve de verdade ------------------ */
+@media (hover:none),(pointer:coarse){
+  .card:hover,.chip:hover,.va-quick-chip:hover,.stat:hover{
+    transform:none;box-shadow:none;
+  }
+  .card::before,.card::after{display:none} /* sem glow/tilt no toque */
+  #view-app::before{display:none}
+}
+@media (max-width:640px){
+  /* backdrop-filter em dezenas de cards é o maior custo no celular:
+     troca por fundo quase sólido, visual praticamente igual. */
+  .card,.stat,.va-assistant-panel{backdrop-filter:none}
+  .card{background:rgba(15,23,33,.93)}
+  .stat{background:rgba(15,23,33,.93)}
+  .va-assistant-panel{background:var(--panel-solid)}
+  .card{animation-duration:.4s}
+  body.va-unlocked .bg-grid{opacity:.45} /* grade discreta no mobile */
+  body.va-unlocked #view-app::after{opacity:.55}
+}
+
+/* ---------- 12) Movimento reduzido: desliga TUDO --------------------- */
+@media (prefers-reduced-motion:reduce){
+  .bg-grid,#view-app::before,#view-app::after,
+  .stat,.stat::after,.card,.card::before,.card::after,
+  .chip,.chip .count,.va-quick-chip,.va-term-line,
+  .va-orb,.va-orb::before,.va-orb::after,.va-typing i,
+  .va-msg,.va-suggest,.va-assistant-panel.va-open,
+  .empty,.empty .big,#detail-body>*,
+  body.va-just-unlocked #view-app .page-head,
+  body.va-just-unlocked #view-app .stats,
+  body.va-just-unlocked #view-app .va-live-terminal,
+  body.va-just-unlocked #view-app .toolbar,
+  body.va-just-unlocked #view-app .va-quick-search,
+  body.va-just-unlocked .page-head h1,
+  dialog[open],dialog::backdrop,#toast,#toast.show::after{
+    animation:none !important;transition:none !important;
+  }
+  .card,.chip,.va-quick-chip,.stat,.va-assistant-fab{transform:none !important}
+  .stat::after,.va-skeleton::after{display:none}
+  #toast{transform:translate(-50%,0);opacity:0}
+  #toast.show{opacity:1}
+  .va-assistant-body{scroll-behavior:auto}
+}
+
+/* ---------- v2 integração: sugestões da busca + assistente ---------- */
+.va-suggest-box{position:absolute;left:0;right:0;top:calc(100% + .4rem);z-index:60;
+  background:var(--panel-solid);border:1px solid var(--border-soft);border-radius:var(--radius-sm);
+  box-shadow:var(--shadow);padding:.35rem;display:flex;flex-direction:column;gap:.15rem}
+.va-suggest-box[hidden]{display:none}
+.va-suggest-opt{display:flex;align-items:center;gap:.55rem;text-align:left;width:100%;
+  background:transparent;border:0;border-radius:8px;color:var(--text);font:inherit;
+  font-size:.88rem;padding:.5rem .6rem;cursor:pointer}
+.va-suggest-opt:hover,.va-suggest-opt:focus-visible{background:var(--panel-2);outline:none}
+.va-suggest-opt .va-sug-tipo{font-family:var(--mono);font-size:.68rem;color:var(--accent-2);
+  border:1px solid var(--border-soft);border-radius:999px;padding:.08rem .45rem;flex:none}
+.va-quick-chip.on{border-color:var(--accent);color:var(--accent)}
+.va-assistant-fab[hidden],.va-assistant-panel[hidden]{display:none!important}
+.va-honest{font-size:.76rem;color:var(--faint);line-height:1.5;padding:.55rem .9rem 0}
+.va-seg{display:inline-block;font-family:var(--mono);font-size:.68rem;border-radius:999px;
+  padding:.1rem .5rem;border:1px solid var(--border-soft);color:var(--accent-2);margin-left:.45rem;vertical-align:middle}
+.va-seg.altera{color:var(--warn)} .va-seg.perigoso{color:var(--danger)}
+.va-ordem{margin:.2rem 0 .2rem 1.1rem;color:var(--muted);font-size:.84rem;line-height:1.55}
+.va-ordem strong{color:var(--text)}
+@media (prefers-reduced-motion: reduce){.va-suggest-opt{transition:none}}
+
+</style>
 </head>
 <body>
 <canvas id="smoke-canvas" aria-hidden="true"></canvas>
@@ -473,12 +987,18 @@ dialog[open]{animation:dlgIn .28s cubic-bezier(.22,.9,.3,1)}
       <p id="page-head-sub">Tudo que você já guardou, num lugar só.</p>
     </div>
 
+    <div class="terminal va-live-terminal" aria-hidden="true">
+      <div class="terminal-bar"><i></i><i></i><i></i><span>vaultops — seu acervo ao vivo</span></div>
+      <div class="terminal-body" id="vault-terminal-body"></div>
+    </div>
+
     <div class="stats" id="stats" aria-label="Resumo do cofre"></div>
 
     <div class="toolbar">
       <div class="search-box">
-        <label class="sr-only" for="search">Buscar por título, descrição, tag ou código</label>
-        <input class="input" type="search" id="search" placeholder="Buscar título, descrição, tag ou trecho do código…  ( / )" autocomplete="off">
+        <label class="sr-only" for="search">Buscar descrevendo o que procura: ver log, disco cheio, java pesado</label>
+        <input class="input" type="search" id="search" placeholder="Descreva o que procura: ver log, disco cheio, java pesado…  ( / )" autocomplete="off">
+        <div class="va-suggest-box" id="search-suggest" hidden role="listbox" aria-label="Sugestões de busca"></div>
       </div>
       <label class="sr-only" for="sort">Ordenar</label>
       <select class="input" id="sort">
@@ -489,6 +1009,8 @@ dialog[open]{animation:dlgIn .28s cubic-bezier(.22,.9,.3,1)}
       <button class="chip" id="chip-fav" type="button" aria-pressed="false">★ Favoritos</button>
       <button class="chip" id="chip-trash" type="button" aria-pressed="false">🗑 Lixeira <span class="count" id="trash-count">0</span></button>
     </div>
+
+    <div class="va-quick-search" id="quick-search" aria-label="Buscas rápidas"></div>
 
     <div class="chip-row" id="category-chips" aria-label="Filtrar por categoria"></div>
     <div class="chip-row" id="tag-chips" aria-label="Filtrar por tag"></div>
@@ -582,7 +1104,8 @@ dialog[open]{animation:dlgIn .28s cubic-bezier(.22,.9,.3,1)}
       <h3>Atalhos e dicas</h3>
       <ul>
         <li><code>/</code> foca a busca · <code>Esc</code> fecha as janelas.</li>
-        <li>A busca procura em título, descrição, tags e <strong>dentro do código</strong>.</li>
+        <li>Busca por descrição: escreva do seu jeito — “ver log”, “disco cheio”, “java pesado”, “porta ocupada” — e o script certo sobe no topo (sinônimos e intenção, tudo local). Também procura em título, tags e <strong>dentro do código</strong>.</li>
+        <li>Assistente (orbe no canto): pergunte “qual script me ajudaria?” descrevendo o problema. É inteligência <strong>local</strong> — regras + sinônimos + ranking sobre o seu próprio cofre, offline, nada sai do aparelho. Não é um LLM na nuvem.</li>
         <li>Ao editar o código, a versão anterior fica guardada no histórico do item.</li>
         <li>Excluídos vão para a lixeira: dá para restaurar ou apagar de vez.</li>
         <li>Limpar os dados do navegador apaga o cofre daqui — por isso o backup.</li>
@@ -604,9 +1127,1156 @@ dialog[open]{animation:dlgIn .28s cubic-bezier(.22,.9,.3,1)}
   </div>
 </dialog>
 
+
+<!-- ================= ASSISTENTE LOCAL (v2) ================= -->
+<button class="va-assistant-fab" id="assistant-fab" type="button" hidden
+        aria-label="Perguntar qual script me ajudaria" aria-expanded="false">
+  <span class="va-orb" aria-hidden="true"></span>
+</button>
+<section class="va-assistant-panel" id="assistant-panel" hidden aria-label="Assistente do cofre">
+  <div class="va-assistant-head">
+    <span class="va-orb" aria-hidden="true"></span>
+    <div>
+      <h2>Qual script me ajudaria?</h2>
+      <p>Inteligência local: procura no seu próprio cofre, offline.</p>
+    </div>
+    <button class="icon-btn va-assistant-close" id="assistant-close" type="button" aria-label="Fechar assistente">✕</button>
+  </div>
+  <p class="va-honest">IA local por regras, sinônimos e intenção sobre o seu acervo — funciona offline, nada sai do aparelho e <strong>não é um LLM na nuvem</strong> (sem chave de API, sem custo).</p>
+  <div class="va-assistant-body" id="assistant-body" aria-live="polite"></div>
+  <div class="va-assistant-quick" id="assistant-quick" aria-label="Perguntas prontas"></div>
+  <form class="va-assistant-form" id="assistant-form">
+    <input class="input" id="assistant-input" type="text" autocomplete="off"
+           placeholder="Ex.: servidor lento, cliente reclamou…">
+    <button class="btn btn-primary" type="submit">Perguntar</button>
+  </form>
+</section>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="import-file" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1">
 
+<script>
+/* ===== VaultOps v2 — busca por descrição + assistente local (partes-v2/busca-assistente.js) ===== */
+/* =====================================================================
+   VaultOps v2 — busca por descrição/intenção + assistente local
+   Módulo JS puro: sem DOM, sem rede, sem dependências.
+   Funciona em Node (module.exports) e embutido no arquivo único do
+   navegador (window.VaultOpsBusca). Testável: ver teste-busca.js.
+
+   HONESTIDADE: isto NÃO é um LLM/ChatGPT. É inteligência local:
+   normalização de acento/caixa + sinônimos e intenções em pt-BR +
+   ranking de relevância sobre os itens do próprio cofre. Funciona
+   offline, nada sai do aparelho, sem chave de API e sem custo.
+   Porta para IA de verdade depois: trocar/acoplar `assistente()`
+   por uma chamada com a chave do próprio usuário, mantendo esta
+   busca local como base/fallback.
+
+   Itens aceitos nos dois formatos (tolerante para a integração):
+     EN (app):  { id|seedId, title, description, code, language,
+                  category, tags[], steps, favorite }
+     PT (seed): { id, titulo, descricao, codigo, linguagem,
+                  categoria, tags[], passoAPasso, favorito }
+   ===================================================================== */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.VaultOpsBusca = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------------- normalização ---------------- */
+
+  function normalizar(texto) {
+    return String(texto == null ? '' : texto)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')   // tira acentos
+      .toLowerCase()
+      .replace(/[^a-z0-9$+\-./ ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  var STOPWORDS = {};
+  ('a o as os um uma uns umas de da do das dos em no na nos nas por pelo pela ' +
+   'para pra com sem que e ou se ao aos me meu minha seu sua isso esse essa ' +
+   'este esta estou ta tah preciso quero gostaria favor como qual quais onde ' +
+   'quando muito ja nao sim ai la aqui ele ela eles elas foi ser ter tem')
+    .split(' ').forEach(function (w) { STOPWORDS[w] = true; });
+
+  function tokenizar(texto, manterStopwords) {
+    var toks = normalizar(texto).split(/[\s\-_\/]+/).filter(Boolean);
+    if (manterStopwords) return toks;
+    return toks.filter(function (t) { return !STOPWORDS[t]; });
+  }
+
+  /* Stem leve pt-BR: aproxima reiniciar/reiniciando, erro/erros,
+     vencendo/vencer, servico/servicos sem biblioteca externa. */
+  function stem(w) {
+    var s = w;
+    if (s.length > 5) s = s.replace(/(ando|endo|indo|ados|adas|ado|ada)$/, '');
+    if (s.length > 5) s = s.replace(/(ar|er|ir)$/, '');
+    if (s.length > 3 && /s$/.test(s) && !/ss$/.test(s)) s = s.slice(0, -1);
+    return s;
+  }
+
+  /* ---------------- sinônimos pt-BR ----------------
+     Cada grupo: termos que o Carlos pode falar para a mesma coisa.
+     A expansão vale menos que o termo literal (ver PESO_SINONIMO). */
+  var SINONIMOS = [
+    ['log', 'registro', 'journal', 'journalctl', 'diario'],
+    ['erro', 'falha', 'exception', 'excecao', 'fatal', 'stacktrace', 'problema'],
+    ['disco', 'espaco', 'armazenamento', 'hd', 'volume', 'montagem', 'inode'],
+    ['cheio', 'lotado', 'acabou', 'estourou', 'sem-espaco', 'full'],
+    ['lento', 'lentidao', 'pesado', 'travando', 'demorando', 'consumindo', 'sobrecarga'],
+    ['memoria', 'ram', 'swap'],
+    ['cpu', 'processador', 'carga', 'load'],
+    ['java', 'jvm', 'wildfly', 'fluig'],
+    ['porta', 'socket', 'escuta', 'escutando', 'listen'],
+    ['ocupada', 'ocupado', 'em-uso', 'usando', 'segurando'],
+    ['servico', 'systemd', 'systemctl', 'daemon'],
+    ['caiu', 'parou', 'falhou', 'morreu', 'derrubou', 'fora-do-ar', 'indisponivel'],
+    ['reiniciar', 'reinicia', 'restart', 'reciclar', 'subir-de-novo'],
+    ['certificado', 'ssl', 'tls', 'x509', 'crt', 'pfx', 'https'],
+    ['vencendo', 'vencimento', 'validade', 'expira', 'expirando', 'vence'],
+    ['backup', 'copia', 'respaldo', 'copia-de-seguranca'],
+    ['rede', 'internet', 'conexao', 'conectividade'],
+    ['url', 'site', 'endpoint', 'api', 'link', 'endereco'],
+    ['dns', 'resolve', 'resolucao', 'dominio', 'nome'],
+    ['arquivo', 'arquivos', 'file'],
+    ['pasta', 'diretorio', 'folder'],
+    ['permissao', 'acesso', 'dono', 'chmod', 'chown', 'negada', 'negado', 'denied'],
+    ['processo', 'pid', 'programa'],
+    ['matar', 'kill', 'encerrar', 'finalizar'],
+    ['cron', 'crontab', 'agendar', 'agendamento', 'recorrente'],
+    ['usuario', 'usuarios', 'login', 'logado', 'acesso'],
+    ['compactar', 'zip', 'tar', 'gzip', 'empacotar'],
+    ['descompactar', 'extrair', 'unzip', 'desempacotar'],
+    ['procurar', 'buscar', 'achar', 'grep', 'encontrar'],
+    ['historico', 'history', 'repetir'],
+    ['monitorar', 'watch', 'acompanhar', 'observar', 'ao-vivo', 'tempo-real'],
+    ['hoje', 'cedo', 'manha', 'recente', 'agora', 'ontem'],
+    ['tamanho', 'maior', 'grande', 'pesando', 'ocupando'],
+    ['script', 'bash', 'shell', 'automatizar', 'automacao'],
+    ['basico', 'aprender', 'exemplo', 'comecar', 'iniciante'],
+    ['funcao', 'reutilizar'],
+    ['argumento', 'parametro', '$1'],
+    ['variavel', 'echo', 'ola'],
+    ['loop', 'for', 'while', 'repetir'],
+    ['menu', 'interativo', 'escolha', 'case'],
+    ['diagnostico', 'diagnosticar', 'verificar', 'checar', 'foto'],
+    ['servidor', 'vm', 'maquina', 'host', 'ambiente'],
+    ['cliente', 'reclamou', 'reclamacao', 'chamado']
+  ];
+
+  var MAPA_SINONIMOS = {};
+  SINONIMOS.forEach(function (grupo) {
+    grupo.forEach(function (termo) {
+      var chave = stem(termo);
+      MAPA_SINONIMOS[chave] = MAPA_SINONIMOS[chave] || {};
+      grupo.forEach(function (outro) {
+        if (outro !== termo) MAPA_SINONIMOS[chave][outro] = true;
+      });
+    });
+  });
+
+  function sinonimosDe(token) {
+    var mapa = MAPA_SINONIMOS[stem(token)] || MAPA_SINONIMOS[token] || {};
+    return Object.keys(mapa);
+  }
+
+  /* ---------------- intenções ----------------
+     Padrões sobre a consulta normalizada (com stopwords, para pegar
+     frases como "ver log" / "erro de hoje cedo"). `reforco` = termos
+     que ganham bônus quando aparecem em título/tags do item. */
+  var INTENCOES = [
+    { id: 'erro-recente', rotulo: 'erro recente / por horário',
+      padrao: /\berro(s)?\b.*\b(hoje|cedo|manha|agora|ontem|recente|ultima hora)\b|\b(hoje|cedo|manha)\b.*\berro(s)?\b/,
+      reforco: ['hoje', 'cedo', 'journalctl', 'since', 'horario', 'erro'],
+      texto: 'Para erro de hoje cedo, filtre por horário em vez de varrer o log inteiro: comece pelos erros desde hoje e depois abra a janela de horário do serviço.',
+      refinamento: 'O erro foi no sistema todo ou num serviço/aplicação específico? Se souber o nome do serviço e o horário aproximado, eu afino a indicação.' },
+    { id: 'ver-log', rotulo: 'ver log',
+      padrao: /\b(ver|olhar|acompanhar|seguir|abrir|mostrar)\b[^.]{0,24}\blog\b|^\s*log\s*$|\blog ao vivo\b|\btail\b/,
+      reforco: ['log', 'tail', 'journalctl', 'ao vivo', 'acompanhar'],
+      texto: 'Para ver log: acompanhe ao vivo com tail -f, filtre só os erros com grep, ou use journalctl se for serviço systemd.',
+      refinamento: 'É log de arquivo ou de serviço systemd? E você quer acompanhar ao vivo ou só os erros?' },
+    { id: 'disco-cheio', rotulo: 'disco cheio',
+      padrao: /\b(disco|espaco|armazenamento|volume|hd)\b.*\b(cheio|lotado|acabou|estourou|sem|full)\b|\bsem espaco\b|\bdf\b/,
+      reforco: ['disco', 'espaco', 'df', 'du', 'tamanho', 'arquivos grandes', 'cheio'],
+      texto: 'Disco cheio se investiga de fora para dentro: df -h mostra qual montagem lotou, du -sh acha a pasta pesada e o find lista os arquivos grandes. Só apague depois de saber o que é cada arquivo.',
+      refinamento: 'Qual montagem/pasta está cheia (ex.: /, /volume)? Se ainda não sabe, comece pelo df -h.' },
+    { id: 'java-pesado', rotulo: 'Java pesado',
+      padrao: /\bjava\b|\bjvm\b|\bwildfly\b.*\b(pesado|lento|consumindo|cpu|memoria)\b/,
+      reforco: ['java', 'pesado', 'cpu', 'memoria', 'wildfly', 'threads', 'consumindo'],
+      texto: 'Java pesado: primeiro meça o processo Java (CPU, memória RSS, threads) e cruze com memória/carga do servidor. Reiniciar sem medir só esconde a causa.',
+      refinamento: null },
+    { id: 'lentidao', rotulo: 'servidor lento',
+      padrao: /\b(lento|lentidao|travando|demorando|pesado|sobrecarga)\b|\bcliente reclamou\b/,
+      reforco: ['lento', 'carga', 'uptime', 'cpu', 'memoria', 'diagnostico', 'lentidao', 'java'],
+      texto: 'Servidor lento: comece só olhando — carga/uptime, memória/swap e quem mais consome CPU (Java costuma ser o suspeito). Só reinicie depois de achar o culpado, senão o problema volta sem diagnóstico.',
+      refinamento: 'A lentidão é para todo mundo ou um usuário/cliente só? Começou de repente (hoje cedo) ou foi piorando?' },
+    { id: 'porta-ocupada', rotulo: 'porta ocupada',
+      padrao: /\bporta\b|\baddress already in use\b|\blsof\b/,
+      reforco: ['porta', 'ocupada', 'lsof', 'ss', 'quem usa', 'escutando'],
+      texto: 'Porta ocupada: descubra o PID e o comando do dono da porta antes de qualquer ação — muitas vezes é o próprio serviço já no ar.',
+      refinamento: null },
+    { id: 'servico-caiu', rotulo: 'serviço caiu',
+      padrao: /\b(servico|aplicacao|sistema)\b.*\b(caiu|parou|falhou|morreu|nao sobe|fora do ar)\b|\bcaiu\b/,
+      reforco: ['servico', 'status', 'systemctl', 'journalctl', 'log', 'falhou', 'caiu'],
+      texto: 'Serviço caiu: status primeiro, log logo em seguida para achar o motivo — e só depois restart, já sabendo a causa.',
+      refinamento: 'É um serviço systemd ou uma aplicação Java/WildFly? Qual o nome dele (ou a porta)?' },
+    { id: 'reiniciar-servico', rotulo: 'reiniciar serviço',
+      padrao: /\b(reiniciar|reinicia|restart|reciclar)\b/,
+      reforco: ['reiniciar', 'restart', 'servico', 'systemctl', 'pims', 'wildfly'],
+      texto: 'Para reiniciar com segurança: confira o status e o erro no log antes, reinicie, e confirme que voltou ativo sem erro novo. Restart derruba quem está usando durante a janela.',
+      refinamento: 'Qual serviço você quer reiniciar? Se for o PIMS/WildFly, use o reinicia-pims.sh do cofre em vez do systemctl genérico.' },
+    { id: 'certificado', rotulo: 'certificado / SSL',
+      padrao: /\b(certificado|ssl|tls|pfx|x509)\b/,
+      reforco: ['certificado', 'vencendo', 'validade', 'openssl', 'ssl', 'tls', 'expira'],
+      texto: 'Certificado: confira a data de vencimento (notAfter) e para quais nomes ele vale com openssl, só leitura. Trocar o certificado é procedimento separado — agende com folga antes de expirar.',
+      refinamento: null },
+    { id: 'backup', rotulo: 'fazer backup',
+      padrao: /\b(backup|copia de seguranca|respaldo)\b/,
+      reforco: ['backup', 'tar', 'copia', 'pasta', 'data'],
+      texto: 'Backup rápido: tar.gz com data no nome, conferir tamanho e listar o conteúdo para validar. Para virar rotina, use o script de backup com data e agende no cron.',
+      refinamento: null },
+    { id: 'rede-url', rotulo: 'testar URL / rede',
+      padrao: /\b(url|site|endpoint|curl|http|https|502|503|timeout)\b.*\b(responde|abre|testar|erro|lento|nao)?\b|\bsite nao abre\b/,
+      reforco: ['url', 'curl', 'http', 'responde', 'testar', 'rede'],
+      texto: 'Para separar rede de aplicação: curl mostra o código HTTP e onde o tempo vai (DNS, conexão, TLS ou primeiro byte).',
+      refinamento: null },
+    { id: 'dns', rotulo: 'DNS',
+      padrao: /\bdns\b|\bnao resolve\b|\bdig\b|\bnslookup\b/,
+      reforco: ['dns', 'resolve', 'dig', 'nome', 'dominio'],
+      texto: 'DNS: compare o que o servidor resolve de verdade (getent hosts, inclui /etc/hosts) com a resposta direta do DNS (dig).',
+      refinamento: null },
+    { id: 'permissao', rotulo: 'permissão negada',
+      padrao: /\b(permissao|permission denied|acesso negado|negada|negado)\b/,
+      reforco: ['permissao', 'negada', 'dono', 'namei', 'chmod', 'chown'],
+      texto: 'Permissão negada se diagnostica antes de corrigir: dono, grupo e cada pasta do caminho (namei). Evite chmod 777 — libere só o necessário.',
+      refinamento: null },
+    { id: 'matar-processo', rotulo: 'matar processo',
+      padrao: /\b(matar|kill|encerrar processo|finalizar processo)\b/,
+      reforco: ['matar', 'kill', 'processo', 'pid', 'term', 'travado'],
+      texto: 'Matar processo é último recurso: confirme o que ele é, peça encerramento limpo (TERM), espere, e só use -9 com certeza absoluta.',
+      refinamento: null },
+    { id: 'cron', rotulo: 'agendar tarefa (cron)',
+      padrao: /\b(cron|crontab|agendar|agendamento|todo dia|madrugada)\b/,
+      reforco: ['cron', 'crontab', 'agendar', 'tarefa', 'horario'],
+      texto: 'Agendar no cron: liste o que já existe, teste o script na mão antes e sempre redirecione a saída para um log.',
+      refinamento: null },
+    { id: 'compactar', rotulo: 'compactar / descompactar',
+      padrao: /\b(compactar|descompactar|extrair|unzip|zipar)\b/,
+      reforco: ['compactar', 'descompactar', 'tar', 'zip', 'extrair'],
+      texto: 'Compactar/descompactar: liste o conteúdo antes de extrair e extraia para uma pasta destino, para não sobrescrever o que já existe.',
+      refinamento: null },
+    { id: 'procurar-texto', rotulo: 'procurar texto em arquivos',
+      padrao: /\b(procurar|buscar|achar)\b.*\b(texto|palavra|dentro|arquivo|configuracao)\b|\bgrep -r\b/,
+      reforco: ['procurar', 'texto', 'grep', 'dentro dos arquivos', 'configuracao'],
+      texto: 'Procurar texto dentro dos arquivos: grep -RIn com pasta restrita e exclusões, mostrando arquivo e linha.',
+      refinamento: null },
+    { id: 'memoria', rotulo: 'memória / swap',
+      padrao: /\b(memoria|ram|swap)\b/,
+      reforco: ['memoria', 'ram', 'swap', 'free'],
+      texto: 'Memória: olhe o available do free -h (cache alto é normal) e, se houver pressão de swap, confirme com vmstat antes de culpar a RAM.',
+      refinamento: null },
+    { id: 'usuarios', rotulo: 'usuários / logins',
+      padrao: /\b(quem esta logado|quem.*conectado|usuarios|logins|ultimos acessos)\b/,
+      reforco: ['usuario', 'login', 'who', 'last', 'logado', 'acesso'],
+      texto: 'Quem está no servidor: who mostra as sessões de agora e last os acessos recentes (e os reboots).',
+      refinamento: null },
+    { id: 'arquivos-recentes', rotulo: 'arquivos recentes',
+      padrao: /\barquivos?\b.*\b(recentes|modificados|mudou|alterados)\b|\bo que mudou\b/,
+      reforco: ['arquivos', 'recentes', 'modificados', 'find', 'data', 'mudou'],
+      texto: 'O que mudou recentemente: find por janela de tempo, ordenado do mais novo para o mais antigo, começando pela pasta suspeita.',
+      refinamento: null },
+    { id: 'monitorar', rotulo: 'monitorar ao vivo',
+      padrao: /\b(monitorar|watch|acompanhar ao vivo)\b/,
+      reforco: ['monitorar', 'watch', 'ao vivo', 'acompanhar', 'tempo real'],
+      texto: 'Monitorar ao vivo: watch repete a consulta a cada poucos segundos para você ver a tendência (subindo, estável ou caindo).',
+      refinamento: null },
+    { id: 'historico', rotulo: 'histórico de comandos',
+      padrao: /\bhistorico\b|\bhistory\b|\bcomando que (eu )?rodei\b/,
+      reforco: ['historico', 'history', 'comandos', 'repetir'],
+      texto: 'Histórico: history com grep pelo trecho que você lembra, ou Ctrl+R no terminal. Leia o comando antes de repetir.',
+      refinamento: null },
+    { id: 'script-basico', rotulo: 'script básico / aprender bash',
+      padrao: /\bscript basico\b|\baprender (bash|script)\b|\b(if else|loop|funcao|variavel|argumento|menu interativo)\b/,
+      reforco: ['script', 'basico', 'aprender', 'bash', 'exemplo'],
+      texto: 'Scripts básicos do cofre cobrem variáveis, if/else, loops, função, argumentos, menu, leitura de arquivo, tratamento de erro e log com data — comece pelo de variáveis e vá subindo.',
+      refinamento: null }
+  ];
+
+  function detectarIntencoes(consulta) {
+    var q = normalizar(consulta);
+    return INTENCOES.filter(function (i) { return i.padrao.test(q); });
+  }
+
+  /* ---------------- acesso tolerante aos campos ---------------- */
+
+  function campo(item, nomes) {
+    for (var i = 0; i < nomes.length; i++) {
+      if (item && item[nomes[i]] != null && item[nomes[i]] !== '') return item[nomes[i]];
+    }
+    return '';
+  }
+  function idDoItem(item) { return String(campo(item, ['id', 'seedId']) || ''); }
+  function tituloDoItem(item) { return String(campo(item, ['title', 'titulo'])); }
+  function tagsDoItem(item) {
+    var t = item && item.tags;
+    return Array.isArray(t) ? t.map(String) : [];
+  }
+
+  var CAMPOS = [
+    { nome: 'titulo',    peso: 10,  pegar: function (i) { return tituloDoItem(i); } },
+    { nome: 'tags',      peso: 8,   pegar: function (i) { return tagsDoItem(i).join(' '); } },
+    { nome: 'categoria', peso: 5,   pegar: function (i) { return String(campo(i, ['category', 'categoria'])); } },
+    { nome: 'descricao', peso: 4,   pegar: function (i) { return String(campo(i, ['description', 'descricao'])); } },
+    { nome: 'codigo',    peso: 3,   pegar: function (i) { return String(campo(i, ['code', 'codigo'])); } },
+    { nome: 'passos',    peso: 1.5, pegar: function (i) { return String(campo(i, ['steps', 'passoAPasso'])); } }
+  ];
+
+  var PESO_SINONIMO = 0.4;
+  var PESO_PREFIXO = 0.55;
+
+  function casaToken(tokenConsulta, tokensCampo) {
+    /* 1 = igual/stem igual; PESO_PREFIXO = prefixo; 0 = não casa */
+    var s = stem(tokenConsulta);
+    var melhor = 0;
+    for (var i = 0; i < tokensCampo.length; i++) {
+      var t = tokensCampo[i];
+      if (t === tokenConsulta || stem(t) === s) return 1;
+      if (tokenConsulta.length >= 4 && t.length >= 4 &&
+          (t.indexOf(tokenConsulta) === 0 || tokenConsulta.indexOf(t) === 0)) {
+        melhor = Math.max(melhor, PESO_PREFIXO);
+      }
+    }
+    return melhor;
+  }
+
+  /* ---------------- busca com ranking ----------------
+     buscarItens(itens, consulta, { limite, incluirZero })
+       -> [{ item, itemId, titulo, score, termosDestaque,
+             camposCasados, motivos }]
+     Consulta vazia: devolve todos (favoritos primeiro), score 0. */
+  function buscarItens(itens, consulta, opcoes) {
+    opcoes = opcoes || {};
+    var lista = (itens || []).filter(function (i) { return i && !i.deletedAt; });
+    var tokens = tokenizar(consulta);
+    var frase = tokens.join(' ');
+    var intencoes = detectarIntencoes(consulta);
+
+    if (!tokens.length) {
+      return lista.map(function (item) {
+        return { item: item, itemId: idDoItem(item), titulo: tituloDoItem(item),
+                 score: 0, termosDestaque: [], camposCasados: [], motivos: [] };
+      }).sort(function (a, b) {
+        var fa = a.item.favorite || a.item.favorito ? 1 : 0;
+        var fb = b.item.favorite || b.item.favorito ? 1 : 0;
+        return fb - fa || a.titulo.localeCompare(b.titulo, 'pt-BR');
+      }).slice(0, opcoes.limite || lista.length);
+    }
+
+    var expansoes = tokens.map(sinonimosDe);
+    var resultados = [];
+
+    lista.forEach(function (item) {
+      var score = 0;
+      var casados = {};        // token da consulta -> casou (direto ou sinônimo)
+      var camposCasados = {};
+      var motivos = [];
+
+      CAMPOS.forEach(function (campoDef) {
+        var textoNorm = normalizar(campoDef.pegar(item));
+        if (!textoNorm) return;
+        var tokensCampo = tokenizar(textoNorm, true);
+
+        tokens.forEach(function (token, idx) {
+          var direto = casaToken(token, tokensCampo);
+          if (direto > 0) {
+            score += campoDef.peso * direto;
+            casados[token] = true;
+            camposCasados[campoDef.nome] = true;
+            if (direto === 1 && (campoDef.nome === 'titulo' || campoDef.nome === 'tags')) {
+              motivos.push(campoDef.nome + " contém '" + token + "'");
+            }
+            return;
+          }
+          /* sinônimos só em campos de significado (não em código/passos,
+             para não poluir com coincidência de comando) */
+          if (campoDef.nome === 'codigo' || campoDef.nome === 'passos') return;
+          var melhorSin = 0, termoSin = null;
+          expansoes[idx].forEach(function (sin) {
+            tokenizar(sin, true).forEach(function (parte) {
+              var c = casaToken(parte, tokensCampo);
+              if (c > melhorSin) { melhorSin = c; termoSin = sin; }
+            });
+          });
+          if (melhorSin > 0) {
+            score += campoDef.peso * PESO_SINONIMO * melhorSin;
+            casados[token] = true;
+            camposCasados[campoDef.nome] = true;
+            if (campoDef.nome === 'titulo' || campoDef.nome === 'tags') {
+              motivos.push("'" + token + "' ~ '" + termoSin + "' em " + campoDef.nome);
+            }
+          }
+        });
+
+        /* frase exata da consulta dentro do campo */
+        if (frase.length >= 4 && textoNorm.indexOf(frase) !== -1) {
+          if (campoDef.nome === 'titulo') { score += 25; motivos.push('frase exata no título'); }
+          else if (campoDef.nome === 'tags') { score += 18; motivos.push('frase exata nas tags'); }
+          else if (campoDef.nome === 'descricao') { score += 10; }
+          camposCasados[campoDef.nome] = true;
+          tokens.forEach(function (t) { casados[t] = true; });
+        }
+      });
+
+      /* bônus de intenção: termos da intenção em título/tags */
+      var tituloTags = normalizar(tituloDoItem(item) + ' ' + tagsDoItem(item).join(' '));
+      var tokensTT = tokenizar(tituloTags, true);
+      intencoes.forEach(function (intencao) {
+        var bonus = 0;
+        intencao.reforco.forEach(function (termo) {
+          var partes = tokenizar(termo, true);
+          var ok = partes.every(function (p) { return casaToken(p, tokensTT) > 0; });
+          if (ok) bonus += 5;
+        });
+        if (bonus > 0) {
+          score += Math.min(bonus, 20);
+          motivos.push('intenção: ' + intencao.rotulo);
+        }
+      });
+
+      if (score <= 0) return;
+      var cobertura = Object.keys(casados).length / tokens.length;
+      score += cobertura * 12;
+      if (item.favorite || item.favorito) score += 0.5;
+
+      /* termos para a UI destacar (normalizados; destaque deve ser
+         acento/caixa-insensível) */
+      var destaque = {};
+      tokens.forEach(function (t) { if (casados[t]) destaque[t] = true; });
+
+      resultados.push({
+        item: item,
+        itemId: idDoItem(item),
+        titulo: tituloDoItem(item),
+        score: Math.round(score * 10) / 10,
+        termosDestaque: Object.keys(destaque),
+        camposCasados: Object.keys(camposCasados),
+        motivos: motivos.filter(function (m, i) { return motivos.indexOf(m) === i; }).slice(0, 4)
+      });
+    });
+
+    resultados.sort(function (a, b) {
+      return b.score - a.score || a.titulo.localeCompare(b.titulo, 'pt-BR');
+    });
+    if (opcoes.limite) resultados = resultados.slice(0, opcoes.limite);
+    return resultados;
+  }
+
+  /* ---------------- sugestões e chips ---------------- */
+
+  var CHIPS_RAPIDOS = [
+    { rotulo: 'Ver log', consulta: 'ver log' },
+    { rotulo: 'Erro de hoje cedo', consulta: 'erro de hoje cedo' },
+    { rotulo: 'Disco cheio', consulta: 'disco cheio' },
+    { rotulo: 'Java pesado', consulta: 'java pesado' },
+    { rotulo: 'Servidor lento', consulta: 'servidor lento' },
+    { rotulo: 'Porta ocupada', consulta: 'porta ocupada' },
+    { rotulo: 'Serviço caiu', consulta: 'servico caiu' },
+    { rotulo: 'Reiniciar serviço', consulta: 'reiniciar servico' },
+    { rotulo: 'Certificado vencendo', consulta: 'certificado vencendo' },
+    { rotulo: 'Fazer backup', consulta: 'fazer backup' },
+    { rotulo: 'Testar URL', consulta: 'testar url' },
+    { rotulo: 'Permissão negada', consulta: 'permissao negada' }
+  ];
+
+  /* Sugestões enquanto digita: chips que casam + títulos/tags do cofre. */
+  function sugerir(itens, parcial, opcoes) {
+    opcoes = opcoes || {};
+    var limite = opcoes.limite || 8;
+    var q = normalizar(parcial);
+    var vistos = {};
+    var saida = [];
+    function empurrar(tipo, texto, consulta) {
+      var chave = normalizar(texto);
+      if (!chave || vistos[chave] || saida.length >= limite) return;
+      vistos[chave] = true;
+      saida.push({ tipo: tipo, texto: texto, consulta: consulta });
+    }
+    if (!q) {
+      CHIPS_RAPIDOS.forEach(function (c) { empurrar('chip', c.rotulo, c.consulta); });
+      return saida;
+    }
+    CHIPS_RAPIDOS.forEach(function (c) {
+      if (normalizar(c.rotulo).indexOf(q) !== -1 || normalizar(c.consulta).indexOf(q) !== -1) {
+        empurrar('chip', c.rotulo, c.consulta);
+      }
+    });
+    (itens || []).forEach(function (item) {
+      if (item && item.deletedAt) return;
+      var titulo = tituloDoItem(item);
+      if (normalizar(titulo).indexOf(q) !== -1) empurrar('titulo', titulo, titulo);
+      tagsDoItem(item).forEach(function (tag) {
+        if (normalizar(tag).indexOf(q) !== -1) empurrar('tag', tag, tag);
+      });
+    });
+    if (saida.length < limite) {
+      buscarItens(itens, parcial, { limite: limite }).forEach(function (r) {
+        empurrar('titulo', r.titulo, r.titulo);
+      });
+    }
+    return saida.slice(0, limite);
+  }
+
+  /* ---------------- segurança do comando ----------------
+     Classifica pelo código (não pelos passos): somente-leitura,
+     altera (cria/edita/reinicia) ou perigoso (mata/apaga/força). */
+  var PADROES_PERIGOSOS = [
+    { re: /\bkill\s+-9\b|\bkillall\b|\bpkill\b/, aviso: 'kill forçado (-9/pkill): o processo não tem chance de salvar nada.' },
+    { re: /\bkill\b/, aviso: 'Encerra processo: confirme o PID e o dono antes; pode derrubar serviço.' },
+    { re: /\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r)\b/, aviso: 'rm -rf apaga recursivo sem lixeira. Confira o caminho duas vezes.' },
+    { re: /\bcrontab\s+-r\b/, aviso: 'crontab -r apaga TODOS os agendamentos do usuário.' },
+    { re: /\bchmod\s+(-R\s+)?777\b/, aviso: 'chmod 777 libera tudo para todos. Prefira a permissão mínima.' },
+    { re: /(^|\n|;|&&|\|\|)\s*(sudo\s+)?(shutdown|reboot|poweroff)\b/, aviso: 'Desliga/reinicia a máquina inteira.' },
+    { re: /\b(dd\s+if=|mkfs)\b/, aviso: 'Comando de disco destrutivo (dd/mkfs).' }
+  ];
+  var PADROES_ALTERA = [
+    { re: /\bsystemctl\s+(restart|stop|start|reload|enable|disable)\b/, aviso: 'Altera o estado do serviço (indisponibilidade durante restart/stop).' },
+    { re: /\bcrontab\s+-e\b/, aviso: 'Agenda tarefa que roda sozinha: teste o script na mão antes.' },
+    { re: /\b(chmod|chown)\b/, aviso: 'Altera permissão/dono. Recursivo (-R) exige conferir o caminho.' },
+    { re: /\btar\s+-[a-z]*x/, aviso: 'Extrai por cima de arquivos existentes sem perguntar.' },
+    { re: /\bunzip\b(?!\s+-l)/, aviso: 'Extrai arquivos; pode sobrescrever existentes.' },
+    { re: /\b(tar\s+-[a-z]*c|zip\s+-r|mkdir|tee\s+-a|>>?)\b/, aviso: 'Cria/grava arquivo no servidor.' }
+  ];
+
+  function classificarSeguranca(item) {
+    var codigo = String(campo(item, ['code', 'codigo']));
+    var avisos = [];
+    var nivel = 'somente-leitura';
+    PADROES_ALTERA.forEach(function (p) {
+      if (p.re.test(codigo)) { nivel = 'altera'; avisos.push(p.aviso); }
+    });
+    PADROES_PERIGOSOS.forEach(function (p) {
+      if (p.re.test(codigo)) { nivel = 'perigoso'; avisos.push(p.aviso); }
+    });
+    /* Executar script alheio/próprio (bash x.sh, curl ... && bash) altera
+       o servidor até prova em contrário — ex.: reinicia-pims.sh não tem
+       "restart" no código, mas reinicia. Exceção: item declarado
+       somente-leitura (ex.: diag-servidor.sh). */
+    var declaradoLeitura = /somente[- ]leitura/.test(normalizar(
+      tituloDoItem(item) + ' ' + tagsDoItem(item).join(' ') + ' ' +
+      campo(item, ['description', 'descricao'])));
+    if (!declaradoLeitura &&
+        (/\bbash\s+\S+\.sh\b/.test(codigo) || /\bcurl\b[^|]*&&\s*bash\b/.test(codigo)) &&
+        !/--(somente-descobrir|help|ajuda)\b/.test(codigo)) {
+      if (nivel === 'somente-leitura') nivel = 'altera';
+      avisos.push('Executa um script: confira o que ele faz antes de rodar.');
+    }
+    /* avisos escritos pelo autor nos passos (⚠️ ...) também contam */
+    String(campo(item, ['steps', 'passoAPasso'])).split('\n').forEach(function (linha) {
+      if (linha.indexOf('⚠') !== -1) {
+        var limpa = linha.replace(/⚠️?/g, '').trim();
+        if (limpa && avisos.indexOf(limpa) === -1) avisos.push(limpa);
+        if (nivel === 'somente-leitura') nivel = 'altera';
+      }
+    });
+    return { nivel: nivel, avisos: avisos.slice(0, 3) };
+  }
+
+  var ORDEM_SEGURANCA = { 'somente-leitura': 0, 'altera': 1, 'perigoso': 2 };
+
+  /* ---------------- assistente local ----------------
+     assistente(pergunta, itens, { limite })
+       -> { texto, intencoes, indicacoes, ordemSugerida, avisos,
+            perguntaRefinamento, sugestaoCriarScript, honestidade }
+     indicacoes: por relevância. ordemSugerida: mesma lista reordenada
+     para diagnóstico — somente-leitura primeiro, ação/perigo por
+     último (dentro do mesmo nível, mantém a relevância). */
+  function assistente(pergunta, itens, opcoes) {
+    opcoes = opcoes || {};
+    var limite = opcoes.limite || 6;
+    var intencoes = detectarIntencoes(pergunta);
+    var busca = buscarItens(itens, pergunta, { limite: Math.max(limite, 8) });
+    var principais = busca.slice(0, limite);
+    var topScore = principais.length ? principais[0].score : 0;
+    var resolve = principais.length > 0 && topScore >= 10;
+
+    var indicacoes = principais.map(function (r) {
+      var seg = classificarSeguranca(r.item);
+      return {
+        itemId: r.itemId,
+        titulo: r.titulo,
+        score: r.score,
+        porque: r.motivos.length
+          ? 'Casou com o que você descreveu (' + r.motivos.join('; ') + ').'
+          : 'Relacionado ao que você descreveu.',
+        seguranca: seg.nivel,
+        avisos: seg.avisos,
+        termosDestaque: r.termosDestaque
+      };
+    });
+
+    var ordemSugerida = indicacoes.slice()
+      .sort(function (a, b) {
+        return ORDEM_SEGURANCA[a.seguranca] - ORDEM_SEGURANCA[b.seguranca] ||
+               b.score - a.score;
+      })
+      .map(function (ind, i) {
+        return {
+          ordem: i + 1,
+          itemId: ind.itemId,
+          titulo: ind.titulo,
+          seguranca: ind.seguranca,
+          motivo: ind.seguranca === 'somente-leitura'
+            ? 'Só olha, não altera nada — bom para diagnosticar primeiro.'
+            : ind.seguranca === 'altera'
+              ? 'Altera o servidor: faça depois do diagnóstico e conferindo o alvo.'
+              : 'Perigoso: só com certeza do alvo e como último recurso.'
+        };
+      });
+
+    var avisos = [];
+    indicacoes.forEach(function (ind) {
+      ind.avisos.forEach(function (a) {
+        var txt = ind.titulo + ': ' + a;
+        if (avisos.indexOf(txt) === -1) avisos.push(txt);
+      });
+    });
+
+    /* texto curto: intenção principal manda; sem intenção, genérico */
+    var texto;
+    if (!resolve) {
+      texto = 'Não achei no seu cofre um script que resolva isso com confiança. ' +
+              'Posso te sugerir criar um novo a partir do que você descreveu — e, ' +
+              'se me der mais contexto (serviço, horário, mensagem de erro), eu tento de novo.';
+    } else if (intencoes.length) {
+      texto = intencoes[0].texto;
+    } else {
+      texto = 'Achei estes scripts do seu cofre para o que você descreveu, ' +
+              'do mais relevante para o menos. Comece pelos somente-leitura da ordem sugerida.';
+    }
+
+    /* refinamento: sem resultado, pergunta vaga/curta, intenção que
+       pede contexto, ou empate entre categorias diferentes */
+    var tokens = tokenizar(pergunta);
+    var perguntaRefinamento = null;
+    if (!resolve) {
+      perguntaRefinamento = 'Pode detalhar um pouco mais? Qual serviço/aplicação, ' +
+        'desde quando acontece e qual a mensagem de erro (se tiver)?';
+    } else if (intencoes.length && intencoes[0].refinamento &&
+               (tokens.length <= 6 || intencoes[0].id === 'lentidao' ||
+                intencoes[0].id === 'erro-recente' || intencoes[0].id === 'servico-caiu')) {
+      perguntaRefinamento = intencoes[0].refinamento;
+    } else if (tokens.length <= 1) {
+      perguntaRefinamento = 'Quer me contar um pouco mais do problema? ' +
+        'Ex.: qual serviço, desde quando e o que aparece na tela.';
+    } else if (principais.length >= 2 &&
+               principais[1].score >= principais[0].score * 0.9 &&
+               normalizar(campo(principais[0].item, ['category', 'categoria'])) !==
+               normalizar(campo(principais[1].item, ['category', 'categoria']))) {
+      perguntaRefinamento = 'Achei dois caminhos bem próximos: "' + principais[0].titulo +
+        '" e "' + principais[1].titulo + '". Qual combina mais com o seu caso?';
+    }
+
+    var sugestaoCriarScript = null;
+    if (!resolve) {
+      var tituloSugerido = String(pergunta || '').trim().replace(/\s+/g, ' ');
+      if (tituloSugerido.length > 60) tituloSugerido = tituloSugerido.slice(0, 57) + '...';
+      sugestaoCriarScript = {
+        motivo: 'Nenhum item do cofre casou com confiança suficiente.',
+        modelo: {
+          title: tituloSugerido ? tituloSugerido.charAt(0).toUpperCase() + tituloSugerido.slice(1) : 'Novo script',
+          description: 'Descrever o problema que resolve e quando usar.',
+          code: '#!/bin/bash\nset -euo pipefail\n# TODO: comando/script aqui, com <placeholders> para o que muda',
+          language: 'bash',
+          category: 'Diagnóstico',
+          tags: tokens.slice(0, 6),
+          steps: '1. Passo somente-leitura primeiro.\n2. Conferir o alvo antes de alterar qualquer coisa.',
+          favorite: false
+        }
+      };
+    }
+
+    return {
+      texto: texto,
+      intencoes: intencoes.map(function (i) { return { id: i.id, rotulo: i.rotulo }; }),
+      indicacoes: indicacoes,
+      ordemSugerida: ordemSugerida,
+      avisos: avisos.slice(0, 5),
+      perguntaRefinamento: perguntaRefinamento,
+      sugestaoCriarScript: sugestaoCriarScript,
+      honestidade: 'Assistente local: regras + sinônimos + ranking sobre o seu cofre. ' +
+                   'Não é LLM, não usa rede e nada sai do aparelho.'
+    };
+  }
+
+  return {
+    /* PT (principal) */
+    normalizar: normalizar,
+    tokenizar: tokenizar,
+    sinonimosDe: sinonimosDe,
+    detectarIntencoes: detectarIntencoes,
+    buscarItens: buscarItens,
+    sugerir: sugerir,
+    chipsRapidos: CHIPS_RAPIDOS,
+    classificarSeguranca: classificarSeguranca,
+    assistente: assistente,
+    /* aliases EN para a integração */
+    normalizeText: normalizar,
+    searchItems: buscarItens,
+    suggest: sugerir,
+    quickChips: CHIPS_RAPIDOS,
+    assist: assistente
+  };
+});
+
+</script>
+<script>
+/* ===== VaultOps v2 — animações pós-login (partes-v2/animacoes.js) ===== */
+/* =====================================================================
+   VaultOps v2 — animações pós-login + UX (Agente 2)
+   ---------------------------------------------------------------------
+   COMO EMBUTIR: cole este bloco num <script> DEPOIS do script principal
+   (ele usa só DOM + window.VaultSmoke se existir; não lê vaultData,
+   não faz rede, não usa eval/innerHTML com dado do usuário — comando
+   do acervo entra sempre via textContent). CSP atual continua válida:
+   script-src 'unsafe-inline', connect-src 'none'.
+
+   PONTOS DE INTEGRAÇÃO (detalhe em INTEGRACAO-ANIMACOES.md):
+     enterApp()     -> VaultAnim.aoDesbloquear({ comandos: [...] })
+     lock()         -> VaultAnim.aoBloquear()
+     renderStats()  -> VaultAnim.animarContadores()        (no fim)
+     renderGrid()   -> VaultAnim.animarCascata($('#grid')) (no fim)
+     renderChips()  -> VaultAnim.animarCascata($('#category-chips'));
+                       VaultAnim.animarCascata($('#tag-chips'));
+     toast(msg)     -> VaultAnim.pulsarToast()  (opcional, reinicia a barra)
+
+   API pública: window.VaultAnim = {
+     init, aoDesbloquear, aoBloquear, animarContadores, animarCascata,
+     iniciarTerminalCofre, pararTerminalCofre, iniciarMouse, pararMouse,
+     pulsarToast, reduzMovimento
+   }
+   Performance: 1 listener de mouse (passivo + rAF), tilt/glow só em
+   (hover:hover)+(pointer:fine), contadores num único rAF, terminal com
+   setTimeout encadeado que pausa fora de tela/aba oculta, cascata com
+   teto de itens. prefers-reduced-motion: tudo vira estado final direto.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var mqReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mqMouseFino = window.matchMedia('(hover:hover) and (pointer:fine)');
+
+  function reduzMovimento() { return mqReduzido.matches; }
+  function $(sel, raiz) { return (raiz || document).querySelector(sel); }
+  function limitar(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  /* ================= contadores animados (stats) ==================== */
+  /* renderStats() recria os .stat a cada renderAll(); por isso guardamos
+     o valor anterior por posição: na abertura conta do 0, depois só
+     anima a diferença (favoritar não faz o número recontar do zero). */
+  var valoresAnteriores = [];
+  var rafContadores = null;
+
+  function animarContadores(raiz) {
+    var nums = Array.prototype.slice.call(
+      (raiz || document).querySelectorAll('#stats .stat .num, .stats .stat .num'));
+    if (!nums.length) return;
+    var alvos = nums.map(function (n) {
+      var v = parseInt(String(n.textContent).replace(/[^\d-]/g, ''), 10);
+      return isFinite(v) ? v : 0;
+    });
+    if (reduzMovimento()) {
+      nums.forEach(function (n, i) { n.textContent = String(alvos[i]); });
+      valoresAnteriores = alvos.slice();
+      return;
+    }
+    var inicios = alvos.map(function (_, i) {
+      return typeof valoresAnteriores[i] === 'number' ? valoresAnteriores[i] : 0;
+    });
+    if (alvos.every(function (v, i) { return v === inicios[i]; })) return;
+    if (rafContadores !== null) cancelAnimationFrame(rafContadores);
+    var maiorDelta = Math.max.apply(null, alvos.map(function (v, i) {
+      return Math.abs(v - inicios[i]);
+    }));
+    var duracao = limitar(420 + maiorDelta * 22, 450, 950); // ms
+    var t0 = null;
+    nums.forEach(function (n) { n.classList.add('va-counting'); });
+    function quadro(agora) {
+      if (t0 === null) t0 = agora;
+      var p = limitar((agora - t0) / duracao, 0, 1);
+      var eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+      nums.forEach(function (n, i) {
+        n.textContent = String(Math.round(inicios[i] + (alvos[i] - inicios[i]) * eased));
+      });
+      if (p < 1) {
+        rafContadores = requestAnimationFrame(quadro);
+      } else {
+        rafContadores = null;
+        nums.forEach(function (n, i) {
+          n.textContent = String(alvos[i]);
+          n.classList.remove('va-counting');
+        });
+        valoresAnteriores = alvos.slice();
+      }
+    }
+    rafContadores = requestAnimationFrame(quadro);
+  }
+
+  /* ================= cascata (cards/chips/stats) ==================== */
+  /* Só define --i (o CSS faz animation-delay com teto). Chamar de forma
+     SÍNCRONA logo após montar a lista, antes do próximo paint: assim o
+     atraso já vale na primeira exibição, sem reiniciar animação.
+     Também limpa o animationDelay inline antigo do cardFor(). */
+  function animarCascata(container, opcoes) {
+    if (!container) return;
+    var seletor = (opcoes && opcoes.seletor) || ':scope > *';
+    var filhos;
+    try { filhos = container.querySelectorAll(seletor); }
+    catch (e) { filhos = container.children; }
+    Array.prototype.forEach.call(filhos, function (filho, i) {
+      if (filho.style) {
+        filho.style.setProperty('--i', String(i));
+        filho.style.animationDelay = ''; // --i do CSS passa a mandar
+      }
+    });
+  }
+
+  /* ================= glow que segue o mouse + tilt ================== */
+  /* Um único pointermove passivo, aplicado via rAF (no máximo 1 escrita
+     de estilo por quadro). Tilt máximo ~4°: elevação/glow fazem o resto. */
+  var mouseLigado = false;
+  var rafMouse = null;
+  var ultimoEvento = null;
+  var cardAtual = null;
+  var rectCard = null;
+
+  function limparTilt() {
+    if (!cardAtual) return;
+    cardAtual.classList.remove('va-tilting');
+    cardAtual.style.setProperty('--rx', '0deg');
+    cardAtual.style.setProperty('--ry', '0deg');
+    cardAtual = null;
+    rectCard = null;
+  }
+
+  function aplicarMouse() {
+    rafMouse = null;
+    var ev = ultimoEvento;
+    if (!ev || document.hidden) return;
+    var app = document.getElementById('view-app');
+    if (app && app.classList.contains('active')) {
+      app.style.setProperty('--mx', (ev.clientX / window.innerWidth * 100).toFixed(2) + '%');
+      app.style.setProperty('--my', (ev.clientY / window.innerHeight * 100).toFixed(2) + '%');
+    }
+    var alvo = ev.target && ev.target.closest ? ev.target.closest('#grid .card') : null;
+    if (alvo !== cardAtual) {
+      limparTilt();
+      cardAtual = alvo;
+      rectCard = alvo ? alvo.getBoundingClientRect() : null;
+      if (alvo) alvo.classList.add('va-tilting');
+    }
+    if (cardAtual && !rectCard) rectCard = cardAtual.getBoundingClientRect();
+    if (!cardAtual || !rectCard || !rectCard.width) return;
+    var px = limitar((ev.clientX - rectCard.left) / rectCard.width, 0, 1);
+    var py = limitar((ev.clientY - rectCard.top) / rectCard.height, 0, 1);
+    cardAtual.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+    cardAtual.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    cardAtual.style.setProperty('--ry', ((px - 0.5) * 7).toFixed(2) + 'deg');  // ±3,5°
+    cardAtual.style.setProperty('--rx', ((0.5 - py) * 6).toFixed(2) + 'deg');  // ±3°
+  }
+
+  function aoMoverMouse(ev) {
+    if (ev.pointerType && ev.pointerType !== 'mouse' && ev.pointerType !== 'pen') return;
+    ultimoEvento = ev;
+    if (rafMouse === null) rafMouse = requestAnimationFrame(aplicarMouse);
+  }
+  function invalidarRect() { rectCard = null; } // relê só no próximo quadro de mouse
+  function aoSairDaJanela() { limparTilt(); }
+
+  function iniciarMouse() {
+    if (mouseLigado || reduzMovimento() || !mqMouseFino.matches) return;
+    mouseLigado = true;
+    document.addEventListener('pointermove', aoMoverMouse, { passive: true });
+    window.addEventListener('scroll', invalidarRect, { passive: true });
+    window.addEventListener('resize', invalidarRect, { passive: true });
+    document.documentElement.addEventListener('mouseleave', aoSairDaJanela);
+  }
+  function pararMouse() {
+    if (!mouseLigado) return;
+    mouseLigado = false;
+    document.removeEventListener('pointermove', aoMoverMouse);
+    window.removeEventListener('scroll', invalidarRect);
+    window.removeEventListener('resize', invalidarRect);
+    document.documentElement.removeEventListener('mouseleave', aoSairDaJanela);
+    if (rafMouse !== null) cancelAnimationFrame(rafMouse);
+    rafMouse = null;
+    limparTilt();
+  }
+
+  /* ================= terminal vivo dentro do cofre ================== */
+  /* iniciarTerminalCofre(elementoOuSeletor, comandos, opcoes?)
+       comandos: lista de strings ("tail -f /var/log/app.log")
+                 ou { comando, saida } ou itens do cofre { title, code }
+                 (usa a 1ª linha útil do code; saida = título).
+       opcoes: { maxLinhas=5, velocidade=34 (ms/char), pausa=2600 }
+     Retorna controle { parar, atualizar(novosComandos) }.
+     Pausa sozinho: aba oculta (visibilitychange) e fora da tela
+     (IntersectionObserver). Movimento reduzido: mostra linhas paradas.
+     Tudo via textContent — comando com < > & nunca vira HTML. */
+  var terminais = new WeakMap();
+
+  function normalizarComandos(comandos) {
+    if (!Array.isArray(comandos)) return [];
+    var out = [];
+    comandos.forEach(function (c) {
+      var cmd = '', saida = '';
+      if (typeof c === 'string') {
+        cmd = c;
+      } else if (c && typeof c === 'object') {
+        if (c.comando || c.cmd) { cmd = c.comando || c.cmd; saida = c.saida || c.out || ''; }
+        else if (c.code) {
+          var linhas = String(c.code).split('\n');
+          for (var i = 0; i < linhas.length; i++) {
+            var l = linhas[i].trim();
+            if (l && l.charAt(0) !== '#') { cmd = l; break; }
+          }
+          saida = c.title ? '✓ ' + c.title : '';
+        }
+      }
+      cmd = String(cmd || '').replace(/\s+/g, ' ').trim();
+      if (!cmd) return;
+      if (cmd.length > 92) cmd = cmd.slice(0, 91) + '…';
+      out.push({ comando: cmd, saida: String(saida || '').slice(0, 92) });
+    });
+    return out;
+  }
+
+  function iniciarTerminalCofre(elementoOuSeletor, comandos, opcoes) {
+    var box = typeof elementoOuSeletor === 'string'
+      ? $(elementoOuSeletor) : elementoOuSeletor;
+    if (!box) return null;
+    var anterior = terminais.get(box);
+    if (anterior) anterior.parar();
+
+    var cfg = opcoes || {};
+    var maxLinhas = limitar(cfg.maxLinhas || 5, 3, 8);
+    var velocidade = limitar(cfg.velocidade || 34, 12, 90);
+    var pausa = limitar(cfg.pausa || 2600, 900, 8000);
+    var lista = normalizarComandos(comandos);
+    if (!lista.length) {
+      lista = [{ comando: 'vaultops buscar "log"', saida: '✓ scripts do seu cofre, na hora' }];
+    }
+
+    var timer = null;
+    var parado = false;
+    var visivelNaTela = true;
+    var indice = 0;
+    var observer = null;
+
+    function novaLinha() {
+      var div = document.createElement('div');
+      div.className = 'va-term-line';
+      box.appendChild(div);
+      while (box.children.length > maxLinhas) box.removeChild(box.firstChild);
+      return div;
+    }
+    function linhaComando(texto, comCursor) {
+      var div = novaLinha();
+      var prompt = document.createElement('span');
+      prompt.className = 'p';
+      prompt.textContent = '$ ';
+      div.appendChild(prompt);
+      div.appendChild(document.createTextNode(texto));
+      if (comCursor) {
+        var cur = document.createElement('span');
+        cur.className = 'cursor';
+        div.appendChild(cur);
+      }
+      return div;
+    }
+    function linhaSaida(texto) {
+      if (!texto) return;
+      var div = novaLinha();
+      var span = document.createElement('span');
+      span.className = texto.charAt(0) === '✓' ? 'va-term-ok' : 'va-term-out';
+      span.textContent = texto;
+      div.appendChild(span);
+    }
+    function renderEstatico() {
+      box.textContent = '';
+      lista.slice(0, 3).forEach(function (item) {
+        linhaComando(item.comando, false);
+        linhaSaida(item.saida);
+      });
+    }
+    function agendar(fn, ms) {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    }
+    function podeRodar() { return !parado && !document.hidden && visivelNaTela; }
+
+    function digitar(item, pos, div) {
+      if (parado) return;
+      if (!podeRodar()) { agendar(function () { digitar(item, pos, div); }, 500); return; }
+      var texto = item.comando.slice(0, pos);
+      div.textContent = '';
+      var prompt = document.createElement('span');
+      prompt.className = 'p';
+      prompt.textContent = '$ ';
+      div.appendChild(prompt);
+      div.appendChild(document.createTextNode(texto));
+      var cur = document.createElement('span');
+      cur.className = 'cursor';
+      div.appendChild(cur);
+      if (pos >= item.comando.length) {
+        agendar(function () {
+          if (parado) return;
+          var c = div.querySelector('.cursor');
+          if (c) c.remove();
+          linhaSaida(item.saida);
+          indice = (indice + 1) % lista.length;
+          if (indice === 0) {
+            agendar(function () { box.textContent = ''; proximo(); }, pausa);
+          } else {
+            agendar(proximo, Math.round(pausa * 0.55));
+          }
+        }, 380);
+      } else {
+        agendar(function () { digitar(item, pos + 1, div); },
+          velocidade + Math.random() * velocidade * 0.9);
+      }
+    }
+    function proximo() {
+      if (parado) return;
+      if (!podeRodar()) { agendar(proximo, 500); return; }
+      var item = lista[indice % lista.length];
+      digitar(item, 0, linhaComando('', true));
+    }
+
+    var controle = {
+      parar: function () {
+        parado = true;
+        clearTimeout(timer);
+        if (observer) observer.disconnect();
+        terminais.delete(box);
+      },
+      atualizar: function (novos) {
+        var norm = normalizarComandos(novos);
+        if (norm.length) { lista = norm; indice = 0; }
+        if (reduzMovimento()) renderEstatico();
+      }
+    };
+    terminais.set(box, controle);
+
+    if (reduzMovimento()) {
+      renderEstatico();
+      return controle;
+    }
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(function (entradas) {
+        visivelNaTela = entradas.some(function (e) { return e.isIntersecting; });
+      }, { threshold: 0.05 });
+      observer.observe(box);
+    }
+    box.textContent = '';
+    proximo();
+    return controle;
+  }
+
+  function pararTerminalCofre(elementoOuSeletor) {
+    var box = typeof elementoOuSeletor === 'string'
+      ? $(elementoOuSeletor) : elementoOuSeletor;
+    var controle = box && terminais.get(box);
+    if (controle) controle.parar();
+  }
+
+  /* ================= toast: reinicia a barrinha ===================== */
+  /* O toast() atual só adiciona .show; se um toast vier logo após outro,
+     a animação da barra não reinicia sozinha. Chamar isto depois dele. */
+  function pulsarToast() {
+    var t = document.getElementById('toast');
+    if (!t || reduzMovimento()) return;
+    t.classList.remove('show');
+    void t.offsetWidth; // força reflow p/ a animação recomeçar
+    t.classList.add('show');
+  }
+
+  /* ================= pausa global / desbloqueio ===================== */
+  var pausasLigadas = false;
+  function ligarPausas() {
+    if (pausasLigadas) return;
+    pausasLigadas = true;
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('va-paused', document.hidden);
+      if (document.hidden) limparTilt();
+    });
+    if (mqReduzido.addEventListener) {
+      mqReduzido.addEventListener('change', function () {
+        if (reduzMovimento()) pararMouse();
+        else if (document.body.classList.contains('va-unlocked')) iniciarMouse();
+      });
+    }
+  }
+
+  var timerJustUnlocked = null;
+  var controleTerminal = null;
+
+  /* Chamar no enterApp() DEPOIS de showView('app') + renderAll().
+     opcoes: { comandos, intensidadeFumaca=0.85, terminal='#vault-terminal-body' } */
+  function aoDesbloquear(opcoes) {
+    var cfg = opcoes || {};
+    ligarPausas();
+    document.body.classList.add('va-unlocked');
+    document.body.classList.add('va-just-unlocked');
+    clearTimeout(timerJustUnlocked);
+    timerJustUnlocked = setTimeout(function () {
+      document.body.classList.remove('va-just-unlocked');
+    }, reduzMovimento() ? 60 : 1500);
+    if (window.VaultSmoke && typeof VaultSmoke.setIntensity === 'function') {
+      var intensidade = typeof cfg.intensidadeFumaca === 'number'
+        ? limitar(cfg.intensidadeFumaca, 0, 1.4) : 0.85;
+      VaultSmoke.setIntensity(intensidade);
+    }
+    iniciarMouse();
+    animarContadores();
+    var seletorTerminal = cfg.terminal || '#vault-terminal-body';
+    if ($(seletorTerminal)) {
+      controleTerminal = iniciarTerminalCofre(seletorTerminal, cfg.comandos || []);
+    }
+  }
+
+  /* Chamar no lock() (a fumaça da tela de acesso volta via showView). */
+  function aoBloquear() {
+    document.body.classList.remove('va-unlocked', 'va-just-unlocked');
+    clearTimeout(timerJustUnlocked);
+    pararMouse();
+    if (controleTerminal) { controleTerminal.parar(); controleTerminal = null; }
+    valoresAnteriores = []; // próximo desbloqueio conta do zero de novo
+  }
+
+  /* Ligação mínima, idempotente. O resto acontece em aoDesbloquear(). */
+  function init() { ligarPausas(); }
+
+  window.VaultAnim = {
+    init: init,
+    aoDesbloquear: aoDesbloquear,
+    aoBloquear: aoBloquear,
+    animarContadores: animarContadores,
+    animarCascata: animarCascata,
+    iniciarTerminalCofre: iniciarTerminalCofre,
+    pararTerminalCofre: pararTerminalCofre,
+    iniciarMouse: iniciarMouse,
+    pararMouse: pararMouse,
+    pulsarToast: pulsarToast,
+    reduzMovimento: reduzMovimento
+  };
+})();
+
+</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -844,6 +2514,754 @@ const SEED_ITEMS = [
   }
 ];
 /* ================= fim do SEED ================= */
+
+/* =====================================================================
+   SEED v2 — 30 scripts novos (dia a dia + básicos), seedId estável.
+   Entram uma única vez em cofre já existente via migrateSeed():
+   seededIds (dentro do cofre cifrado) registra o que já foi semeado,
+   então item excluído não ressuscita e edição nunca é sobrescrita.
+   ===================================================================== */
+const SEED_V2_ITEMS = [
+  {
+    "category": "Serviços e logs",
+    "code": "grep -inE 'error|erro|exception|excecao|fatal|failed|falha' <arquivo.log> | tail -n 100",
+    "description": "Ver o log mostrando só linhas de erro/exceção, com contexto antes e depois. Ideal quando o arquivo de log é gigante e você quer ir direto ao problema sem rolar milhares de linhas.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-filtrar-erros-log",
+    "steps": "1. Troque `<arquivo.log>` pelo caminho do log.\n2. O `-i` ignora maiúsculas e o `-n` mostra o número da linha.\n3. Para ver contexto ao redor do erro: `grep -in -B 5 -A 10 'error' <arquivo.log> | tail -n 100`\n4. Somente leitura: não altera o arquivo.",
+    "tags": [
+      "log",
+      "erro",
+      "erros",
+      "grep",
+      "filtrar",
+      "exception",
+      "excecao",
+      "falha",
+      "registro",
+      "arquivo de log",
+      "procurar erro"
+    ],
+    "title": "Filtrar só os erros do log (grep + tail)"
+  },
+  {
+    "category": "Serviços e logs",
+    "code": "journalctl -p err --since today --no-pager\njournalctl -u <servico> --since '2027-01-01 08:00' --until '2027-01-01 10:00' --no-pager",
+    "description": "Ver os erros do sistema ou de um serviço a partir de um horário: hoje cedo, última hora ou desde ontem. Responde 'o que deu erro hoje de manhã?' sem varrer o log inteiro.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-erros-hoje-journalctl",
+    "steps": "1. Primeira linha: só erros (`-p err`) de hoje, do sistema todo.\n2. Segunda: log de um serviço numa janela de horário — troque serviço e datas/horas.\n3. Atalhos úteis: `--since '1 hour ago'`, `--since yesterday`.\n4. Somente leitura.",
+    "tags": [
+      "log",
+      "erro",
+      "erros",
+      "hoje",
+      "hoje cedo",
+      "cedo",
+      "manha",
+      "horario",
+      "journalctl",
+      "journal",
+      "desde",
+      "since",
+      "recente",
+      "ontem",
+      "ultima hora"
+    ],
+    "title": "Erros de hoje cedo / por horário (journalctl --since)"
+  },
+  {
+    "category": "Processos e memória",
+    "code": "ps -eo pid,ppid,%cpu,%mem,rss,etime,nlwp,cmd --sort=-%mem | grep -i '[j]ava'\ntop -b -n 1 -H -p <pid> | head -n 30",
+    "description": "Achar o processo Java (WildFly, Fluig, aplicação) e ver quanto ele consome de CPU, memória RSS, há quanto tempo está no ar e quantas threads tem. Primeiro passo quando falam 'o Java tá pesado / consumindo tudo'.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-java-pesado",
+    "steps": "1. Primeira linha lista os processos Java: anote PID, %CPU, %MEM e RSS (memória real, em KB).\n2. Segunda linha (opcional): threads mais pesadas daquele PID — troque `<pid>`.\n3. Compare com `free -h` e `uptime` antes de pensar em reiniciar.\n4. Somente leitura: não mata nem reinicia nada.",
+    "tags": [
+      "java",
+      "java pesado",
+      "pesado",
+      "lento",
+      "lentidao",
+      "consumindo",
+      "cpu",
+      "memoria",
+      "ram",
+      "wildfly",
+      "fluig",
+      "jvm",
+      "threads",
+      "processo",
+      "travando"
+    ],
+    "title": "Java pesado: CPU e memória do processo Java"
+  },
+  {
+    "category": "Processos e memória",
+    "code": "vmstat 1 5",
+    "description": "Ver se o servidor está sofrendo pressão de memória de verdade: swap entrando/saindo (si/so), processos esperando CPU e IO. Complementa o free -h quando o servidor está lento e a memória parece cheia.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-memoria-swap-pressao",
+    "steps": "1. Rode e ignore a primeira linha (é a média desde o boot); olhe as seguintes.\n2. `si`/`so` acima de 0 de forma contínua = swap sendo usada ativamente, sinal de falta de RAM.\n3. Coluna `wa` alta = espera de disco; `r` alto = fila de CPU.\n4. Somente leitura. Para quem consome, veja o item de processos (ps) e o de Java pesado.",
+    "tags": [
+      "memoria",
+      "ram",
+      "swap",
+      "pressao",
+      "lento",
+      "lentidao",
+      "vmstat",
+      "cheia",
+      "consumindo",
+      "io",
+      "espera",
+      "travando"
+    ],
+    "title": "Memória e swap sob pressão (vmstat)"
+  },
+  {
+    "category": "Sistema",
+    "code": "uptime\nnproc\ncat /proc/loadavg",
+    "description": "Há quanto tempo o servidor está no ar e qual a carga média (load average) de 1, 5 e 15 minutos, comparada com o número de CPUs. Resposta rápida para 'o servidor tá lento / caiu e voltou?'.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-uptime-carga",
+    "steps": "1. `uptime` mostra tempo no ar e load average (1, 5, 15 min).\n2. Compare o load com o `nproc` (nº de CPUs): load perto ou acima do nº de CPUs, sustentado, indica sobrecarga.\n3. Uptime curto sem você ter reiniciado = possível queda/reboot para investigar no log.\n4. Somente leitura.",
+    "tags": [
+      "uptime",
+      "carga",
+      "load",
+      "load average",
+      "lento",
+      "lentidao",
+      "servidor lento",
+      "tempo no ar",
+      "reiniciou",
+      "cpu",
+      "sobrecarga",
+      "diagnostico"
+    ],
+    "title": "Uptime e carga do servidor (uptime + load average)"
+  },
+  {
+    "category": "Rede e portas",
+    "code": "sudo lsof -i :<porta>\nsudo ss -tulpn | grep :<porta>",
+    "description": "Descobrir qual processo está ocupando uma porta específica quando o serviço não sobe com 'address already in use' / porta já em uso. Mostra PID, usuário e comando do dono da porta.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-porta-ocupada-lsof",
+    "steps": "1. Troque `<porta>` pelo número (ex.: 8080, 9990).\n2. Anote PID e comando: é esse processo que segura a porta.\n3. Antes de matar qualquer coisa, confirme o que o processo é — pode ser o próprio serviço já no ar.\n4. Somente leitura: listar não derruba nada.",
+    "tags": [
+      "porta",
+      "porta ocupada",
+      "ocupada",
+      "em uso",
+      "address already in use",
+      "lsof",
+      "quem usa",
+      "pid",
+      "escutando",
+      "listen",
+      "socket",
+      "nao sobe"
+    ],
+    "title": "Porta ocupada: quem está usando (lsof)"
+  },
+  {
+    "category": "Serviços e logs",
+    "code": "systemctl status <servico> --no-pager\nsudo systemctl restart <servico>\nsystemctl is-active <servico>\njournalctl -u <servico> -n 50 --no-pager",
+    "description": "Reiniciar um serviço systemd do jeito seguro: conferir o status antes, reiniciar, e confirmar que voltou ativo e sem erro novo no log. Para quando o serviço travou ou caiu e precisa voltar.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-reiniciar-servico-seguro",
+    "steps": "⚠️ ALTERA O SERVIDOR: o serviço fica indisponível durante o restart. Avise quem usa e, se possível, faça fora do horário de pico.\n1. Veja o status antes (primeira linha) e, se der, o erro no log.\n2. Reinicie trocando `<servico>` pelo nome certo — confira duas vezes.\n3. Confirme `active` e leia as últimas linhas do log procurando erro novo.\n4. Se não subir, não fique reiniciando em loop: leia o journalctl e trate a causa.",
+    "tags": [
+      "reiniciar",
+      "reiniciar servico",
+      "restart",
+      "servico",
+      "systemctl",
+      "systemd",
+      "caiu",
+      "travou",
+      "parou",
+      "subir",
+      "voltar",
+      "reciclar"
+    ],
+    "title": "Reiniciar serviço com segurança (systemctl restart)"
+  },
+  {
+    "category": "Rede e portas",
+    "code": "curl -I --max-time 15 <url>\ncurl -o /dev/null -s -w 'codigo=%{http_code} dns=%{time_namelookup}s conexao=%{time_connect}s tls=%{time_appconnect}s primeiro_byte=%{time_starttransfer}s total=%{time_total}s\\n' --max-time 30 <url>",
+    "description": "Testar se uma URL responde, qual código HTTP volta (200, 404, 500, 502...) e onde o tempo vai: DNS, conexão, TLS ou servidor pensando. Separa problema de rede de problema da aplicação.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-testar-url-curl",
+    "steps": "1. Troque `<url>` pelo endereço completo (com https://).\n2. `200` = ok; `404` = caminho errado; `500/502/503` = aplicação/servidor com problema; timeout = rede ou serviço morto.\n3. Na segunda linha, tempo alto em `primeiro_byte` = servidor lento; em `dns`/`conexao` = rede.\n4. Somente leitura (HEAD/GET). Não use `-k` para 'resolver' erro de certificado sem entender — veja o item de certificado.",
+    "tags": [
+      "url",
+      "site",
+      "curl",
+      "testar",
+      "responde",
+      "http",
+      "https",
+      "codigo",
+      "502",
+      "500",
+      "timeout",
+      "lento",
+      "rede",
+      "api",
+      "endpoint"
+    ],
+    "title": "Testar URL / site responde? (curl com tempos)"
+  },
+  {
+    "category": "Rede e portas",
+    "code": "getent hosts <nome>\ndig +short <nome>\ncat /etc/resolv.conf",
+    "description": "Conferir se um nome resolve para IP neste servidor e qual DNS responde. Para quando 'não conecta', 'nome não resolve' ou funciona num lugar e não em outro.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-dns-resolucao",
+    "steps": "1. Troque `<nome>` pelo host (sem https://, só o nome).\n2. `getent hosts` mostra o que o servidor enxerga de verdade (inclui /etc/hosts); `dig` pergunta direto ao DNS.\n3. Se um resolve e o outro não, desconfie de entrada no /etc/hosts ou DNS diferente em /etc/resolv.conf.\n4. Somente leitura.",
+    "tags": [
+      "dns",
+      "resolve",
+      "resolucao",
+      "nome",
+      "dig",
+      "nslookup",
+      "nao conecta",
+      "rede",
+      "host",
+      "dominio",
+      "resolv.conf"
+    ],
+    "title": "DNS resolve? (dig / getent hosts)"
+  },
+  {
+    "category": "Rede e portas",
+    "code": "echo | openssl s_client -connect <host>:<porta> -servername <host> 2>/dev/null | openssl x509 -noout -dates -issuer -subject -ext subjectAltName\nopenssl x509 -in <arquivo.crt> -noout -dates -issuer -subject",
+    "description": "Ver até quando vale o certificado de um site/serviço (data de vencimento, emissor e para quais nomes ele serve) e também de um arquivo .crt/.pem. Para agir antes do certificado expirar e derrubar o acesso.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-certificado-vencendo-openssl",
+    "steps": "1. Primeira linha: certificado apresentado pelo serviço — troque `<host>` e `<porta>` (geralmente 443).\n2. Olhe `notAfter`: é a data em que vence. Anote e agende a troca com folga.\n3. Segunda linha: validade de um arquivo de certificado local.\n4. Somente leitura: não altera certificado nenhum. Trocar certificado é outro procedimento (ex.: atualiza-certificado.sh do cofre).",
+    "tags": [
+      "certificado",
+      "certificado vencendo",
+      "vencendo",
+      "vencimento",
+      "validade",
+      "expira",
+      "ssl",
+      "tls",
+      "https",
+      "openssl",
+      "x509",
+      "crt",
+      "pem",
+      "pfx"
+    ],
+    "title": "Certificado vencendo? Validade SSL/TLS (openssl)"
+  },
+  {
+    "category": "Disco e arquivos",
+    "code": "id\nls -ld <caminho>\nnamei -l <caminho>\nls -l <caminho>",
+    "description": "Diagnosticar 'permission denied' sem sair dando chmod 777: quem é o dono, quais permissões existem em cada pasta do caminho e com qual usuário você está rodando.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-permissao-negada",
+    "steps": "1. `id` mostra seu usuário e grupos.\n2. `namei -l` mostra permissão de cada pasta do caminho — uma pasta sem `x` no meio bloqueia tudo.\n3. Compare dono/grupo/permissões com quem precisa acessar.\n4. Somente leitura. Corrigir é com chmod/chown pontual (item próprio no cofre) — evite 777 e recursivo sem conferir o caminho.",
+    "tags": [
+      "permissao",
+      "permissao negada",
+      "permission denied",
+      "dono",
+      "acesso",
+      "negado",
+      "ls",
+      "namei",
+      "usuario",
+      "grupo",
+      "chmod",
+      "chown",
+      "nao consigo abrir"
+    ],
+    "title": "Permissão negada: dono e caminho (ls -ld + namei)"
+  },
+  {
+    "category": "Backup e tarefas",
+    "code": "tar -czf <nome>-backup-$(date +%F-%H%M).tar.gz <pasta>\nls -lh <nome>-backup-*.tar.gz\ntar -tzf <nome>-backup-<data>.tar.gz | head",
+    "description": "Fazer backup de uma pasta num arquivo .tar.gz com a data no nome, antes de atualizar, mexer em configuração ou apagar qualquer coisa. E conferir o conteúdo sem extrair.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-backup-rapido-tar",
+    "steps": "1. Troque `<nome>` e `<pasta>`; o arquivo nasce com data/hora no nome, na pasta atual.\n2. Confira o tamanho com `ls -lh` — backup de 0 bytes não é backup.\n3. Liste o conteúdo com `tar -tzf` (só lista, não extrai) para validar.\n4. Guarde uma cópia fora do servidor quando for algo importante. Criar o arquivo não apaga a pasta original.",
+    "tags": [
+      "backup",
+      "fazer backup",
+      "copia",
+      "copia de seguranca",
+      "tar",
+      "salvar",
+      "antes de atualizar",
+      "antes de apagar",
+      "compactar",
+      "respaldo"
+    ],
+    "title": "Backup rápido de pasta (tar com data)"
+  },
+  {
+    "category": "Backup e tarefas",
+    "code": "crontab -l\ncrontab -e\n# exemplo dentro do editor: todo dia as 02:30, com log\n# 30 2 * * * /bin/bash <caminho>/<script.sh> >> <caminho>/<script>.log 2>&1",
+    "description": "Ver o que já está agendado e adicionar uma tarefa recorrente (backup de madrugada, limpeza, script diário) com a sintaxe do cron explicada e log da execução.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-agendar-cron",
+    "steps": "⚠️ ALTERA O SERVIDOR: tarefa agendada roda sozinha, sem você olhar. Teste o script na mão antes de agendar.\n1. `crontab -l` lista o que já existe (somente leitura) — confira para não duplicar.\n2. `crontab -e` abre o editor; campos: minuto hora dia-do-mês mês dia-da-semana comando.\n3. Use caminho absoluto do script e redirecione a saída para um log, senão o erro some.\n4. Nunca use `crontab -r` sem querer: ele apaga TODOS os agendamentos do usuário.",
+    "tags": [
+      "cron",
+      "crontab",
+      "agendar",
+      "agendamento",
+      "tarefa",
+      "todo dia",
+      "madrugada",
+      "automatico",
+      "recorrente",
+      "horario"
+    ],
+    "title": "Agendar tarefa no cron (crontab)"
+  },
+  {
+    "category": "Sistema",
+    "code": "who\nlast -n 20\nlast reboot -n 5",
+    "description": "Ver quem está conectado no servidor agora e quem entrou recentemente. Útil antes de reiniciar algo e para estranhar acesso fora de hora.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-usuarios-logins",
+    "steps": "1. `who`: sessões abertas agora.\n2. `last -n 20`: últimos logins com horário e origem.\n3. `last reboot`: quando a máquina reiniciou — cruze com o uptime se suspeitar de queda.\n4. Somente leitura.",
+    "tags": [
+      "usuario",
+      "usuarios",
+      "login",
+      "logado",
+      "quem",
+      "acesso",
+      "acessos",
+      "who",
+      "last",
+      "conectado",
+      "sessao",
+      "reboot"
+    ],
+    "title": "Quem está logado e últimos acessos (who + last)"
+  },
+  {
+    "category": "Disco e arquivos",
+    "code": "find <pasta> -type f -mmin -120 -printf '%TY-%Tm-%Td %TH:%TM %10s %p\\n' 2>/dev/null | sort -r | head -n 50",
+    "description": "Achar o que mudou nas últimas horas/dias numa pasta: log que cresceu, arquivo mexido na atualização, o que foi alterado hoje cedo. Ordenado do mais recente para o mais antigo.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-arquivos-recentes",
+    "steps": "1. Troque `<pasta>` e ajuste a janela: `-mmin -120` = últimas 2 horas; `-mtime -1` = último dia.\n2. A lista vem do mais recente para o mais antigo, com tamanho em bytes.\n3. Em pasta gigante o find demora — comece pela pasta suspeita, não pela raiz.\n4. Somente leitura: só lista, não apaga nem move nada.",
+    "tags": [
+      "arquivo",
+      "arquivos",
+      "recente",
+      "recentes",
+      "modificado",
+      "modificados",
+      "mudou",
+      "hoje",
+      "find",
+      "data",
+      "ultimas horas",
+      "alterado"
+    ],
+    "title": "Arquivos modificados recentemente (find por data)"
+  },
+  {
+    "category": "Disco e arquivos",
+    "code": "tar -czf <nome>.tar.gz <pasta>\ntar -tzf <nome>.tar.gz | head\nmkdir -p <destino> && tar -xzf <nome>.tar.gz -C <destino>\nzip -r <nome>.zip <pasta>\nunzip -l <nome>.zip | head",
+    "description": "Criar .tar.gz e .zip, listar o conteúdo antes de extrair e descompactar com segurança numa pasta destino, sem espalhar arquivo pela pasta atual.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-compactar-descompactar",
+    "steps": "1. Sempre liste antes de extrair (`tar -tzf` / `unzip -l`): você vê o que vem dentro.\n2. Extraia para uma pasta destino com `-C <destino>` para não misturar com o que já existe.\n3. ⚠️ Extrair por cima de arquivo existente sobrescreve sem perguntar — confira o destino antes.\n4. Compactar não apaga a pasta original.",
+    "tags": [
+      "compactar",
+      "descompactar",
+      "zip",
+      "tar",
+      "tar.gz",
+      "extrair",
+      "unzip",
+      "gzip",
+      "arquivo compactado",
+      "empacotar"
+    ],
+    "title": "Compactar e descompactar (tar / zip)"
+  },
+  {
+    "category": "Disco e arquivos",
+    "code": "grep -RIn --exclude-dir={.git,node_modules,logs} '<texto>' <pasta> 2>/dev/null | head -n 100",
+    "description": "Buscar uma palavra, erro, URL ou configuração dentro de todos os arquivos de uma pasta, mostrando arquivo e linha. Para achar onde algo está configurado sem abrir arquivo por arquivo.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-procurar-texto-grep-r",
+    "steps": "1. Troque `<texto>` (entre aspas) e `<pasta>`.\n2. `-I` ignora binários, `-n` mostra a linha, `--exclude-dir` pula pastas pesadas.\n3. Sem resultado? Tente sem maiúsculas: acrescente `-i`. Ou amplie a pasta.\n4. Somente leitura. Em pasta enorme demora — restrinja a pasta e use o `head`.",
+    "tags": [
+      "procurar",
+      "buscar",
+      "texto",
+      "grep",
+      "grep -r",
+      "dentro dos arquivos",
+      "onde esta",
+      "configuracao",
+      "palavra",
+      "conteudo",
+      "achar"
+    ],
+    "title": "Procurar texto dentro dos arquivos (grep -r)"
+  },
+  {
+    "category": "Sistema",
+    "code": "history | tail -n 50\nhistory | grep -i '<trecho>'",
+    "description": "Reencontrar aquele comando que você rodou ontem e não lembra: listar o histórico, buscar nele e repetir com cuidado.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-historico-comandos",
+    "steps": "1. `history` lista os comandos recentes; filtre com grep pelo trecho que você lembra.\n2. No terminal, `Ctrl+R` busca no histórico enquanto digita; ENTER executa, seta para o lado só edita.\n3. ⚠️ Repetir comando antigo pode repetir efeito colateral (restart, remoção). Leia antes de dar ENTER, principalmente com `!!` (repete o último).",
+    "tags": [
+      "historico",
+      "history",
+      "comando",
+      "comandos",
+      "ontem",
+      "lembrar",
+      "repetir",
+      "ctrl+r",
+      "busca reversa",
+      "ja rodei"
+    ],
+    "title": "Histórico de comandos (history + Ctrl+R)"
+  },
+  {
+    "category": "Processos e memória",
+    "code": "ps -fp <pid>\nkill -TERM <pid>\nsleep 5\nps -fp <pid>",
+    "description": "Encerrar um processo travado do jeito certo: confirmar o que ele é, pedir para fechar (TERM), esperar, e só usar kill -9 como último recurso, sabendo o risco.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-matar-processo-seguro",
+    "steps": "⚠️ PERIGOSO: matar processo pode derrubar serviço e perder dado não salvo. Confirme o PID e o dono antes.\n1. `ps -fp <pid>` confirma o que é o processo — confira comando e usuário.\n2. `kill -TERM` pede encerramento limpo; espere alguns segundos e confira se sumiu.\n3. Só se continuar vivo e você tiver certeza: `kill -9 <pid>` (forçado, sem chance de salvar nada).\n4. Se for serviço systemd, prefira `systemctl stop/restart` em vez de kill direto.",
+    "tags": [
+      "matar",
+      "matar processo",
+      "kill",
+      "encerrar",
+      "travado",
+      "processo",
+      "pid",
+      "parar processo",
+      "term",
+      "kill -9",
+      "nao responde"
+    ],
+    "title": "Matar processo com segurança (kill TERM antes do -9)"
+  },
+  {
+    "category": "Diagnóstico",
+    "code": "watch -n 2 'df -h <montagem>; echo; free -h'\nwatch -n 2 \"ps -o pid,%cpu,%mem,rss,cmd -p <pid>\"",
+    "description": "Repetir um comando a cada poucos segundos na tela para acompanhar disco enchendo, memória subindo ou processo consumindo, sem ficar apertando seta para cima.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-monitorar-watch",
+    "steps": "1. Troque `<montagem>` (ex.: / ou /volume) ou `<pid>` na segunda linha.\n2. Atualiza a cada 2 segundos (`-n 2`); `Ctrl+C` sai.\n3. Bom para confirmar tendência: está subindo, estável ou caindo?\n4. Somente leitura — o watch só repete a consulta.",
+    "tags": [
+      "monitorar",
+      "watch",
+      "ao vivo",
+      "acompanhar",
+      "tempo real",
+      "observar",
+      "repetir",
+      "disco enchendo",
+      "memoria subindo",
+      "acompanhamento"
+    ],
+    "title": "Monitorar ao vivo com watch (disco, memória, processo)"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nNOME=\"<seu-nome>\"\nHOJE=$(date +%F)\necho \"Ola, $NOME! Hoje e $HOJE.\"\necho \"Servidor: $(hostname)\"",
+    "description": "O primeiro script: guardar valores em variáveis, mostrar na tela com echo e usar a data atual. Base para todos os outros scripts.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-ola-variaveis",
+    "steps": "1. Salve como `ola.sh`, dê permissão com `chmod +x ola.sh` e rode `./ola.sh`.\n2. Variável se cria sem espaço (`NOME=valor`) e se usa com `$NOME`.\n3. `$(comando)` guarda a saída de um comando dentro da variável/texto.",
+    "tags": [
+      "script",
+      "basico",
+      "ola",
+      "variavel",
+      "variaveis",
+      "echo",
+      "comecar",
+      "aprender",
+      "exemplo",
+      "primeiro script",
+      "bash",
+      "do zero",
+      "zero"
+    ],
+    "title": "Script básico: olá, variáveis e echo"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nif [ -f \"<arquivo>\" ]; then\n  echo \"Arquivo existe.\"\nelse\n  echo \"Arquivo NAO existe.\"\nfi\n\nif systemctl is-active --quiet <servico>; then\n  echo \"Servico no ar.\"\nelse\n  echo \"Servico PARADO.\"\nfi",
+    "description": "Tomar decisão no script: se o arquivo existe, se o serviço está ativo, se o disco passou do limite — e agir diferente em cada caso.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-if-else",
+    "steps": "1. `[ -f arquivo ]` testa se é arquivo; `-d` pasta, `-z` texto vazio, `-eq` número igual.\n2. Repare nos espaços dentro dos colchetes: `[ -f x ]`, não `[-f x]`.\n3. Troque `<arquivo>` e `<servico>` e rode. Somente leitura neste exemplo.",
+    "tags": [
+      "script",
+      "basico",
+      "if",
+      "else",
+      "decisao",
+      "condicao",
+      "se",
+      "testar",
+      "existe",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: if / else (decisão)"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nfor arquivo in <pasta>/*.log; do\n  echo \"Arquivo: $arquivo\"\ndone\n\ncontador=1\nwhile [ \"$contador\" -le 3 ]; do\n  echo \"Tentativa $contador\"\n  contador=$((contador + 1))\ndone",
+    "description": "Repetir uma ação para vários itens: percorrer arquivos de uma pasta, uma lista de servidores ou contar até N, sem copiar e colar o comando.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-loop-for-while",
+    "steps": "1. `for` percorre uma lista (arquivos, nomes, números).\n2. `while` repete enquanto a condição for verdade — garanta que algo muda dentro, senão vira loop infinito (Ctrl+C sai).\n3. Comece só com `echo` dentro do loop; depois troque pela ação de verdade.",
+    "tags": [
+      "script",
+      "basico",
+      "loop",
+      "for",
+      "while",
+      "repetir",
+      "repeticao",
+      "lista",
+      "percorrer",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: loop for e while (repetir)"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nmostrar_status() {\n  local servico=\"$1\"\n  if systemctl is-active --quiet \"$servico\"; then\n    echo \"$servico: no ar\"\n  else\n    echo \"$servico: PARADO\"\n  fi\n}\n\nmostrar_status <servico-1>\nmostrar_status <servico-2>",
+    "description": "Agrupar um trecho que se repete numa função com nome, receber parâmetro e chamar quantas vezes precisar, deixando o script legível.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-funcao",
+    "steps": "1. Defina a função antes de usar; dentro dela, `$1` é o primeiro parâmetro recebido.\n2. `local` mantém a variável só dentro da função.\n3. Troque os serviços e rode. Somente leitura neste exemplo.",
+    "tags": [
+      "script",
+      "basico",
+      "funcao",
+      "reutilizar",
+      "organizar",
+      "parametro",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: função reutilizável"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nif [ $# -lt 2 ]; then\n  echo \"Uso: $0 <origem> <destino>\"\n  exit 1\nfi\nORIGEM=\"$1\"\nDESTINO=\"$2\"\necho \"Origem: $ORIGEM\"\necho \"Destino: $DESTINO\"",
+    "description": "Receber valores na linha de comando (./script.sh pasta destino), validar se vieram e mostrar ajuda quando faltar argumento, em vez de quebrar no meio.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-argumentos",
+    "steps": "1. `$0` é o nome do script, `$1`/`$2` os argumentos, `$#` quantos vieram.\n2. Rode `./script.sh` sem nada para ver a ajuda; depois com os dois valores.\n3. Validar no começo evita o script fazer besteira com caminho vazio.",
+    "tags": [
+      "script",
+      "basico",
+      "argumento",
+      "argumentos",
+      "parametro",
+      "$1",
+      "uso",
+      "validacao",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: argumentos $1, $2 e validação"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\necho \"1) Disco\"\necho \"2) Memoria\"\necho \"3) Sair\"\nread -rp \"Escolha: \" opcao\ncase \"$opcao\" in\n  1) df -h ;;\n  2) free -h ;;\n  3) echo \"Tchau!\" ;;\n  *) echo \"Opcao invalida.\" ;;\nesac",
+    "description": "Menu numerado no terminal para escolher uma ação (ver disco, ver memória, sair) sem decorar comando — ótimo para script de uso diário da equipe.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-menu-interativo",
+    "steps": "1. `read -rp` mostra a pergunta e guarda a resposta na variável.\n2. `case` compara a resposta com cada opção; `*)` é o 'qualquer outra coisa'.\n3. Troque as ações pelas suas, mantendo as perigosas com confirmação antes.",
+    "tags": [
+      "script",
+      "basico",
+      "menu",
+      "interativo",
+      "escolha",
+      "case",
+      "select",
+      "read",
+      "opcao",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: menu interativo (select/case)"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nwhile IFS= read -r linha; do\n  [ -z \"$linha\" ] && continue\n  case \"$linha\" in '#'*) continue ;; esac\n  echo \"Processando: $linha\"\ndone < \"<lista.txt>\"",
+    "description": "Ler uma lista (servidores, usuários, pastas) de um arquivo texto e processar uma linha por vez, pulando linha vazia e comentário.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-ler-arquivo-linhas",
+    "steps": "1. Crie `<lista.txt>` com um item por linha e troque o nome no script.\n2. `IFS=` e `-r` preservam espaços e barras da linha.\n3. Comece com `echo`; só depois troque pela ação real em cada linha.",
+    "tags": [
+      "script",
+      "basico",
+      "ler arquivo",
+      "linha a linha",
+      "lista",
+      "while read",
+      "processar",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: ler arquivo linha a linha"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nset -euo pipefail\ntrap 'echo \"ERRO na linha $LINENO (codigo $?)\" >&2' ERR\necho \"Comecando...\"\nls <pasta-que-existe>\necho \"Terminou bem.\"",
+    "description": "Fazer o script parar no primeiro erro em vez de continuar fazendo besteira: set -e, variável não definida vira erro, erro no meio do pipe conta, e trap mostra onde quebrou.",
+    "favorite": true,
+    "language": "bash",
+    "seedId": "v2-script-set-e-erro",
+    "steps": "1. Coloque `set -euo pipefail` logo após o `#!/bin/bash` nos seus scripts.\n2. Teste trocando a pasta por uma que não existe: o script para e mostra a linha do erro.\n3. ⚠️ Em script interativo ou com comando que pode 'falhar sem problema', trate esse comando com `|| true` pontual.",
+    "tags": [
+      "script",
+      "basico",
+      "erro",
+      "tratar erro",
+      "set -e",
+      "pipefail",
+      "trap",
+      "parar no erro",
+      "seguro",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: tratar erro (set -euo pipefail)"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nLOG=\"<script>.log\"\nlog() {\n  echo \"[$(date '+%F %T')] $*\" | tee -a \"$LOG\"\n}\nlog \"Inicio da execucao\"\nlog \"Fazendo a tarefa...\"\nlog \"Fim, tudo certo.\"",
+    "description": "Registrar o que o script fez, com data/hora em cada linha, na tela e num arquivo de log ao mesmo tempo — para saber depois o que aconteceu e quando.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-log-com-data",
+    "steps": "1. A função `log` carimba data/hora e grava na tela + arquivo (`tee -a` anexa, não apaga).\n2. Troque `<script>.log` pelo nome desejado.\n3. Cuidado para o log não crescer para sempre em tarefa agendada: rode com rotação ou limpe periodicamente.",
+    "tags": [
+      "script",
+      "basico",
+      "log",
+      "data",
+      "hora",
+      "registrar",
+      "tee",
+      "historico do script",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: log com data e hora"
+  },
+  {
+    "category": "Scripts básicos",
+    "code": "#!/bin/bash\nset -euo pipefail\nORIGEM=\"<pasta>\"\nDESTINO=\"<pasta-de-backups>\"\nmkdir -p \"$DESTINO\"\nARQUIVO=\"$DESTINO/backup-$(basename \"$ORIGEM\")-$(date +%F-%H%M).tar.gz\"\ntar -czf \"$ARQUIVO\" \"$ORIGEM\"\nls -lh \"$ARQUIVO\"\necho \"[$(date '+%F %T')] Backup criado: $ARQUIVO\"",
+    "description": "Script completo e pequeno de backup: valida a pasta, gera .tar.gz com data/hora, confere o tamanho e registra log. Modelo para adaptar e agendar no cron.",
+    "favorite": false,
+    "language": "bash",
+    "seedId": "v2-script-backup-pasta-data",
+    "steps": "1. Troque `<pasta>` e `<pasta-de-backups>` e teste na mão antes de agendar.\n2. Confira o tamanho do arquivo gerado e liste o conteúdo com `tar -tzf`.\n3. Para rodar sozinho todo dia, combine com o item de agendar no cron do cofre.\n4. Não apaga a origem; só cria o arquivo de backup.",
+    "tags": [
+      "script",
+      "basico",
+      "backup",
+      "backup com data",
+      "pasta",
+      "tar",
+      "copia",
+      "automatizar",
+      "modelo",
+      "aprender",
+      "bash"
+    ],
+    "title": "Script básico: backup de pasta com data"
+  }
+];
+/*__MIGRATE_START__ (função pura, testável fora do navegador) */
+function migrateSeed(data, makeItemFn){
+  if(!data || !Array.isArray(data.items)) return { added:0, changed:false };
+  if(!Array.isArray(data.seededIds)) data.seededIds = [];
+  const seeded = {}, presentSeed = {}, presentTitle = {};
+  data.seededIds.forEach(function(id){ seeded[id] = true; });
+  data.items.forEach(function(it){
+    if(it && it.seedId) presentSeed[it.seedId] = true;
+    if(it && it.title) presentTitle[norm(it.title)] = true;
+  });
+  let added = 0, changed = false;
+  SEED_V2_ITEMS.forEach(function(seed){
+    if(seeded[seed.seedId]) return; /* já semeado antes: nunca ressuscita */
+    changed = true;
+    if(!presentSeed[seed.seedId] && !presentTitle[norm(seed.title)]){
+      const item = makeItemFn ? makeItemFn(seed) : {
+        id:'seed-' + seed.seedId, seedId:seed.seedId, title:seed.title || '',
+        description:seed.description || '', code:seed.code || '',
+        language:seed.language || 'bash', category:seed.category || 'Outros',
+        tags:(seed.tags || []).slice(), steps:seed.steps || '',
+        favorite:!!seed.favorite, createdAt:Date.now(), updatedAt:Date.now(),
+        deletedAt:null, versions:[] };
+      if(!item.seedId) item.seedId = seed.seedId;
+      data.items.push(item);
+      presentSeed[seed.seedId] = true;
+      presentTitle[norm(seed.title)] = true;
+      added++;
+    }
+    /* registra mesmo se já existia (por seedId ou título): não duplica */
+    data.seededIds.push(seed.seedId);
+    seeded[seed.seedId] = true;
+  });
+  return { added:added, changed:changed };
+}
+/*__MIGRATE_END__ */
+
 
 /*__PURE_START__ (funções puras, testáveis fora do navegador) */
 function esc(s){
@@ -1095,6 +3513,7 @@ function toast(msg, isErr){
   t.textContent = msg;
   t.classList.toggle('err', !!isErr);
   t.classList.add('show');
+  if(window.VaultAnim) VaultAnim.pulsarToast();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
 }
@@ -1129,9 +3548,9 @@ async function clearSession(){ try{ await DB.del('session'); }catch(e){} }
 function makeItem(seed){
   const now = Date.now();
   return {
-    id:uid(), title:seed.title || '', description:seed.description || '',
+    id:uid(), seedId:seed.seedId || null, title:seed.title || '', description:seed.description || '',
     code:seed.code || '', language:seed.language || 'bash',
-    category:seed.category || 'Outros', tags:seed.tags || [],
+    category:seed.category || 'Outros', tags:(seed.tags || []).slice(),
     steps:seed.steps || '', favorite:!!seed.favorite,
     createdAt:now, updatedAt:now, deletedAt:null, versions:[]
   };
@@ -1144,12 +3563,29 @@ function showView(name){
   window.scrollTo(0,0);
   if(window.VaultSmoke) VaultSmoke.setIntensity(name==='auth'?1:0.6);
 }
+let seedToastCount = 0; /* itens novos da migração p/ avisar ao entrar */
 function enterApp(){
   showView('app');
   renderAll();
+  const fab = $('#assistant-fab'); if(fab) fab.hidden = false;
+  if(window.VaultAnim){
+    VaultAnim.aoDesbloquear({
+      comandos: vaultData.items
+        .filter(function(i){ return !i.deletedAt && i.code && norm(i.category) !== 'seguranca'; })
+        .sort(function(a,b){ return (b.favorite?1:0) - (a.favorite?1:0); })
+        .slice(0, 8),
+      intensidadeFumaca: window.innerWidth < 640 ? 0.65 : 0.85
+    });
+  }
+  if(seedToastCount > 0){
+    toast('Entraram ' + seedToastCount + ' scripts novos no seu cofre (acervo v2).');
+    seedToastCount = 0;
+  }
 }
 async function lock(silent){
   vaultKey = null; vaultData = null; vaultKdf = null; detailId = null; editingId = null;
+  if(window.VaultAnim) VaultAnim.aoBloquear();
+  resetAssistant();
   await clearSession();
   $('#login-pass').value = '';
   showAuthForm('login');
@@ -1174,7 +3610,9 @@ async function handleSetup(ev){
     const salt = crypto.getRandomValues(new Uint8Array(16));
     vaultKdf = { name:'PBKDF2', hash:'SHA-256', iterations:KDF_ITERATIONS, salt:b64encode(salt) };
     vaultKey = await deriveKey(pass, salt, KDF_ITERATIONS);
-    vaultData = { v:1, createdAt:Date.now(), items:SEED_ITEMS.map(makeItem) };
+    vaultData = { v:1, createdAt:Date.now(),
+      items:SEED_ITEMS.concat(SEED_V2_ITEMS).map(makeItem),
+      seededIds:SEED_V2_ITEMS.map(function(s){ return s.seedId; }) };
     await persist();
     if($('#setup-remember').checked) await saveSession();
     $('#setup-pass').value = ''; $('#setup-pass2').value = '';
@@ -1198,6 +3636,9 @@ async function handleLogin(ev){
     try{ data = await decryptJSON(key, rec); }
     catch(e){ showError('#login-error','Senha incorreta. O cofre continua fechado.'); return; }
     vaultKey = key; vaultKdf = rec.kdf; vaultData = normalizeData(data);
+    const mig = migrateSeed(vaultData, makeItem);
+    if(mig.changed){ try{ await persist(); }catch(e){} }
+    if(mig.added) seedToastCount = mig.added;
     if($('#login-remember').checked){
       const ok = await saveSession();
       if(!ok) toast('Entrei, mas este navegador não deixou lembrar a sessão.', true);
@@ -1209,12 +3650,19 @@ async function handleLogin(ev){
   }finally{ setBusy(btn, false); }
 }
 function normalizeData(data){
-  if(!data || !Array.isArray(data.items)) return { v:1, createdAt:Date.now(), items:[] };
+  if(!data || !Array.isArray(data.items))
+    return { v:1, createdAt:Date.now(), items:[], seededIds:[] };
   data.items = data.items.map(function(it){
-    return Object.assign({ description:'', code:'', language:'bash', category:'Outros',
-      tags:[], steps:'', favorite:false, deletedAt:null, versions:[],
-      createdAt:Date.now(), updatedAt:Date.now() }, it);
+    return Object.assign({ seedId:null, description:'', code:'', language:'bash',
+      category:'Outros', tags:[], steps:'', favorite:false, deletedAt:null,
+      versions:[], createdAt:Date.now(), updatedAt:Date.now() }, it);
   });
+  const seenSeed = {};
+  data.seededIds = (Array.isArray(data.seededIds) ? data.seededIds : [])
+    .filter(function(id){
+      if(typeof id !== 'string' || seenSeed[id]) return false;
+      seenSeed[id] = true; return true;
+    });
   return data;
 }
 async function tryResumeSession(rec){
@@ -1223,6 +3671,9 @@ async function tryResumeSession(rec){
     if(!sess || !sess.key || !(sess.expiresAt > Date.now())){ await clearSession(); return false; }
     const data = await decryptJSON(sess.key, rec);
     vaultKey = sess.key; vaultKdf = rec.kdf; vaultData = normalizeData(data);
+    const mig = migrateSeed(vaultData, makeItem);
+    if(mig.changed){ try{ await persist(); }catch(e){} }
+    if(mig.added) seedToastCount = mig.added;
     return true;
   }catch(e){ await clearSession(); return false; }
 }
@@ -1251,6 +3702,7 @@ function renderStats(){
     ? 'Nenhum script ainda — crie o primeiro em segundos.'
     : 'Você tem ' + st.total + (st.total === 1 ? ' script guardado' : ' scripts guardados') +
       ' em ' + Object.keys(st.categories).length + ' categorias.';
+  if(window.VaultAnim){ VaultAnim.animarCascata(box); VaultAnim.animarContadores(); }
 }
 function chipButton(label, count, on, onClick){
   const b = el('button','chip' + (on ? ' on' : ''));
@@ -1298,6 +3750,10 @@ function renderChips(){
   $('#chip-fav').setAttribute('aria-pressed', filters.onlyFav ? 'true' : 'false');
   $('#chip-trash').classList.toggle('on', filters.trash);
   $('#chip-trash').setAttribute('aria-pressed', filters.trash ? 'true' : 'false');
+  if(window.VaultAnim){
+    VaultAnim.animarCascata(catBox);
+    VaultAnim.animarCascata(tagBox);
+  }
 }
 function iconBtn(symbol, label, onClick, cls){
   const b = el('button','icon-btn' + (cls ? ' ' + cls : ''), symbol);
@@ -1305,21 +3761,65 @@ function iconBtn(symbol, label, onClick, cls){
   b.addEventListener('click', onClick);
   return b;
 }
+let searchHits = {}; /* id -> termos p/ destacar (busca por descrição) */
+function rankedItems(){
+  searchHits = {};
+  const q = (filters.query || '').trim();
+  if(!q || !window.VaultOpsBusca) return filterItems(vaultData.items, filters);
+  const base = vaultData.items.filter(function(it){
+    if(filters.trash ? !it.deletedAt : it.deletedAt) return false;
+    if(filters.onlyFav && !it.favorite) return false;
+    if(filters.category && norm(it.category) !== norm(filters.category)) return false;
+    if(filters.tag && !(it.tags || []).some(function(t){ return norm(t) === norm(filters.tag); })) return false;
+    return true;
+  });
+  const byId = {};
+  base.forEach(function(it){ byId[it.id] = it; });
+  /* buscarItens ignora lixeira: na lixeira, busca em cópias e volta ao original */
+  const pool = filters.trash
+    ? base.map(function(it){ return Object.assign({}, it, { deletedAt:null }); })
+    : base;
+  const out = [], seen = {};
+  VaultOpsBusca.buscarItens(pool, q).forEach(function(r){
+    const it = byId[r.itemId];
+    if(it && !seen[it.id]){
+      seen[it.id] = true;
+      searchHits[it.id] = r.termosDestaque || [];
+      out.push(it);
+    }
+  });
+  /* se a intenção não achou nada, cai para a busca clássica (trecho exato) */
+  if(out.length) return out;
+  filterItems(vaultData.items, filters).forEach(function(it){
+    if(!seen[it.id]){
+      seen[it.id] = true;
+      searchHits[it.id] = norm(q).split(/\s+/).filter(Boolean);
+      out.push(it);
+    }
+  });
+  return out;
+}
 function renderGrid(){
   const grid = $('#grid'), emptySlot = $('#empty-slot');
   grid.textContent = ''; emptySlot.textContent = '';
-  const items = filterItems(vaultData.items, filters);
+  const items = rankedItems();
   const meta = $('#results-meta');
   if(filters.trash){
     meta.textContent = items.length
       ? items.length + (items.length === 1 ? ' item na lixeira' : ' itens na lixeira')
       : '';
+  } else if(filters.query.trim()){
+    meta.textContent = items.length
+      ? items.length + (items.length === 1 ? ' script' : ' scripts') +
+        ' por relevância para “' + filters.query.trim() + '”'
+      : '';
   } else {
     meta.textContent = items.length
       ? 'Mostrando ' + items.length + (items.length === 1 ? ' script' : ' scripts') +
-        (filters.query || filters.category || filters.tag || filters.onlyFav ? ' com os filtros atuais' : '')
+        (filters.category || filters.tag || filters.onlyFav ? ' com os filtros atuais' : '')
       : '';
   }
+  updateQuickChips();
   if(!items.length){
     emptySlot.appendChild(emptyState());
     return;
@@ -1327,6 +3827,40 @@ function renderGrid(){
   items.forEach(function(item, idx){
     grid.appendChild(cardFor(item, idx));
   });
+  if(window.VaultAnim) VaultAnim.animarCascata(grid);
+}
+/* Destaque seguro: monta nós de texto + <mark>, nunca innerHTML com dado. */
+function appendHighlighted(parent, text, terms){
+  const clean = (terms || []).map(function(t){ return norm(t); })
+    .filter(function(t){ return t.length >= 2; });
+  if(!clean.length){ parent.appendChild(document.createTextNode(text)); return; }
+  let normText = '';
+  const indexMap = [];
+  for(let i = 0; i < text.length; i++){
+    const n = norm(text[i]);
+    for(let j = 0; j < n.length; j++){ normText += n[j]; indexMap.push(i); }
+  }
+  const ranges = [];
+  clean.forEach(function(term){
+    let pos = 0;
+    while(true){
+      const found = normText.indexOf(term, pos);
+      if(found === -1) break;
+      ranges.push([indexMap[found], indexMap[found + term.length - 1] + 1]);
+      pos = found + term.length;
+    }
+  });
+  if(!ranges.length){ parent.appendChild(document.createTextNode(text)); return; }
+  ranges.sort(function(a,b){ return a[0] - b[0] || b[1] - a[1]; });
+  let cursor = 0;
+  ranges.forEach(function(r){
+    if(r[0] < cursor) return;
+    if(r[0] > cursor) parent.appendChild(document.createTextNode(text.slice(cursor, r[0])));
+    const mark = el('mark','va-hit', text.slice(r[0], r[1]));
+    parent.appendChild(mark);
+    cursor = r[1];
+  });
+  if(cursor < text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
 }
 function emptyState(){
   const d = el('div','empty');
@@ -1355,9 +3889,11 @@ function emptyState(){
 }
 function cardFor(item, idx){
   const card = el('article','card');
-  card.style.animationDelay = Math.min(idx, 11) * 45 + 'ms';
+  card.style.setProperty('--i', String(idx));
   const top = el('div','card-top');
-  top.appendChild(el('h3', null, item.title));
+  const titleEl = el('h3');
+  appendHighlighted(titleEl, item.title, searchHits[item.id]);
+  top.appendChild(titleEl);
   if(!item.deletedAt){
     const star = iconBtn(item.favorite ? '★' : '☆',
       item.favorite ? 'Desfavoritar' : 'Favoritar',
@@ -1378,7 +3914,11 @@ function cardFor(item, idx){
     badges.appendChild(tb);
   });
   card.appendChild(badges);
-  if(item.description) card.appendChild(el('p','desc', item.description));
+  if(item.description){
+    const descEl = el('p','desc');
+    appendHighlighted(descEl, item.description, searchHits[item.id]);
+    card.appendChild(descEl);
+  }
   if(item.code) card.appendChild(el('div','code-preview', item.code));
   card.appendChild(el('div','card-meta',
     (item.deletedAt ? 'Excluído em ' + fmtDate(item.deletedAt) + ' · ' : '') +
@@ -1452,7 +3992,7 @@ async function duplicateItem(id){
   const it = findItem(id); if(!it) return;
   const copy = JSON.parse(JSON.stringify(it));
   copy.id = uid(); copy.title = it.title + ' (cópia)';
-  copy.favorite = false; copy.deletedAt = null; copy.versions = [];
+  copy.favorite = false; copy.deletedAt = null; copy.versions = []; copy.seedId = null;
   copy.createdAt = Date.now(); copy.updatedAt = Date.now();
   vaultData.items.unshift(copy);
   if(await persistOrToast()) toast('Duplicado: ' + copy.title);
@@ -1517,13 +4057,13 @@ function fillCategoryList(){
   Array.from(cats).sort(function(a,b){ return a.localeCompare(b,'pt-BR'); })
     .forEach(function(c){ const o = el('option'); o.value = c; dl.appendChild(o); });
 }
-function openEditor(id){
+function openEditor(id, prefill){
   editingId = id;
   fillCategoryList();
   showError('#editor-error','');
-  const it = id ? findItem(id) : null;
-  $('#editor-title').textContent = it ? 'Editar script' : 'Novo script';
-  $('#editor-save').textContent = it ? 'Salvar alterações' : 'Salvar no cofre';
+  const it = id ? findItem(id) : (prefill || null);
+  $('#editor-title').textContent = id ? 'Editar script' : 'Novo script';
+  $('#editor-save').textContent = id ? 'Salvar alterações' : 'Salvar no cofre';
   $('#ed-title').value = it ? it.title : '';
   $('#ed-desc').value = it ? it.description : '';
   $('#ed-code').value = it ? it.code : '';
@@ -1693,13 +4233,204 @@ async function importBackupFile(file){
     vaultKey = null; vaultData = null; vaultKdf = null;
     closeDialog('#dlg-help');
     showAuthForm('login'); showView('auth');
-    toast('Backup importado. Desbloqueie com a senha dele.');
+    toast('Backup importado. Desbloqueie com a senha dele.'); /* migrateSeed roda no login */
     setTimeout(function(){ $('#login-pass').focus(); }, 60);
   }catch(e){ toast('Não consegui importar o backup.', true); }
 }
 </script>
 <script>
 'use strict';
+
+/* ================= v2: busca rápida, sugestões e assistente ================= */
+function applySearchQuery(q){
+  filters.query = q;
+  $('#search').value = q;
+  hideSuggestions();
+  renderGrid();
+}
+function renderQuickChips(){
+  const box = $('#quick-search');
+  if(!box || !window.VaultOpsBusca) return;
+  box.textContent = '';
+  box.appendChild(el('span','row-lbl','Achar rápido'));
+  VaultOpsBusca.chipsRapidos.forEach(function(chip, i){
+    const b = el('button','va-quick-chip');
+    b.type = 'button';
+    b.dataset.query = chip.consulta;
+    b.style.setProperty('--i', String(i));
+    const ico = el('span','va-q-ico','>_');
+    b.appendChild(ico);
+    b.appendChild(document.createTextNode(chip.rotulo));
+    b.addEventListener('click', function(){
+      applySearchQuery(norm(filters.query) === norm(chip.consulta) ? '' : chip.consulta);
+    });
+    box.appendChild(b);
+  });
+}
+function updateQuickChips(){
+  $$('#quick-search .va-quick-chip').forEach(function(b){
+    b.classList.toggle('on', !!filters.query && norm(filters.query) === norm(b.dataset.query));
+  });
+}
+function hideSuggestions(){
+  const box = $('#search-suggest');
+  if(box){ box.hidden = true; box.textContent = ''; }
+}
+function showSuggestions(partial){
+  const box = $('#search-suggest');
+  if(!box || !window.VaultOpsBusca || !vaultData) return;
+  const q = (partial || '').trim();
+  if(q.length < 2){ hideSuggestions(); return; }
+  const pool = vaultData.items.filter(function(i){ return !i.deletedAt; });
+  const sugs = VaultOpsBusca.sugerir(pool, q, { limite:6 })
+    .filter(function(s){ return norm(s.consulta) !== norm(q); });
+  if(!sugs.length){ hideSuggestions(); return; }
+  box.textContent = '';
+  const tipos = { chip:'rápida', titulo:'script', tag:'tag' };
+  sugs.forEach(function(s){
+    const b = el('button','va-suggest-opt');
+    b.type = 'button';
+    b.appendChild(el('span','va-sug-tipo', tipos[s.tipo] || s.tipo));
+    b.appendChild(document.createTextNode(s.texto));
+    b.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+    b.addEventListener('click', function(){ applySearchQuery(s.consulta); });
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+
+/* Assistente local: regras + intenção + ranking sobre o próprio cofre.
+   Não é LLM, não usa rede — ver texto honesto no painel. */
+const ASSISTANT_QUESTIONS = [
+  'Servidor lento, cliente reclamou',
+  'Preciso ver o erro de hoje cedo',
+  'Disco cheio, o que eu olho primeiro?',
+  'Certificado vencendo, como confiro?'
+];
+function assistantWelcome(){
+  const body = $('#assistant-body');
+  if(!body) return;
+  body.textContent = '';
+  body.appendChild(el('div','va-msg va-msg-bot',
+    'Descreve o problema que eu indico os scripts do seu cofre, na ordem de usar — ' +
+    'começando pelos que só olham, sem alterar o servidor.'));
+}
+function resetAssistant(){
+  const fab = $('#assistant-fab'), panel = $('#assistant-panel');
+  if(fab){ fab.hidden = true; fab.classList.remove('is-open','is-thinking');
+    fab.setAttribute('aria-expanded','false'); }
+  if(panel){ panel.hidden = true; panel.classList.remove('va-open'); }
+  const input = $('#assistant-input'); if(input) input.value = '';
+  assistantWelcome();
+}
+function toggleAssistant(open){
+  const fab = $('#assistant-fab'), panel = $('#assistant-panel');
+  const show = typeof open === 'boolean' ? open : panel.hidden;
+  panel.hidden = !show;
+  panel.classList.toggle('va-open', show);
+  fab.classList.toggle('is-open', show);
+  fab.setAttribute('aria-expanded', show ? 'true' : 'false');
+  if(show) setTimeout(function(){ $('#assistant-input').focus(); }, 60);
+}
+function renderAssistantQuick(){
+  const box = $('#assistant-quick');
+  if(!box) return;
+  box.textContent = '';
+  ASSISTANT_QUESTIONS.forEach(function(q){
+    const b = el('button','va-quick-chip', q);
+    b.type = 'button';
+    b.addEventListener('click', function(){ askAssistant(q); });
+    box.appendChild(b);
+  });
+}
+const SEG_LABEL = { 'somente-leitura':'somente leitura', 'altera':'altera o servidor',
+  'perigoso':'perigoso' };
+function askAssistant(question){
+  const q = (question || '').trim();
+  if(!q || !vaultData || !window.VaultOpsBusca) return;
+  const body = $('#assistant-body'), fab = $('#assistant-fab');
+  body.appendChild(el('div','va-msg va-msg-user', q));
+  const typing = el('div','va-msg va-msg-bot');
+  const dots = el('span','va-typing');
+  dots.appendChild(el('i')); dots.appendChild(el('i')); dots.appendChild(el('i'));
+  typing.appendChild(dots);
+  body.appendChild(typing);
+  body.scrollTop = body.scrollHeight;
+  fab.classList.add('is-thinking');
+  const pool = vaultData.items.filter(function(i){ return !i.deletedAt; });
+  const answer = VaultOpsBusca.assistente(q, pool, { limite:5 });
+  const delay = (window.VaultAnim && VaultAnim.reduzMovimento()) ? 60 : 420;
+  setTimeout(function(){
+    fab.classList.remove('is-thinking');
+    typing.remove();
+    body.appendChild(el('div','va-msg va-msg-bot', answer.texto));
+    (answer.indicacoes || []).forEach(function(ind, i){
+      const card = el('div','va-suggest');
+      card.style.setProperty('--i', String(i));
+      const h = el('h3', null, ind.titulo);
+      const seg = el('span','va-seg ' + ind.seguranca, SEG_LABEL[ind.seguranca] || ind.seguranca);
+      h.appendChild(seg);
+      card.appendChild(h);
+      card.appendChild(el('p', null, ind.porque));
+      (ind.avisos || []).forEach(function(a){
+        card.appendChild(el('div','va-warn', '⚠ ' + a));
+      });
+      const actions = el('div','va-suggest-actions');
+      const item = findItem(ind.itemId);
+      const open = el('button','btn btn-sm btn-primary','Abrir'); open.type = 'button';
+      open.addEventListener('click', function(){ if(item) openDetail(item.id); });
+      const copy = el('button','btn btn-sm','Copiar'); copy.type = 'button';
+      copy.addEventListener('click', function(){ if(item) copyCode(item, copy); });
+      actions.appendChild(open); actions.appendChild(copy);
+      card.appendChild(actions);
+      body.appendChild(card);
+    });
+    if(answer.ordemSugerida && answer.ordemSugerida.length > 1){
+      const wrap = el('div','va-msg va-msg-bot');
+      wrap.appendChild(el('strong', null, 'Ordem sugerida:'));
+      const ol = el('ol','va-ordem');
+      answer.ordemSugerida.forEach(function(step){
+        const li = el('li');
+        li.appendChild(el('strong', null, step.titulo));
+        li.appendChild(document.createTextNode(' — ' + step.motivo));
+        ol.appendChild(li);
+      });
+      wrap.appendChild(ol);
+      body.appendChild(wrap);
+    }
+    (answer.avisos || []).forEach(function(a){
+      body.appendChild(el('div','va-warn', '⚠ ' + a));
+    });
+    if(answer.sugestaoCriarScript){
+      const wrap = el('div','va-msg va-msg-bot');
+      wrap.appendChild(document.createTextNode(answer.sugestaoCriarScript.motivo + ' '));
+      const create = el('button','btn btn-sm btn-primary','＋ Criar script a partir disso');
+      create.type = 'button';
+      const modelo = answer.sugestaoCriarScript.modelo;
+      create.addEventListener('click', function(){ openEditor(null, modelo); });
+      wrap.appendChild(create);
+      body.appendChild(wrap);
+    }
+    if(answer.perguntaRefinamento){
+      body.appendChild(el('div','va-msg va-msg-bot', answer.perguntaRefinamento));
+    }
+    body.scrollTop = body.scrollHeight;
+  }, delay);
+}
+function wireAssistant(){
+  $('#assistant-fab').addEventListener('click', function(){ toggleAssistant(); });
+  $('#assistant-close').addEventListener('click', function(){ toggleAssistant(false); });
+  $('#assistant-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    const input = $('#assistant-input');
+    const q = input.value;
+    input.value = '';
+    askAssistant(q);
+  });
+  renderAssistantQuick();
+  assistantWelcome();
+}
+
 /* ================= fiação da interface ================= */
 function wireUI(){
   $('#form-setup').addEventListener('submit', handleSetup);
@@ -1752,12 +4483,28 @@ function wireUI(){
   });
   let searchTimer = null;
   $('#search').addEventListener('input', function(ev){
+    showSuggestions(ev.target.value);
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function(){
       filters.query = ev.target.value.trim();
       renderGrid();
     }, 120);
   });
+  $('#search').addEventListener('blur', function(){
+    setTimeout(hideSuggestions, 150);
+  });
+  $('#search').addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape') hideSuggestions();
+    if(ev.key === 'Enter'){
+      ev.preventDefault();
+      clearTimeout(searchTimer);
+      filters.query = ev.target.value.trim();
+      hideSuggestions();
+      renderGrid();
+    }
+  });
+  renderQuickChips();
+  wireAssistant();
   $('#sort').addEventListener('change', function(ev){
     filters.sort = ev.target.value; renderGrid();
   });

@@ -16,9 +16,22 @@ futurista, fumaça animada no site inteiro e feito para colar e salvar em segund
   linguagem, categoria, tags e passo a passo. Buscar, filtrar, favoritar,
   copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
   versões incluídos. Os contadores mostram o que você já tem guardado.
-- **Já vem com** os scripts conhecidos: pacote automacoes-totvs (download +
-  os 3 scripts), diag-servidor.sh e comandos Linux do dia a dia — edite ou
-  apague como quiser. Nenhum dado de cliente no seed.
+- **Já vem com 45 scripts**: pacote automacoes-totvs (download + os 3
+  scripts), diag-servidor.sh, comandos Linux do dia a dia (log, disco,
+  Java pesado, porta ocupada, certificado, backup…) e scripts básicos
+  (variáveis, if/else, loops, função, menu) — edite ou apague como quiser.
+  Nenhum dado de cliente no seed. Cofre já criado recebe os scripts novos
+  uma única vez ao desbloquear, sem duplicar e sem ressuscitar excluídos.
+- **Busca por descrição:** escreva do seu jeito ("ver log", "disco cheio",
+  "java pesado") e o script certo sobe no topo, com chips de busca rápida
+  e sugestões enquanto digita.
+- **Assistente local:** orbe no canto — pergunte "qual script me ajudaria?"
+  descrevendo o problema e ele indica scripts do próprio cofre, na ordem
+  de usar. É inteligência local (regras + sinônimos + ranking), offline,
+  nada sai do aparelho; não é um LLM na nuvem.
+- **Cofre vivo:** após o login, fumaça mais presente, terminal digitando
+  comandos do acervo, cards em cascata e contadores animados (respeita
+  movimento reduzido e celular).
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
 
