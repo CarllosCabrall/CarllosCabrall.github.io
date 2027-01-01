@@ -1,7 +1,8 @@
 # VaultOps — Cofre de Scripts
 
 Cofre pessoal de scripts, comandos e passo a passos do Carlos, com cara de DevOps:
-futurista, fumaça animada no site inteiro e feito para colar e salvar em segundos.
+futurista, fundo Matrix animado com fumaça e rastro luminoso onde o cursor
+passa, feito para colar e salvar em segundos.
 
 **Usar:** https://carlloscabrall.github.io/vault-ops/
 
@@ -16,14 +17,23 @@ futurista, fumaça animada no site inteiro e feito para colar e salvar em segund
   linguagem, categoria, tags e passo a passo. Buscar, filtrar, favoritar,
   copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
   versões incluídos. Os contadores mostram o que você já tem guardado.
-- **Já vem com 98 scripts**: pacote automacoes-totvs (download + os 3
+- **Duas abas:** **⚙ Automações** (fluxos inteiros e checklists de
+  procedimento) e **>_ Comandos do dia a dia** (avulsos, etapas separadas e
+  básicos), com contador em cada uma (`Alt+1`/`Alt+2` trocam). A busca acha
+  nas duas e cada resultado mostra o selo da aba; ao criar/editar, o seletor
+  "Onde guardar?" decide onde o item mora.
+- **Já vem com 99 scripts** (36 automações + 63 comandos): pacote automacoes-totvs (download + os 3
   scripts), diag-servidor.sh, comandos Linux do dia a dia (log, disco,
   Java pesado, porta ocupada, certificado, backup…), scripts básicos
   (variáveis, if/else, loops, função, menu) e o acervo do dia a dia Fluig:
   coleta para ticket, usuários/licenças, atualização e reinício do Fluig,
-  réplica produção → dev, sync bucket/rsync, acesso à base, diagnóstico de
+  réplica produção → dev **via bucket** (pergunta apps/wcmdir/wdk-data,
+  bucket e senha; dry-run, log e resumo, sem gravar a senha no servidor) +
+  enviar qualquer arquivo/pasta para o bucket, sync bucket/rsync, acesso à
+  base, diagnóstico de
   integração, gerador de pedidos — mais 12 checklists de procedimento,
-  8 automações orquestradas estilo PIMS e 18 scripts avulsos por etapa
+  7 automações orquestradas estilo PIMS (a de réplica virou a via bucket
+  acima) e 18 scripts avulsos por etapa
   (procedimento → automação → etapas). Descrições resumidas em todos
   ("o que faz + use quando…"). Edite ou apague como quiser; nenhum dado de
   cliente no seed (só placeholders). Cofre já criado recebe os scripts
@@ -37,13 +47,16 @@ futurista, fumaça animada no site inteiro e feito para colar e salvar em segund
 - **Busca por descrição:** escreva do seu jeito ("ver log", "disco cheio",
   "atualizar fluig", "usuários ativos", "pedir backup") e o script certo
   sobe no topo, com sugestões enquanto digita.
-- **Assistente local:** orbe no canto — pergunte "qual script me ajudaria?"
-  descrevendo o problema e ele indica scripts do próprio cofre, na ordem
-  de usar. É inteligência local (regras + sinônimos + ranking), offline,
-  nada sai do aparelho; não é um LLM na nuvem.
-- **Cofre vivo:** após o login, fumaça mais presente, terminal digitando
-  comandos do acervo, cards em cascata e contadores animados (respeita
-  movimento reduzido e celular).
+- **Assistente direto:** orbe no canto — descreva o problema ("disco
+  cheio", "réplica", "enviar pro bucket") e ele responde só com o que fazer,
+  em passos numerados na ordem (no máximo 3, com Abrir/Copiar e o selo da
+  aba; aviso de 1 linha só em passo destrutivo). É inteligência local
+  (regras + sinônimos + ranking sobre o próprio cofre), offline, nada sai
+  do aparelho; não é um LLM na nuvem.
+- **Cofre vivo:** chuva Matrix atrás da fumaça (forte no login, discreta
+  dentro do cofre), rastro luminoso seguindo mouse/toque sem travar clique
+  nem rolagem, terminal digitando comandos do acervo, cards em cascata e
+  contadores animados (pausa em aba oculta; movimento reduzido desliga).
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
 
