@@ -1435,11 +1435,11 @@ body.va-paused .va-cursor-canvas{animation-play-state:paused !important}
             <button type="button" class="va-editor-aba-btn" data-aba="automacoes" aria-pressed="false">
               <span class="va-aba-ico" aria-hidden="true">⚙</span>
               <span class="va-aba-txt"><span class="va-aba-nome">Automação</span>
-              <span class="va-aba-sub">fluxo inteiro ou checklist</span></span></button>
+              <span class="va-aba-sub">processo ou script completo</span></span></button>
             <button type="button" class="va-editor-aba-btn" data-aba="comandos" aria-pressed="true">
               <span class="va-aba-ico" aria-hidden="true">&gt;_</span>
               <span class="va-aba-txt"><span class="va-aba-nome">Comando</span>
-              <span class="va-aba-sub">avulso, etapa ou básico</span></span></button>
+              <span class="va-aba-sub">comando simples, tipo df -h</span></span></button>
           </div>
         </div>
         <label class="field full"><span>O que ele faz</span>
@@ -1512,7 +1512,7 @@ body.va-paused .va-cursor-canvas{animation-play-state:paused !important}
       <h3>Atalhos e dicas</h3>
       <ul>
         <li><code>/</code> foca a busca · <code>N</code> novo script · <code>Esc</code> limpa a busca/fecha as janelas. Os atalhos “O que está acontecendo?” abrem direto o script ou o assistente da situação, com favoritos e recentes embaixo.</li>
-        <li><strong>Duas abas:</strong> <strong>⚙ Automações</strong> guarda os fluxos inteiros e checklists de procedimento; <strong>&gt;_ Comandos do dia a dia</strong> guarda os comandos avulsos, etapas separadas e básicos. <code>Alt+1</code> / <code>Alt+2</code> trocam de aba. A busca continua achando em tudo — cada resultado mostra o selo da aba dele. Ao criar ou editar, o seletor “Onde guardar?” decide a aba.</li>
+        <li><strong>Duas abas:</strong> <strong>⚙ Automações</strong> guarda os processos e scripts completos — fluxos guiados, checklists de procedimento e etapas de automação; <strong>&gt;_ Comandos do dia a dia</strong> guarda só os comandos simples, tipo <code>df -h</code>: abriu, copiou, rodou, acabou. <code>Alt+1</code> / <code>Alt+2</code> trocam de aba. A busca continua achando em tudo — cada resultado mostra o selo da aba dele. Ao criar ou editar, o seletor “Onde guardar?” decide a aba.</li>
         <li>Busca por descrição: escreva do seu jeito — “ver log”, “disco cheio”, “java pesado”, “porta ocupada” — e o script certo sobe no topo (sinônimos e intenção, tudo local). Também procura em título, tags e <strong>dentro do código</strong>.</li>
         <li>Assistente (orbe no canto): descreva o problema e ele responde direto, com os passos do que fazer na ordem (no máximo 3). É IA <strong>local</strong> por regras, sinônimos e intenção sobre o seu próprio cofre — funciona offline, nada sai do aparelho e <strong>não é um LLM na nuvem</strong> (sem chave de API, sem custo).</li>
         <li>O fundo Matrix e o rastro luminoso do cursor/toque são só enfeite: pausam com a aba oculta e desligam sozinhos se o aparelho pedir movimento reduzido.</li>
@@ -3497,7 +3497,10 @@ function migrateDescriptions(data){
 
 /* ===== VaultOps v4 — 2 abas (partes-v4/02-abas.js) ===== */
 /* =====================================================================
-   VaultOps v4 — Agente 2: 2 abas (Automações | Comandos do dia a dia)
+   VaultOps v4/v4.1 — 2 abas (Automações | Comandos do dia a dia)
+   Regra v4.1 (correção do Carlos): Comandos = só comando/script fácil
+   e curto, tipo df -h; processo/script completo, guiado, checklist e
+   [Etapa] = Automações.
    ---------------------------------------------------------------------
    Módulo pronto para embutir no app/index.html (script inline, CSP ok,
    zero dependência). Expõe window.VaultOpsAbas no navegador e
@@ -3509,17 +3512,22 @@ function migrateDescriptions(data){
    __MIGRATE_END__ (ou antes do script principal) e chame:
      - makeItem:      aba: VaultOpsAbas.classificarItem(seed)
      - normalizeData: aba: VaultOpsAbas.abaValida(it.aba) ? it.aba : null
+                      + abaManual: !!it.abaManual + saneamento de
+                      data.classificacaoAbaVersao na raiz
                       (sem isto o campo novo é DESCARTADO ao desbloquear,
                       porque normalizeData reconstrói o item campo a campo)
      - login/resume:  const abaMig = VaultOpsAbas.migrarAbas(vaultData);
                       persistir se (mig.changed || abaMig.changed)
      - editor save:   fields.aba = VaultOpsAbas.lerSeletorAba()
+                      (+ it.abaManual = true se ele trocou a aba)
    Desenho completo e ganchos de UI: 02-abas.md. CSS: 02-abas.css.
 
-   REGRA DE OURO DA MIGRAÇÃO: só PREENCHE aba faltante/inválida.
-   Nunca apaga, nunca duplica, nunca reordena, nunca sobrescreve uma
-   aba válida já escolhida (se o Carlos moveu um item, fica onde ele
-   pôs), nunca toca em nenhum outro campo. Idempotente.
+   REGRA DE OURO DA MIGRAÇÃO: nunca apaga, nunca duplica, nunca
+   reordena, nunca cria/ressuscita item, nunca toca em outro campo
+   além de item.aba (updatedAt NÃO muda). Item pessoal/duplicado e
+   item que o Carlos moveu manualmente nunca são reclassificados.
+   A reclassificação seed da v4.1 roda uma única vez, guiada pelo
+   marcador data.classificacaoAbaVersao (ver migrarAbas). Idempotente.
    ===================================================================== */
 (function (global) {
   'use strict';
@@ -3535,14 +3543,23 @@ function migrateDescriptions(data){
 
   var ROTULOS = {
     automacoes: { nome: 'Automações', curto: 'Automação', simbolo: '⚙',
-                  sub: 'fluxos inteiros e checklists' },
+                  sub: 'processos e scripts completos' },
     comandos:   { nome: 'Comandos do dia a dia', curto: 'Comando', simbolo: '>_',
-                  sub: 'avulsos, etapas e básicos' }
+                  sub: 'comandos simples, tipo df -h' }
   };
 
-  /* Mapa seedId -> aba dos 98 itens seed (fonte: 02-classificacao.json,
-     gerado dos JSONs seed e conferido 1:1 com o app). */
-  var SEED_ABA = {
+  /* v4.1 — regra do Carlos: Comandos do dia a dia = SOMENTE comando/
+     script fácil e curto, tipo df -h; todo o resto (processo, script
+     guiado, checklist, [Etapa], script longo de tarefa) = Automações.
+     SEED_ABA = classificação NOVA (fonte: partes-v41/classificacao-v41.json,
+     auditoria item a item). 100 entradas: os 98 seed + os 2 bucket v4.
+     Inclui a obsoleta v3b-auto-replica-prod-dev (automações): cofre novo
+     NÃO a recebe (substituída pela v4-replica-volume-bucket) = 99 itens
+     (59 automações / 40 comandos); cofre antigo editado pode ter as duas.
+     SEED_ABA_V4 = classificação da v4 (36/63 num cofre novo), mantida SÓ
+     para a guarda da migração: aba atual != mapa velho => ele moveu
+     manualmente => preserva. Não usar para classificar item novo. */
+  var SEED_ABA_V4 = {
     "automacoes-totvs-baixar": "automacoes", "atualiza-multicultivo": "automacoes",
     "atualiza-certificado": "automacoes", "reinicia-pims": "automacoes",
     "diag-servidor": "automacoes", "systemctl-status": "comandos",
@@ -3591,11 +3608,78 @@ function migrateDescriptions(data){
     "v3b-etapa-subir-servicos-fluig": "comandos", "v3b-etapa-backup-aplicacao": "comandos",
     "v3b-etapa-exportar-tabela-preservar": "comandos", "v3b-etapa-conferir-checksum": "comandos",
     "v3b-etapa-validar-ips-acesso": "comandos", "v3b-etapa-extrair-certificado": "comandos",
-    "v3b-etapa-mensagem-licencas": "comandos", "v3b-etapa-inventario-diretorios-replica": "comandos"
+    "v3b-etapa-mensagem-licencas": "comandos", "v3b-etapa-inventario-diretorios-replica": "comandos",
+    "v4-replica-volume-bucket": "automacoes", "v4-enviar-para-bucket": "automacoes"
+  };
+
+  var SEED_ABA = {
+    "automacoes-totvs-baixar": "automacoes", "atualiza-multicultivo": "automacoes",
+    "atualiza-certificado": "automacoes", "reinicia-pims": "automacoes",
+    "diag-servidor": "automacoes", "systemctl-status": "comandos",
+    "journalctl-servico": "comandos", "tail-f-log": "comandos",
+    "df-h": "comandos", "du-sh-pastas": "comandos",
+    "find-arquivos-grandes": "comandos", "chmod-chown-basico": "comandos",
+    "free-h": "comandos", "ps-top-cpu-memoria": "comandos",
+    "ss-tulpn": "comandos", "v2-filtrar-erros-log": "comandos",
+    "v2-erros-hoje-journalctl": "comandos", "v2-java-pesado": "comandos",
+    "v2-memoria-swap-pressao": "comandos", "v2-uptime-carga": "comandos",
+    "v2-porta-ocupada-lsof": "comandos", "v2-reiniciar-servico-seguro": "comandos",
+    "v2-testar-url-curl": "comandos", "v2-dns-resolucao": "comandos",
+    "v2-certificado-vencendo-openssl": "comandos", "v2-permissao-negada": "comandos",
+    "v2-backup-rapido-tar": "comandos", "v2-agendar-cron": "comandos",
+    "v2-usuarios-logins": "comandos", "v2-arquivos-recentes": "comandos",
+    "v2-compactar-descompactar": "comandos", "v2-procurar-texto-grep-r": "comandos",
+    "v2-historico-comandos": "comandos", "v2-matar-processo-seguro": "comandos",
+    "v2-monitorar-watch": "comandos", "v2-script-ola-variaveis": "comandos",
+    "v2-script-if-else": "comandos", "v2-script-loop-for-while": "comandos",
+    "v2-script-funcao": "comandos", "v2-script-argumentos": "comandos",
+    "v2-script-menu-interativo": "comandos", "v2-script-ler-arquivo-linhas": "comandos",
+    "v2-script-set-e-erro": "comandos", "v2-script-log-com-data": "comandos",
+    "v2-script-backup-pasta-data": "comandos", "v3-coleta-ambiente": "automacoes",
+    "v3-usuarios-fluig": "automacoes", "v3-tamanho-banco-dump": "automacoes",
+    "v3-pre-check-atualizacao": "automacoes", "v3-atualizar-fluig": "automacoes",
+    "v3-reiniciar-fluig": "automacoes", "v3-sync-bucket": "automacoes",
+    "v3-sync-rsync": "automacoes", "v3-limpeza-uploads": "automacoes",
+    "v3-busca-log-subida": "automacoes", "v3-replica-prod-dev": "automacoes",
+    "v3-gerador-pedidos": "automacoes", "v3-diagnostico-integracao": "automacoes",
+    "v3-inventario-arquivos": "automacoes", "v3-acesso-base-cliente": "automacoes",
+    "v3b-check-atualizacao-fluig": "automacoes", "v3b-check-replica-prod-dev": "automacoes",
+    "v3b-check-coleta-ticket": "automacoes", "v3b-check-usuarios-banco": "automacoes",
+    "v3b-check-backup-snapshot": "automacoes", "v3b-check-acesso-base": "automacoes",
+    "v3b-check-integracao-hosts": "automacoes", "v3b-check-licencas": "automacoes",
+    "v3b-check-certificado-erp": "automacoes", "v3b-check-reinicio-limpeza-painel": "automacoes",
+    "v3b-check-sync-bucket-rsync": "automacoes", "v3b-check-mensagens-modelo": "automacoes",
+    "v3b-auto-replica-prod-dev": "automacoes", "v3b-auto-backup-snapshot": "automacoes",
+    "v3b-auto-reinicio-limpeza-fluig": "automacoes", "v3b-auto-certificado-erp": "automacoes",
+    "v3b-auto-licencas-usuarios-cliente": "automacoes", "v3b-auto-acesso-base": "automacoes",
+    "v3b-auto-integracao-hosts": "automacoes", "v3b-auto-sync-acompanhado": "automacoes",
+    "v3b-etapa-validar-versao": "automacoes", "v3b-etapa-limpar-temporarios": "automacoes",
+    "v3b-etapa-mensagem-janela": "automacoes", "v3b-etapa-conferir-hosts": "automacoes",
+    "v3b-etapa-contar-licencas": "automacoes", "v3b-etapa-testar-comunicacao-erp": "automacoes",
+    "v3b-etapa-inventariar-bucket": "automacoes", "v3b-etapa-conferir-espaco": "automacoes",
+    "v3b-etapa-acompanhar-subida": "automacoes", "v3b-etapa-parar-servicos-fluig": "automacoes",
+    "v3b-etapa-subir-servicos-fluig": "automacoes", "v3b-etapa-backup-aplicacao": "automacoes",
+    "v3b-etapa-exportar-tabela-preservar": "automacoes", "v3b-etapa-conferir-checksum": "automacoes",
+    "v3b-etapa-validar-ips-acesso": "automacoes", "v3b-etapa-extrair-certificado": "automacoes",
+    "v3b-etapa-mensagem-licencas": "automacoes", "v3b-etapa-inventario-diretorios-replica": "automacoes",
+    "v4-replica-volume-bucket": "automacoes", "v4-enviar-para-bucket": "automacoes"
   };
 
   /* Os 15 itens v1 não têm seedId no app (seedId:null no cofre dele):
-     casam por título EXATO normalizado, como migrateDescriptions. */
+     casam por título EXATO normalizado, como migrateDescriptions.
+     Na v4.1 os valores não mudam (5 disparadores de processo completo
+     em Automações, 10 comandos fáceis em Comandos); TITULO_V1_ABA_V4
+     existe só para a guarda da migração, como SEED_ABA_V4. */
+  var TITULO_V1_ABA_V4 = {
+    "Baixar pacote automacoes-totvs": "automacoes", "atualiza-multicultivo.sh — atualizar o Multicultivo": "automacoes",
+    "atualiza-certificado.sh — certificado PIMS": "automacoes", "reinicia-pims.sh — reiniciar o PIMS": "automacoes",
+    "diag-servidor.sh — diagnóstico do servidor (somente leitura)": "automacoes", "Status de um serviço (systemctl)": "comandos",
+    "Log de um serviço (journalctl)": "comandos", "Acompanhar log ao vivo (tail -f)": "comandos",
+    "Espaço em disco (df -h)": "comandos", "Tamanho das pastas (du -sh)": "comandos",
+    "Achar arquivos grandes (find)": "comandos", "Permissões básicas (chmod/chown)": "comandos",
+    "Memória RAM e swap (free -h)": "comandos", "Processos que mais consomem CPU/memória (ps)": "comandos",
+    "Portas escutando e quem usa (ss -tulpn)": "comandos"
+  };
   var TITULO_V1_ABA = {
     "Baixar pacote automacoes-totvs": "automacoes", "atualiza-multicultivo.sh — atualizar o Multicultivo": "automacoes",
     "atualiza-certificado.sh — certificado PIMS": "automacoes", "reinicia-pims.sh — reiniciar o PIMS": "automacoes",
@@ -3612,21 +3696,31 @@ function migrateDescriptions(data){
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/\s+/g, ' ').trim();
   }
-  /* TITULO_V1_ABA indexado também por título normalizado. */
-  var TITULO_V1_NORM = {};
+  /* Mapas de título v1 indexados também por título normalizado. */
+  var TITULO_V1_NORM = {}, TITULO_V1_NORM_V4 = {};
   Object.keys(TITULO_V1_ABA).forEach(function (t) {
     TITULO_V1_NORM[normAba(t)] = TITULO_V1_ABA[t];
   });
+  Object.keys(TITULO_V1_ABA_V4).forEach(function (t) {
+    TITULO_V1_NORM_V4[normAba(t)] = TITULO_V1_ABA_V4[t];
+  });
+
+  /* Versão da classificação das abas gravada na RAIZ do cofre cifrado
+     (data.classificacaoAbaVersao). Ausente/0/1 = classificação v4 ou
+     anterior; 2 = regra v4.1 já aplicada. Não é data.v (formato). */
+  var CLASSIFICACAO_ABA_VERSAO = 2;
 
   function abaValida(v) { return v === ABA_AUTOMACOES || v === ABA_COMANDOS; }
 
   /* Classifica UM item (seed ou do cofre). Ordem segura:
      1) aba válida já gravada  -> respeita (escolha do Carlos manda)
-     2) seedId conhecido       -> mapa dos 98
+     2) seedId conhecido       -> mapa novo (100 entradas)
      3) título exato de item v1 (seedId null) -> mapa v1
-     4) sinal claro de fluxo/checklist no título/tags/categoria
+     4) sinal claro de processo/script completo (inferirAba)
      5) padrão seguro: 'comandos' (item dele sem sinal nunca some:
-        fica na aba do dia a dia e ele move no editor quando quiser) */
+        fica na aba do dia a dia e ele move no editor quando quiser)
+     ATENÇÃO: classificarItem respeita a aba já gravada (passo 1), por
+     isso NÃO serve para reclassificar — a migração usa os mapas. */
   function classificarItem(item) {
     if (!item || typeof item !== 'object') return ABA_COMANDOS;
     if (abaValida(item.aba)) return item.aba;
@@ -3636,18 +3730,38 @@ function migrateDescriptions(data){
     return inferirAba(item);
   }
 
-  /* Inferência para item NOVO / sem seed (padrão inteligente do editor).
-     Só sinal CLARO vira automação; categoria genérica (Fluig, Banco,
-     Rede, TOTVS Agro...) existe nas duas abas e NÃO decide sozinha. */
+  /* Inferência para item NOVO / sem seed (padrão inteligente do editor
+     e preenchimento de item pessoal sem aba). Regra v4.1: Comandos =
+     só o fácil e curto, tipo df -h; guiado/checklist/[Etapa]/script
+     longo = Automações. Categoria genérica (Fluig, Banco, Rede,
+     TOTVS Agro...) existe nas duas abas e NÃO decide sozinha. */
   function inferirAba(campos) {
     campos = campos || {};
     var titulo = normAba(campos.title || campos.titulo);
     var categoria = normAba(campos.category || campos.categoria);
     var tags = (campos.tags || []).map(normAba).join(' ');
-    if (/^\[(etapa|comando)\]/.test(titulo)) return ABA_COMANDOS;
-    if (/^script basico/.test(titulo)) return ABA_COMANDOS;
+    var codigo = typeof campos.code === 'string' ? campos.code
+      : (typeof campos.codigo === 'string' ? campos.codigo : '');
+    var linhas = codigo ? codigo.split('\n').filter(function (l) {
+      return l.trim() !== '';
+    }).length : 0;
+    /* [Etapa] é pedaço de automação, não comando fácil (regra v4.1).
+       [Comando] explícito continua comando. */
+    if (/^\[etapa\]/.test(titulo)) return ABA_AUTOMACOES;
+    if (/^\[comando\]/.test(titulo)) return ABA_COMANDOS;
     if (/^\[(automacao|fluxo)\]/.test(titulo)) return ABA_AUTOMACOES;
     if (/^checklist\b/.test(titulo)) return ABA_AUTOMACOES;
+    /* Básico de shell só fica em Comandos se curto/simples (os da
+       auditoria têm até 12 linhas); exemplo longo/guiado é automação. */
+    if (/^script basico/.test(titulo)) {
+      return linhas > 12 ? ABA_AUTOMACOES : ABA_COMANDOS;
+    }
+    /* Script longo de tarefa (coleta, limpeza, inventário...) ou
+       guiado com perguntas/confirmações: processo, não df -h. */
+    if (linhas > 12) return ABA_AUTOMACOES;
+    if (/\b(guiado|guiada|passo a passo)\b/.test(titulo + ' ' + tags)) {
+      return ABA_AUTOMACOES;
+    }
     if (/\b(checklist|automacao|automacoes|fluxo|procedimento)\b/.test(categoria)) {
       return ABA_AUTOMACOES;
     }
@@ -3657,6 +3771,8 @@ function migrateDescriptions(data){
     if (/\b(comandos|scripts basicos|basicos|linux)\b/.test(categoria)) {
       return ABA_COMANDOS;
     }
+    /* Sem sinal de processo: comando fácil/curto ou item dele sem
+       sinal — padrão seguro comandos (nunca some; ele move no editor). */
     return ABA_COMANDOS;
   }
 
@@ -3667,21 +3783,71 @@ function migrateDescriptions(data){
     return inferirAba(campos);
   }
 
-  /* Migração do cofre existente. Muta só item.aba quando falta/é
-     inválida (inclusive item na lixeira, para restaurar na aba certa).
+  /* Aba de um item seed segundo um mapa (novo ou velho), ou null se
+     não é seed identificável: seedId no mapa, ou seedId null com
+     título v1 exato normalizado. Item pessoal, cópia duplicada
+     (seedId null + " (cópia)") e v1 renomeado retornam null. */
+  function abaSeedDoMapa(item, mapaSeed, mapaTituloNorm) {
+    if (!item || typeof item !== 'object') return null;
+    if (item.seedId) {
+      return Object.prototype.hasOwnProperty.call(mapaSeed, item.seedId)
+        ? mapaSeed[item.seedId] : null;
+    }
+    var titulo = normAba(item.title || item.titulo);
+    return (titulo && Object.prototype.hasOwnProperty.call(mapaTituloNorm, titulo))
+      ? mapaTituloNorm[titulo] : null;
+  }
+  function abaSeedNova(item) { return abaSeedDoMapa(item, SEED_ABA, TITULO_V1_NORM); }
+  function abaSeedVelha(item) { return abaSeedDoMapa(item, SEED_ABA_V4, TITULO_V1_NORM_V4); }
+
+  /* Migração do cofre existente (login, resume e merge multi-aba).
+     - Marcador data.classificacaoAbaVersao >= 2: só preenche aba
+       faltante/inválida (comportamento da v4), nunca reclassifica.
+     - Marcador ausente/< 2 (cofre v4 ou anterior): reclassifica UMA
+       vez os itens seed identificáveis pela regra v4.1, inclusive na
+       lixeira (restaurar cai na aba certa), mexendo SÓ em item.aba —
+       updatedAt e todo o resto intactos, nada criado/apagado.
+       Guardas: item pessoal/duplicado intocado; abaManual intocado;
+       aba atual != mapa velho => ele moveu manualmente na v4 =>
+       preserva (mesmo que contrarie o mapa novo; se já está no
+       destino, também preserva). Editou o conteúdo mas não moveu:
+       reclassifica. No fim grava o marcador e changed=true mesmo se
+       nenhum item mudou, senão o marcador nunca persiste.
      Retorna contadores; rodar de novo = changed:false. */
   function migrarAbas(data) {
-    var res = { classificados: 0, automacoes: 0, comandos: 0, changed: false };
+    var res = { classificados: 0, reclassificados: 0,
+                automacoes: 0, comandos: 0, changed: false };
     if (!data || !Array.isArray(data.items)) return res;
+    var versao = (typeof data.classificacaoAbaVersao === 'number' &&
+                  isFinite(data.classificacaoAbaVersao))
+      ? Math.floor(data.classificacaoAbaVersao) : 0;
+    var reclassificar = versao < CLASSIFICACAO_ABA_VERSAO;
     data.items.forEach(function (it) {
       if (!it || typeof it !== 'object') return;
-      if (!abaValida(it.aba)) {
+      var destino = reclassificar ? abaSeedNova(it) : null;
+      if (destino && !it.abaManual) {
+        if (!abaValida(it.aba)) {
+          it.aba = destino;
+          res.classificados++;
+          res.changed = true;
+        } else if (it.aba === abaSeedVelha(it) && it.aba !== destino) {
+          it.aba = destino;
+          res.reclassificados++;
+          res.changed = true;
+        }
+        /* senão: moveu manualmente ou já está no destino -> preserva */
+      } else if (!abaValida(it.aba)) {
+        /* pessoal/duplicado/abaManual sem aba: só preenche, como na v4 */
         it.aba = classificarItem(it);
         res.classificados++;
         res.changed = true;
       }
       if (it.aba === ABA_AUTOMACOES) res.automacoes++; else res.comandos++;
     });
+    if (reclassificar) {
+      data.classificacaoAbaVersao = CLASSIFICACAO_ABA_VERSAO;
+      res.changed = true;
+    }
     return res;
   }
 
@@ -3897,6 +4063,9 @@ function migrateDescriptions(data){
     ABA_AUTOMACOES: ABA_AUTOMACOES, ABA_COMANDOS: ABA_COMANDOS, ABAS: ABAS,
     ABA_PADRAO: ABA_PADRAO, ROTULOS: ROTULOS,
     SEED_ABA: SEED_ABA, TITULO_V1_ABA: TITULO_V1_ABA,
+    SEED_ABA_V4: SEED_ABA_V4, TITULO_V1_ABA_V4: TITULO_V1_ABA_V4,
+    CLASSIFICACAO_ABA_VERSAO: CLASSIFICACAO_ABA_VERSAO,
+    abaSeedNova: abaSeedNova, abaSeedVelha: abaSeedVelha,
     abaValida: abaValida, normAba: normAba,
     classificarItem: classificarItem, inferirAba: inferirAba,
     abaPadraoNovoItem: abaPadraoNovoItem, migrarAbas: migrarAbas,
@@ -4210,29 +4379,36 @@ try{
 function broadcastVault(msg){
   try{ if(vaultChannel && !aplicandoRemoto) vaultChannel.postMessage(msg); }catch(e){}
 }
-function mergeVaultData(outra){
-  if(!vaultData || !outra || !Array.isArray(outra.items)) return;
+function mergeVaultData(outra, alvo){
+  /* alvo: cofre capturado pelo persist() (QA v4.1 — a sessão pode ter
+     bloqueado com a gravação em voo); padrão = cofre aberto. */
+  const destino = alvo || vaultData;
+  if(!destino || !outra || !Array.isArray(outra.items)) return;
   /* QA v4: purge é definitivo entre abas — une tombstones e remove
      qualquer cópia antiga do item apagado de vez. */
   const purgados = {};
-  (vaultData.purgedIds || []).concat(outra.purgedIds || []).forEach(function(id){
+  (destino.purgedIds || []).concat(outra.purgedIds || []).forEach(function(id){
     purgados[id] = true;
   });
-  vaultData.purgedIds = Object.keys(purgados).slice(-1000);
-  vaultData.items = vaultData.items.filter(function(i){ return !purgados[i.id]; });
+  destino.purgedIds = Object.keys(purgados).slice(-1000);
+  destino.items = destino.items.filter(function(i){ return !purgados[i.id]; });
   outra.items = outra.items.filter(function(i){ return !purgados[i.id]; });
   const byId = {};
-  vaultData.items.forEach(function(i){ byId[i.id] = i; });
+  destino.items.forEach(function(i){ byId[i.id] = i; });
   outra.items.forEach(function(o){
     const meu = byId[o.id];
-    if(!meu){ vaultData.items.push(o); byId[o.id] = o; }
+    if(!meu){ destino.items.push(o); byId[o.id] = o; }
     else if((o.updatedAt || 0) > (meu.updatedAt || 0)) Object.assign(meu, o);
   });
-  if(window.VaultOpsAbas) VaultOpsAbas.migrarAbas(vaultData); /* v4: só preenche aba faltante */
+  /* v4.1: NÃO mesclar classificacaoAbaVersao da outra aba (sem
+     max-merge): o marcador LOCAL manda. Se esta aba ainda está na
+     classificação velha, o migrarAbas reclassifica o resultado
+     mesclado e se cura; abaManual protege movimento manual. */
+  if(window.VaultOpsAbas) VaultOpsAbas.migrarAbas(destino);
   const seeded = {};
-  (vaultData.seededIds || []).forEach(function(id){ seeded[id] = true; });
+  (destino.seededIds || []).forEach(function(id){ seeded[id] = true; });
   (outra.seededIds || []).forEach(function(id){
-    if(!seeded[id]){ vaultData.seededIds.push(id); seeded[id] = true; }
+    if(!seeded[id]){ destino.seededIds.push(id); seeded[id] = true; }
   });
 }
 
@@ -4278,21 +4454,37 @@ function persist(){
      gravar: se outra aba gravou, mescla por id/updatedAt em vez de
      apagar o que ela criou. Se o registro mudou e não decifra com a
      nossa chave (import em outra aba), NÃO sobrescreve. */
+  /* QA v4.1 (bug achado no QA, pré-existente): capturar chave/kdf/
+     dados AGORA. Sem isto, bloquear o cofre com a gravação em voo
+     zerava vaultKdf entre o encrypt e o newVaultRecord e gravava
+     registro com kdf:null — cofre "inválido/corrompido" no próximo
+     login. Com o snapshot, a gravação termina íntegra mesmo após
+     o lock; os globais só são atualizados se a sessão é a mesma. */
+  const key = vaultKey, kdf = vaultKdf, data = vaultData,
+        updatedAtBase = vaultUpdatedAt;
   const run = persistQueue.then(async function(){
-    if(vaultUpdatedAt && vaultKey){
+    if(!key || !kdf || !data) return; /* sem sessão: nada a gravar */
+    if(updatedAtBase){
       const recAtual = await DB.get('vault');
-      if(recAtual && recAtual.updatedAt && recAtual.updatedAt !== vaultUpdatedAt){
+      if(recAtual && recAtual.updatedAt && recAtual.updatedAt !== updatedAtBase){
         let dadosOutra;
-        try{ dadosOutra = await decryptJSON(vaultKey, recAtual); }
-        catch(e){ throw new Error('vault-changed-other-tab'); }
-        mergeVaultData(normalizeData(dadosOutra));
+        try{ dadosOutra = await decryptJSON(key, recAtual); }
+        catch(e){
+          /* sessão já trocou (lock/login/import): não sobrescreve
+             nem derruba a sessão nova por causa da gravação velha */
+          if(vaultData !== data) return;
+          throw new Error('vault-changed-other-tab');
+        }
+        mergeVaultData(normalizeData(dadosOutra), data);
       }
     }
-    const cipher = await encryptJSON(vaultKey, vaultData);
-    const rec = newVaultRecord(vaultKdf, cipher);
+    const cipher = await encryptJSON(key, data);
+    const rec = newVaultRecord(kdf, cipher);
     await DB.put('vault', rec);
-    vaultUpdatedAt = rec.updatedAt;
-    vaultDirty = false;
+    if(vaultData === data){
+      vaultUpdatedAt = rec.updatedAt;
+      vaultDirty = false;
+    }
     broadcastVault({ type:'persist', updatedAt:rec.updatedAt });
   });
   persistQueue = run.catch(function(){});
@@ -4420,6 +4612,7 @@ async function handleSetup(ev){
     vaultKdf = { name:'PBKDF2', hash:'SHA-256', iterations:KDF_ITERATIONS, salt:b64encode(salt) };
     vaultKey = await deriveKey(pass, salt, KDF_ITERATIONS);
     vaultData = { v:1, createdAt:Date.now(), purgedIds:[],
+      classificacaoAbaVersao:VaultOpsAbas.CLASSIFICACAO_ABA_VERSAO,
       items:SEED_ITEMS.concat(SEED_V2_ITEMS, SEED_V3_ITEMS,
         SEED_V3B_ITEMS.filter(function(s){ return s.seedId !== 'v3b-auto-replica-prod-dev'; }),
         SEED_V4_ITEMS).map(makeItem),
@@ -4494,7 +4687,8 @@ async function handleLogin(ev){
 }
 function normalizeData(data){
   if(!data || !Array.isArray(data.items))
-    return { v:1, createdAt:Date.now(), items:[], seededIds:[], purgedIds:[] };
+    return { v:1, createdAt:Date.now(), items:[], seededIds:[], purgedIds:[],
+             classificacaoAbaVersao:0 };
   /* QA-07: coage cada campo — backup editado à mão não quebra a UI. */
   const str = function(v, padrao){ return typeof v === 'string' ? v : (v == null ? (padrao || '') : String(v)); };
   const dataOk = function(v){ return (typeof v === 'number' && isFinite(v) && v > 0) ? v : Date.now(); };
@@ -4519,6 +4713,7 @@ function normalizeData(data){
       steps:str(it.steps),
       favorite:!!it.favorite,
       aba:VaultOpsAbas.abaValida(it.aba) ? it.aba : null,
+      abaManual:!!it.abaManual, /* v4.1: ele moveu a aba no editor */
       createdAt:dataOk(it.createdAt),
       updatedAt:dataOk(it.updatedAt),
       deletedAt:(typeof it.deletedAt === 'number' && isFinite(it.deletedAt)) ? it.deletedAt : null,
@@ -4543,6 +4738,12 @@ function normalizeData(data){
     data.purgedIds.forEach(function(id){ purgados[id] = true; });
     data.items = data.items.filter(function(it){ return !purgados[it.id]; });
   }
+  /* v4.1: marcador da classificação na raiz do cofre cifrado —
+     inteiro >= 0, senão 0 (cofre v4/anterior: migra no login). */
+  data.classificacaoAbaVersao =
+    (typeof data.classificacaoAbaVersao === 'number' &&
+     isFinite(data.classificacaoAbaVersao) && data.classificacaoAbaVersao >= 0)
+      ? Math.floor(data.classificacaoAbaVersao) : 0;
   const seenSeed = {};
   data.seededIds = (Array.isArray(data.seededIds) ? data.seededIds : [])
     .filter(function(id){
@@ -4863,8 +5064,8 @@ function emptyState(){
   d.appendChild(el('p', null, hasFilter
     ? 'Nenhum script bate com a busca e os filtros. Tente outra palavra ou limpe os filtros.'
     : (ehAuto
-      ? 'Fluxos inteiros e checklists de procedimento moram aqui. Crie a primeira automação em segundos.'
-      : 'Comandos avulsos, etapas separadas e básicos moram aqui. Crie o primeiro comando em segundos.')));
+      ? 'Processos e scripts completos moram aqui: fluxos guiados, checklists e etapas de automação. Crie a primeira automação em segundos.'
+      : 'Comandos simples, tipo df -h, moram aqui: abriu, copiou, rodou, acabou. Crie o primeiro comando em segundos.')));
   const b = el('button','btn btn-primary', hasFilter ? 'Limpar filtros'
     : (ehAuto ? '＋ Criar automação' : '＋ Criar comando'));
   b.type = 'button';
@@ -5122,6 +5323,9 @@ async function handleEditorSaveInner(){
       it.versions.unshift({ at:Date.now(), code:it.code });
       it.versions = it.versions.slice(0,20);
     }
+    /* v4.1: trocou a aba no editor = movimento manual definitivo —
+       nenhuma migração/merge desfaz (abaManual viaja no cofre). */
+    if(fields.aba !== VaultOpsAbas.abaDoItem(it)) it.abaManual = true;
     Object.assign(it, fields, { updatedAt:Date.now() });
     itemSalvo = it;
     if(await persistOrToast()) toast('Salvo: ' + title);
