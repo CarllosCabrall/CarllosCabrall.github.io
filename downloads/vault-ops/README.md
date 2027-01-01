@@ -16,15 +16,27 @@ futurista, fumaça animada no site inteiro e feito para colar e salvar em segund
   linguagem, categoria, tags e passo a passo. Buscar, filtrar, favoritar,
   copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
   versões incluídos. Os contadores mostram o que você já tem guardado.
-- **Já vem com 45 scripts**: pacote automacoes-totvs (download + os 3
+- **Já vem com 98 scripts**: pacote automacoes-totvs (download + os 3
   scripts), diag-servidor.sh, comandos Linux do dia a dia (log, disco,
-  Java pesado, porta ocupada, certificado, backup…) e scripts básicos
-  (variáveis, if/else, loops, função, menu) — edite ou apague como quiser.
-  Nenhum dado de cliente no seed. Cofre já criado recebe os scripts novos
-  uma única vez ao desbloquear, sem duplicar e sem ressuscitar excluídos.
+  Java pesado, porta ocupada, certificado, backup…), scripts básicos
+  (variáveis, if/else, loops, função, menu) e o acervo do dia a dia Fluig:
+  coleta para ticket, usuários/licenças, atualização e reinício do Fluig,
+  réplica produção → dev, sync bucket/rsync, acesso à base, diagnóstico de
+  integração, gerador de pedidos — mais 12 checklists de procedimento,
+  8 automações orquestradas estilo PIMS e 18 scripts avulsos por etapa
+  (procedimento → automação → etapas). Descrições resumidas em todos
+  ("o que faz + use quando…"). Edite ou apague como quiser; nenhum dado de
+  cliente no seed (só placeholders). Cofre já criado recebe os scripts
+  novos uma única vez ao desbloquear, sem duplicar, sem ressuscitar
+  excluídos e sem sobrescrever edição sua.
+- **Atalhos por situação:** "O que está acontecendo?" — cliente reclamou
+  de lentidão, disco cheio, erro no log, serviço caiu, certificado
+  vencendo, site não responde (e mais situações) abrem direto o script
+  certo ou o assistente com a ordem de investigação; favoritos e recentes
+  logo abaixo. Teclado: `/` busca, `N` novo script, `Esc` limpa.
 - **Busca por descrição:** escreva do seu jeito ("ver log", "disco cheio",
-  "java pesado") e o script certo sobe no topo, com chips de busca rápida
-  e sugestões enquanto digita.
+  "atualizar fluig", "usuários ativos", "pedir backup") e o script certo
+  sobe no topo, com sugestões enquanto digita.
 - **Assistente local:** orbe no canto — pergunte "qual script me ajudaria?"
   descrevendo o problema e ele indica scripts do próprio cofre, na ordem
   de usar. É inteligência local (regras + sinônimos + ranking), offline,
