@@ -1569,10 +1569,6 @@ dialog.vv-dialog{
       <button class="chip" id="chip-trash" type="button" aria-pressed="false">🗑 Lixeira <span class="count" id="trash-count">0</span></button>
     </div>
 
-    <div class="va-quick-search" id="quick-search" aria-label="Buscas rápidas"></div>
-
-    <div class="chip-row" id="category-chips" aria-label="Filtrar por categoria"></div>
-    <div class="chip-row" id="tag-chips" aria-label="Filtrar por tag"></div>
 
     <p class="results-meta" id="results-meta" role="status"></p>
     <div class="grid" id="grid"></div>
@@ -1674,7 +1670,7 @@ dialog.vv-dialog{
     <div class="help-sec">
       <h3>Atalhos e dicas</h3>
       <ul>
-        <li><code>/</code> foca a busca · <code>N</code> novo script · <code>Esc</code> limpa a busca/fecha as janelas. Os atalhos “O que está acontecendo?” abrem direto o script ou o assistente da situação, com favoritos e recentes embaixo.</li>
+        <li><code>/</code> foca a busca · <code>N</code> novo script · <code>Esc</code> limpa a busca/fecha as janelas.</li>
         <li><strong>Duas abas:</strong> <strong>⚙ Automação</strong> guarda os processos de bucket e do PIMS; <strong>&gt;_ Script</strong> é para os seus scripts, que você vai colocando aos poucos. <code>Alt+1</code> / <code>Alt+2</code> trocam de aba. A busca continua achando em tudo — cada resultado mostra o selo da aba dele. Ao criar ou editar, o seletor “Onde guardar?” decide a aba.</li>
         <li>Busca por descrição: escreva do seu jeito — “enviar para o bucket”, “réplica”, “certificado PIMS”, “reiniciar PIMS” — e o item certo sobe no topo (sinônimos e intenção, tudo local). Também procura em título, tags e <strong>dentro do código</strong>.</li>
         <li>Assistente (orbe no canto): descreva o problema e ele responde direto, com os passos do que fazer na ordem (no máximo 3). É IA <strong>local</strong> por regras, sinônimos e intenção sobre o seu próprio cofre — funciona offline, nada sai do aparelho e <strong>não é um LLM na nuvem</strong> (sem chave de API, sem custo).</li>
@@ -4690,75 +4686,15 @@ function chipButton(label, count, on, onClick){
   return b;
 }
 function renderChips(){
-  if(!vaultData) return;
-  const itensEscopo = vaultData.items.filter(function(it){
-    return VaultOpsAbas.itemNoEscopo(it, filters);
-  });
-  const st = vaultStats(itensEscopo, Date.now());
-  const catBox = $('#category-chips'); catBox.textContent = '';
-  catBox.appendChild(el('span','row-lbl','Categoria'));
-  catBox.appendChild(chipButton('Todas', st.total, !filters.category, function(){
-    filters.category = ''; renderChips(); renderGrid();
-  }));
-  const catsVisiveis = Object.keys(st.categories);
-  if(filters.category && !catsVisiveis.some(function(c){ return norm(c) === norm(filters.category); })){
-    catsVisiveis.push(filters.category); st.categories[filters.category] = 0;
-  }
-  catsVisiveis.sort(function(a,b){ return a.localeCompare(b,'pt-BR'); })
-    .forEach(function(cat){
-      catBox.appendChild(chipButton(cat, st.categories[cat],
-        norm(filters.category) === norm(cat), function(){
-          filters.category = norm(filters.category) === norm(cat) ? '' : cat;
-          renderChips(); renderGrid();
-        }));
-    });
-  /* QA-14/19: tags agrupadas por norm() (SSH == ssh), grafia mais
-     frequente; tag ativa sempre aparece, mesmo fora do top-18. */
-  const tagGrupos = {};
-  itensEscopo.forEach(function(it){
-    if(it.deletedAt) return;
-    (it.tags || []).forEach(function(t){
-      const k = norm(t);
-      if(!tagGrupos[k]) tagGrupos[k] = { total:0, grafias:{} };
-      tagGrupos[k].total++;
-      tagGrupos[k].grafias[t] = (tagGrupos[k].grafias[t] || 0) + 1;
-    });
-  });
-  const tagCounts = {};
-  Object.keys(tagGrupos).forEach(function(k){
-    const g = tagGrupos[k];
-    const grafia = Object.keys(g.grafias).sort(function(a,b){
-      return g.grafias[b] - g.grafias[a] || a.localeCompare(b,'pt-BR');
-    })[0];
-    tagCounts[grafia] = g.total;
-  });
-  const tagBox = $('#tag-chips'); tagBox.textContent = '';
-  let tags = Object.keys(tagCounts).sort(function(a,b){
-    return tagCounts[b] - tagCounts[a] || a.localeCompare(b,'pt-BR');
-  }).slice(0,18);
-  if(filters.tag && !tags.some(function(t){ return norm(t) === norm(filters.tag); })){
-    const ativa = Object.keys(tagCounts).find(function(t){ return norm(t) === norm(filters.tag); });
-    tags.push(ativa || filters.tag);
-    if(!tagCounts[tags[tags.length-1]]) tagCounts[tags[tags.length-1]] = 0;
-  }
-  if(tags.length){
-    tagBox.appendChild(el('span','row-lbl','Tags'));
-    tags.forEach(function(tag){
-      tagBox.appendChild(chipButton('#' + tag, tagCounts[tag],
-        norm(filters.tag) === norm(tag), function(){
-          filters.tag = norm(filters.tag) === norm(tag) ? '' : tag;
-          renderChips(); renderGrid();
-        }));
-    });
-  }
-  $('#chip-fav').classList.toggle('on', filters.onlyFav);
-  $('#chip-fav').setAttribute('aria-pressed', filters.onlyFav ? 'true' : 'false');
-  $('#chip-trash').classList.toggle('on', filters.trash);
-  $('#chip-trash').setAttribute('aria-pressed', filters.trash ? 'true' : 'false');
-  if(window.VaultAnim){
-    VaultAnim.animarCascata(catBox);
-    VaultAnim.animarCascata(tagBox);
-  }
+  /* Tela limpa (pedido do Carlos): sem seções de situações,
+     favoritos/recentes e sem filtros de Categoria/Tags.
+     Favorito/lixeira seguem só como botões discretos na toolbar. */
+  filters.category = ''; filters.tag = '';
+  const fav = $('#chip-fav'), trash = $('#chip-trash');
+  if(fav){ fav.classList.toggle('on', filters.onlyFav);
+    fav.setAttribute('aria-pressed', filters.onlyFav ? 'true' : 'false'); }
+  if(trash){ trash.classList.toggle('on', filters.trash);
+    trash.setAttribute('aria-pressed', filters.trash ? 'true' : 'false'); }
 }
 function iconBtn(symbol, label, onClick, cls){
   const b = el('button','icon-btn' + (cls ? ' ' + cls : ''), symbol);
@@ -4941,13 +4877,7 @@ function cardFor(item, idx){
   badges.appendChild(el('span','badge', item.category || 'Outros'));
   badges.appendChild(el('span','badge lang', langLabel(item.language)));
   (item.tags || []).forEach(function(t){
-    const tb = el('button','badge tag','#' + t);
-    tb.type = 'button'; tb.title = 'Filtrar pela tag ' + t;
-    tb.addEventListener('click', function(){
-      filters.tag = norm(filters.tag) === norm(t) ? '' : t;
-      renderChips(); renderGrid();
-    });
-    badges.appendChild(tb);
+    badges.appendChild(el('span','badge tag','#' + t));
   });
   card.appendChild(badges);
   if(item.description){
@@ -6630,6 +6560,9 @@ function grupoPessoal(rotulo, simbolo, itens, extra) {
 }
 
 function renderAtalhos() {
+  /* Tela limpa: seção "O que está acontecendo?" e favoritos/recentes
+     removidos da interface (pedido do Carlos). Não desenha nada. */
+  return;
   const box = (typeof document !== 'undefined') ? document.querySelector('#quick-search') : null;
   if (!box) return;
   box.classList.add('va-atalhos');
