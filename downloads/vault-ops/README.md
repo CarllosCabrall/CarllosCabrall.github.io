@@ -30,8 +30,10 @@ passa, feito para colar e salvar em segundos.
   (variáveis, if/else, loops, função, menu) e o acervo do dia a dia Fluig:
   coleta para ticket, usuários/licenças, atualização e reinício do Fluig,
   réplica produção → dev **via bucket** (pergunta apps/wcmdir/wdk-data,
-  bucket e senha; dry-run, log e resumo, sem gravar a senha no servidor) +
-  enviar qualquer arquivo/pasta para o bucket, sync bucket/rsync, acesso à
+  bucket, **endpoint — "Qual a URL do endpoint?" com confirmação, porque a
+  URL pode mudar** — e senha; dry-run, log e resumo, sem gravar a senha no
+  servidor) + enviar qualquer arquivo/pasta para o bucket, sync bucket/rsync
+  (todo script que usa bucket pergunta e confirma o endpoint), acesso à
   base, diagnóstico de
   integração, gerador de pedidos — mais 12 checklists de procedimento,
   7 automações orquestradas estilo PIMS (a de réplica virou a via bucket
@@ -63,14 +65,13 @@ passa, feito para colar e salvar em segundos.
   dentro do cofre), rastro luminoso seguindo mouse/toque sem travar clique
   nem rolagem, terminal digitando comandos do acervo, cards em cascata e
   contadores animados (pausa em aba oculta; movimento reduzido desliga).
-- **Vídeos animados (amostra):** botão **▶ Vídeo** na barra de ações de 3
-  itens — **Espaço em disco (df -h)** (Comandos do dia a dia), **Réplica via
-  bucket** e **Checklist: atualização de versão do Fluig** (Automações).
-  Terminal simulado digitando o comando/perguntas, legenda grande em pt-BR,
-  destaque do que olhar e fechamento "o que você faz com isso"; controles de
-  pausar, repetir, avançar cena e velocidade, tudo dentro do cofre, sem
-  rede e sem tocar nos dados (saídas inventadas, sem cliente/host/senha).
-  Amostra para aprovar o estilo antes de gerar os demais.
+- **Vídeos animados (99):** botão **▶ Vídeo** na barra de ações de **todos
+  os 99 itens** (59 automações + 40 comandos). Terminal simulado digitando o
+  comando/perguntas na ordem real do script (nos de bucket, inclusive a
+  pergunta e a confirmação do endpoint), legenda grande em pt-BR, destaque
+  do que olhar e fechamento "o que você faz com isso"; controles de pausar,
+  repetir, avançar cena e velocidade, tudo dentro do cofre, sem rede e sem
+  tocar nos dados (saídas inventadas, sem cliente/host/senha).
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
 
