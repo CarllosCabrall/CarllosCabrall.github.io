@@ -6,10 +6,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070b10">
-<meta name="description" content="ChuvaOps — automações que caem prontas no seu terminal, cifradas no seu navegador.">
+<meta name="description" content="NeoVOps — suas automações prontas no seu terminal, cifradas no seu navegador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg-fav-grad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2322ff88%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2304120a%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22url%28%23lg-fav-grad%29%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M22%2022%20L33%2032%20L22%2042%22%20fill%3D%22none%22%20stroke%3D%22url%28%23lg-fav-grad%29%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%2237%22%20y%3D%2238%22%20width%3D%2210%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%2322ff88%22%2F%3E%3Cg%20fill%3D%22%2322ff88%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2212%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2210%22%20r%3D%222.2%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2254%22%20r%3D%222.2%22%20opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#04120a">
-<title>ChuvaOps — Automações que caem prontas no seu terminal</title>
+<title>NeoVOps — Suas automações prontas no seu terminal</title>
 <style>
 /* ================= VaultOps — tema ================= */
 :root{
@@ -1295,7 +1295,7 @@ dialog.vv-dialog{
 }
 </style>
 <style>
-  /* ===== ChuvaOps v6 — logo animada + nome Matrix ===== */
+  /* ===== NeoVOps v7 — logo animada + nome Matrix ===== */
   .brand-logo{display:block;flex:none;border-radius:26%;
     box-shadow:0 0 22px rgba(34,255,136,.22),0 0 34px rgba(34,211,238,.14)}
   .brand-logo--hero{width:64px;height:64px;--logo-rain-o:.55;--logo-scan-o:.5}
@@ -1320,47 +1320,47 @@ dialog.vv-dialog{
   @keyframes lg-scan{0%,72%{transform:translateY(-70px)}92%,100%{transform:translateY(70px)}}
 
   /* ---- nome animado: legível 94% do tempo ---- */
-  .brand-name-v6{position:relative;display:inline-block;font-weight:800;letter-spacing:.01em;line-height:1.05;white-space:nowrap}
-  .brand-name-v6 .lt{display:inline-block;animation:lt-in .55s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i)*45ms)}
-  .brand-name-v6 .lt.p2{color:var(--c,#22ff88)} /* 2ª metade: verde->ciano, cor por letra via --c */
-  @keyframes lt-in{from{opacity:0;transform:translateY(.45em);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+  .brand-name-v7{position:relative;display:inline-block;font-weight:800;letter-spacing:.01em;line-height:1.05;white-space:nowrap}
+  .brand-name-v7 .lt{display:inline-block;animation:lt-in .55s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i)*45ms)}
+  .brand-name-v7 .lt.p2{color:var(--c,#22ff88)} /* 2ª metade: verde->ciano, cor por letra via --c */
+  @keyframes lt-in{from{opacity:0;transform:translateY(-.5em);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
   /* glitch sutil: camadas ciano/verde só aparecem ~0,35s a cada 7s, deslocamento máx. 2px */
-  .brand-name-v6--hero::before,.brand-name-v6--hero::after{
+  .brand-name-v7--hero::before,.brand-name-v7--hero::after{
     content:attr(data-text);position:absolute;inset:0;opacity:0;pointer-events:none;white-space:nowrap}
-  .brand-name-v6--hero::before{color:#22d3ee;animation:lt-glitch-a 7s steps(1) infinite}
-  .brand-name-v6--hero::after{color:#22ff88;animation:lt-glitch-b 7s steps(1) infinite}
+  .brand-name-v7--hero::before{color:#22d3ee;animation:lt-glitch-a 7s steps(1) infinite}
+  .brand-name-v7--hero::after{color:#22ff88;animation:lt-glitch-b 7s steps(1) infinite}
   @keyframes lt-glitch-a{0%,93%,100%{opacity:0;transform:none}94%{opacity:.75;transform:translate(-2px,1px)}96%{opacity:.5;transform:translate(2px,-1px)}97.5%{opacity:0}}
   @keyframes lt-glitch-b{0%,93%,100%{opacity:0;transform:none}94.5%{opacity:.65;transform:translate(2px,-1px)}96.5%{opacity:.45;transform:translate(-2px,1px)}98%{opacity:0}}
   /* respiro de glow na 2ª metade (sem mexer nas letras) */
-  .brand-name-v6 .p2{animation:lt-in .55s cubic-bezier(.22,.9,.3,1) both,lt-glow 3.4s ease-in-out 1.2s infinite;animation-delay:calc(var(--i)*45ms),calc(1.2s + var(--i)*90ms)}
+  .brand-name-v7 .p2{animation:lt-in .55s cubic-bezier(.22,.9,.3,1) both,lt-glow 3.4s ease-in-out 1.2s infinite;animation-delay:calc(var(--i)*45ms),calc(1.2s + var(--i)*90ms)}
   @keyframes lt-glow{0%,100%{text-shadow:0 0 0 rgba(34,255,136,0)}50%{text-shadow:0 0 14px rgba(34,255,136,.55)}}
-  /* linha-chuva sob o nome: traços descendo/corendo, discreta */
-  .brand-rainline{display:block;height:3px;margin-top:.32em;border-radius:99px;opacity:.8;
+  /* linha Matrix sob o nome: traços correndo, discreta */
+  .brand-matrixline{display:block;height:3px;margin-top:.32em;border-radius:99px;opacity:.8;
     background:repeating-linear-gradient(90deg,#22ff88 0 7px,transparent 7px 14px,#22d3ee 14px 18px,transparent 18px 28px);
     background-size:56px 100%;animation:rainline 1.6s linear infinite;
     -webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
   @keyframes rainline{to{background-position:-56px 0}}
-  .brand-name-v6--hero{font-size:clamp(2rem,7vw,3.1rem)}
-  .brand-name-v6--header{font-size:1.12rem}
-  .brand-name-v6--header .brand-rainline{display:none} /* header de trabalho: calmo, sem glitch/linha */
+  .brand-name-v7--hero{font-size:clamp(2rem,7vw,3.1rem)}
+  .brand-name-v7--header{font-size:1.12rem}
+  .brand-name-v7--header .brand-matrixline{display:none} /* header de trabalho: calmo, sem glitch/linha */
 
   /* aba oculta (o site já põe body.va-paused): nada animando à toa */
   body.va-paused .lg-col,body.va-paused .lg-ring-dash,body.va-paused .lg-pulse,
-  body.va-paused .lg-cursor,body.va-paused .lg-scan,body.va-paused .brand-rainline,
-  body.va-paused .brand-name-v6 .lt,body.va-paused .brand-name-v6--hero::before,
-  body.va-paused .brand-name-v6--hero::after{animation-play-state:paused}
+  body.va-paused .lg-cursor,body.va-paused .lg-scan,body.va-paused .brand-matrixline,
+  body.va-paused .brand-name-v7 .lt,body.va-paused .brand-name-v7--hero::before,
+  body.va-paused .brand-name-v7--hero::after{animation-play-state:paused}
 
   /* movimento reduzido: tudo estático e legível (reforça a regra global do site) */
   @media (prefers-reduced-motion:reduce){
-    .lg-col,.lg-ring-dash,.lg-pulse,.lg-cursor,.lg-scan,.brand-rainline,
-    .brand-name-v6 .lt,.brand-name-v6--hero::before,.brand-name-v6--hero::after{animation:none!important}
-    .brand-name-v6 .lt{opacity:1;transform:none;filter:none}
-    .brand-name-v6--hero::before,.brand-name-v6--hero::after{display:none}
+    .lg-col,.lg-ring-dash,.lg-pulse,.lg-cursor,.lg-scan,.brand-matrixline,
+    .brand-name-v7 .lt,.brand-name-v7--hero::before,.brand-name-v7--hero::after{animation:none!important}
+    .brand-name-v7 .lt{opacity:1;transform:none;filter:none}
+    .brand-name-v7--hero::before,.brand-name-v7--hero::after{display:none}
     .lg-scan{display:none}
   }
-  /* v6: ajustes de encaixe no site */
+  /* v7: ajustes de encaixe no site */
   .brand--hero{flex-wrap:wrap;gap:.9rem 1rem}
-  .brand-name-v6{color:var(--text)}
+  .brand-name-v7{color:var(--text)}
 
 </style>
 </head>
@@ -1371,7 +1371,7 @@ dialog.vv-dialog{
         <stop offset="0" stop-color="#22ff88"/><stop offset="1" stop-color="#22d3ee"/>
       </linearGradient>
       <clipPath id="lg-clip"><rect width="64" height="64" rx="14"/></clipPath>
-      <symbol id="logo-v6" viewBox="0 0 64 64">
+      <symbol id="logo-v7" viewBox="0 0 64 64">
         <rect width="64" height="64" rx="14" fill="#04120a"/>
         <g clip-path="url(#lg-clip)">
           <!-- chuva Matrix: cada coluna tem o padrão duplicado (período 28) p/ loop sem salto -->
@@ -1389,6 +1389,8 @@ dialog.vv-dialog{
         <!-- prompt de automação >_ -->
         <path d="M23 23 L33 32 L23 41" fill="none" stroke="url(#lg-grad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <rect class="lg-cursor" x="36" y="38.5" width="9" height="4.5" rx="2" fill="#22ff88"/>
+        <!-- V do NeoVOps: marca discreta na base do anel do cofre -->
+        <path d="M28.5 49.5 L32 53 L35.5 49.5" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <rect width="64" height="64" rx="14" fill="none" stroke="rgba(34,255,136,.35)" stroke-width="1.5"/>
       </symbol>
     </defs>
@@ -1403,16 +1405,16 @@ dialog.vv-dialog{
       <!-- HERO: a imagem gerada (cofre/terminal futurista com fumaça) entra como
            fundo deste bloco via --hero-image no CSS. -->
       <div class="brand brand--hero">
-        <svg class="brand-logo brand-logo--hero" aria-hidden="true"><use href="#logo-v6"/></svg>
-        <span class="brand-name-v6 brand-name-v6--hero" role="img" aria-label="ChuvaOps" data-text="ChuvaOps"><span aria-hidden="true"><span class="lt" style="--i:0">C</span><span class="lt" style="--i:1">h</span><span class="lt" style="--i:2">u</span><span class="lt" style="--i:3">v</span><span class="lt" style="--i:4">a</span><span class="lt p2" style="--i:5;--c:#22ff88">O</span><span class="lt p2" style="--i:6;--c:#2ee6a8">p</span><span class="lt p2" style="--i:7;--c:#22d3ee">s</span></span><span class="brand-rainline" aria-hidden="true"></span></span>
+        <svg class="brand-logo brand-logo--hero" aria-hidden="true"><use href="#logo-v7"/></svg>
+        <span class="brand-name-v7 brand-name-v7--hero" role="img" aria-label="NeoVOps" data-text="NeoVOps"><span aria-hidden="true"><span class="lt" style="--i:0">N</span><span class="lt" style="--i:1">e</span><span class="lt" style="--i:2">o</span><span class="lt p2" style="--i:3;--c:#22ff88">V</span><span class="lt p2" style="--i:4;--c:#2ee6a8">O</span><span class="lt p2" style="--i:5;--c:#2dd4bf">p</span><span class="lt p2" style="--i:6;--c:#22d3ee">s</span></span><span class="brand-matrixline" aria-hidden="true"></span></span>
       </div>
-      <h1 class="hero-title">Automações que caem prontas <span class="grad">no seu terminal.</span></h1>
+      <h1 class="hero-title">Suas automações prontas <span class="grad">no seu terminal.</span></h1>
       <p class="hero-sub">Colou, salvou, achou. Tudo cifrado com a sua senha, direto neste navegador — sem conta, sem servidor.</p>
       <div class="hero-points" aria-hidden="true">
         <span>🔐 Cifrado (AES-GCM)</span><span>⚡ Copiar em 1 clique</span><span>🔎 Busca no código</span><span>💾 Backup exportável</span>
       </div>
       <div class="terminal" aria-hidden="true">
-        <div class="terminal-bar"><i></i><i></i><i></i><span>chuvaops — terminal</span></div>
+        <div class="terminal-bar"><i></i><i></i><i></i><span>neovops — terminal</span></div>
         <div class="terminal-body" id="terminal-body"></div>
       </div>
     </div>
@@ -1485,8 +1487,8 @@ dialog.vv-dialog{
   <header class="app-header">
     <div class="wrap">
       <div class="brand">
-        <svg class="brand-logo brand-logo--header" aria-hidden="true"><use href="#logo-v6"/></svg>
-        <span class="brand-name-v6 brand-name-v6--header" role="img" aria-label="ChuvaOps" data-text="ChuvaOps"><span aria-hidden="true"><span class="lt" style="--i:0">C</span><span class="lt" style="--i:1">h</span><span class="lt" style="--i:2">u</span><span class="lt" style="--i:3">v</span><span class="lt" style="--i:4">a</span><span class="lt p2" style="--i:5;--c:#22ff88">O</span><span class="lt p2" style="--i:6;--c:#2ee6a8">p</span><span class="lt p2" style="--i:7;--c:#22d3ee">s</span></span></span>
+        <svg class="brand-logo brand-logo--header" aria-hidden="true"><use href="#logo-v7"/></svg>
+        <span class="brand-name-v7 brand-name-v7--header" role="img" aria-label="NeoVOps" data-text="NeoVOps"><span aria-hidden="true"><span class="lt" style="--i:0">N</span><span class="lt" style="--i:1">e</span><span class="lt" style="--i:2">o</span><span class="lt p2" style="--i:3;--c:#22ff88">V</span><span class="lt p2" style="--i:4;--c:#2ee6a8">O</span><span class="lt p2" style="--i:5;--c:#2dd4bf">p</span><span class="lt p2" style="--i:6;--c:#22d3ee">s</span></span></span>
       </div>
       <div class="header-actions">
         <button class="btn btn-primary" id="btn-new" type="button">＋ <span class="lbl-txt">Nova automação</span></button>
@@ -1503,7 +1505,7 @@ dialog.vv-dialog{
     </div>
 
     <div class="terminal va-live-terminal" aria-hidden="true">
-      <div class="terminal-bar"><i></i><i></i><i></i><span>chuvaops — suas automações ao vivo</span></div>
+      <div class="terminal-bar"><i></i><i></i><i></i><span>neovops — suas automações ao vivo</span></div>
       <div class="terminal-body" id="vault-terminal-body"></div>
     </div>
 
@@ -1529,7 +1531,7 @@ dialog.vv-dialog{
     <div class="grid" id="grid"></div>
     <div id="empty-slot"></div>
   </main>
-  <p class="app-foot">ChuvaOps guarda tudo cifrado neste navegador. Exporte um backup para não perder nada.</p>
+  <p class="app-foot">NeoVOps guarda tudo cifrado neste navegador. Exporte um backup para não perder nada.</p>
 </section>
 
 <!-- ================= EDITOR ================= -->
@@ -1587,7 +1589,7 @@ dialog.vv-dialog{
   <div class="dlg-body">
     <div class="help-sec">
       <h3>Como funciona</h3>
-      <p>O ChuvaOps guarda suas automações <strong>neste navegador</strong>, dentro de um cofre cifrado com a sua senha (PBKDF2 + AES-GCM). Nada sai do aparelho: não há conta nem servidor. A senha nunca é guardada — só a chave derivada fica na memória enquanto o cofre está aberto.</p>
+      <p>O NeoVOps guarda suas automações <strong>neste navegador</strong>, dentro de um cofre cifrado com a sua senha (PBKDF2 + AES-GCM). Nada sai do aparelho: não há conta nem servidor. A senha nunca é guardada — só a chave derivada fica na memória enquanto o cofre está aberto.</p>
       <p style="margin-top:.5rem">“Lembrar de mim” guarda neste aparelho uma sessão de 7 dias (a chave de desbloqueio, não a senha), para você não digitar a senha toda vez. Em aparelho compartilhado, deixe desmarcado e use <strong>Bloquear</strong> ao sair.</p>
     </div>
     <div class="help-sec">
@@ -2873,7 +2875,7 @@ dialog.vv-dialog{
     var pausa = limitar(cfg.pausa || 2600, 900, 8000);
     var lista = normalizarComandos(comandos);
     if (!lista.length) {
-      lista = [{ comando: 'chuvaops buscar "bucket"', saida: '✓ automações do seu cofre, na hora' }];
+      lista = [{ comando: 'neovops buscar "bucket"', saida: '✓ automações do seu cofre, na hora' }];
     }
 
     var timer = null;
@@ -4938,10 +4940,10 @@ async function exportBackup(){
     }
     if(!isVaultRecord(rec)){ toast('Nenhum cofre para exportar ainda.', true); return; }
     const payload = {
-      app:'ChuvaOps', type:'vault-backup', v:1,
+      app:'NeoVOps', type:'vault-backup', v:1,
       exportedAt:new Date().toISOString(), vault:rec
     };
-    const name = 'chuvaops-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    const name = 'neovops-backup-' + new Date().toISOString().slice(0,10) + '.json';
     downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' }), name);
     toast(vaultDirty
       ? 'Backup exportado com o estado atual da tela (cifrado).'
@@ -4951,9 +4953,9 @@ async function exportBackup(){
 async function importBackupFile(file){
   let parsed;
   try{ parsed = JSON.parse(await file.text()); }
-  catch(e){ toast('Arquivo inválido: não é um backup do ChuvaOps.', true); return; }
+  catch(e){ toast('Arquivo inválido: não é um backup do NeoVOps.', true); return; }
   const rec = parsed && parsed.vault ? parsed.vault : parsed;
-  if(!isVaultRecord(rec)){ toast('Arquivo inválido: não é um backup do ChuvaOps.', true); return; }
+  if(!isVaultRecord(rec)){ toast('Arquivo inválido: não é um backup do NeoVOps.', true); return; }
   const existing = await DB.get('vault').catch(function(){ return null; });
   if(existing){
     const ok = await confirmAction('Importar backup?',
@@ -5011,7 +5013,7 @@ function wireUI(){
   $('#btn-export-raw').addEventListener('click', function(){
     if(!vaultRecordInvalido){ toast('Nenhum registro bruto para baixar.', true); return; }
     downloadBlob(new Blob([JSON.stringify(vaultRecordInvalido, null, 2)],
-      { type:'application/json' }), 'chuvaops-registro-bruto.json');
+      { type:'application/json' }), 'neovops-registro-bruto.json');
     toast('Registro bruto baixado. Guarde sem editar.');
   });
   $('#confirm-yes').addEventListener('click', function(){ settleConfirm(true); });
@@ -5105,11 +5107,11 @@ function startTerminal(){
   if(!box || terminalIniciado) return;
   terminalIniciado = true;
   const lines = [
-    ['$ chuvaops abrir', ''],
+    ['$ neovops abrir', ''],
     ['', 'cofre desbloqueado ✓'],
-    ['$ chuvaops buscar "bucket"', ''],
+    ['$ neovops buscar "bucket"', ''],
     ['', '4 automações encontradas'],
-    ['$ chuvaops copiar replica-via-bucket', ''],
+    ['$ neovops copiar replica-via-bucket', ''],
     ['', 'copiado para a área de transferência ✓']
   ];
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5441,7 +5443,7 @@ async function init(){
   wireUI();
   if(!window.crypto || !crypto.subtle || !window.indexedDB){
     showAuthForm('setup'); showView('auth');
-    showError('#setup-error','Este navegador/contexto não oferece a criptografia necessária (WebCrypto + IndexedDB). Abra o ChuvaOps por HTTPS num navegador atual.');
+    showError('#setup-error','Este navegador/contexto não oferece a criptografia necessária (WebCrypto + IndexedDB). Abra o NeoVOps por HTTPS num navegador atual.');
     $('#setup-btn').disabled = true;
     return;
   }
