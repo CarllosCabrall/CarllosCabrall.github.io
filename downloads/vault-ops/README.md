@@ -1,8 +1,8 @@
-# VaultOps — Cofre de Scripts
+# VaultOps — Cofre de Automações
 
-Cofre pessoal de scripts, comandos e passo a passos do Carlos, com cara de DevOps:
-futurista, fundo Matrix animado com fumaça e rastro luminoso onde o cursor
-passa, feito para colar e salvar em segundos.
+Cofre pessoal de automações, comandos e passo a passos do Carlos, com cara de
+DevOps: futurista, fundo Matrix animado com fumaça e rastro luminoso onde o
+cursor passa, feito para colar e salvar em segundos.
 
 **Usar:** https://carlloscabrall.github.io/vault-ops/
 
@@ -13,67 +13,65 @@ passa, feito para colar e salvar em segundos.
   não abre — não existe recuperação. Guarde a senha e exporte backup.
 - **Login:** senha + "lembrar de mim" (sessão de 7 dias neste aparelho, sem
   guardar a senha em texto puro). Botão Bloquear encerra a sessão.
-- **Salvar script:** botão Novo script → título, o que ele faz, cole o código,
-  linguagem, categoria, tags e passo a passo. Buscar, filtrar, favoritar,
-  copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
-  versões incluídos. Os contadores mostram o que você já tem guardado.
-- **Duas abas:** **⚙ Automação** (8 itens: processos do PIMS/pacote
-  automacoes-totvs e tudo que usa bucket) e **Script** (32 scripts de sustentação
-  DevOps/cloud somente-leitura: consumo de máquina, Java/WildFly, disco,
-  rede/DNS, logs/serviços e certificados), com contador em cada uma (`Alt+1`/`Alt+2`
-  trocam). A busca acha nas duas e cada resultado mostra o selo da aba; ao
-  criar/editar, o seletor "Onde guardar?" decide onde o item mora.
-- **Já vem com 8 itens em Automação** (pacote automacoes-totvs: download + os 3 scripts; e os 4 de bucket):
-  réplica produção → dev **via bucket** nas duas
-  direções (primeira pergunta: **"Você está baixando para o bucket ou está
-  enviando?"** — 1 = origem → bucket, 2 = bucket → destino; depois o
-  cadastro nesta ordem: bucket, senha e **endpoint — "Qual a URL do
-  endpoint?" com confirmação, porque a URL pode mudar** — e só então
-  apps/wcmdir/wdk-data; dry-run, log e resumo, sem gravar a senha no
-  servidor) + baixar para o bucket ou enviar qualquer arquivo/pasta e sync
-  com bucket nas duas direções (mesma pergunta e mesma ordem em tudo que
-  usa bucket). Descrições resumidas em todos ("o que faz + use quando…").
-  Edite ou apague como quiser; nenhum dado de cliente no seed (só
-  placeholders). No recomeço em 2 abas, tudo que não é um dos 8 de
-  Automação vai para a lixeira do cofre antigo (nada é apagado de vez,
-  dá para restaurar; restaurar cai em Script, ou em Automação se for um
-  dos 8) e a aba Script traz os 32 scripts de sustentação.
-- **Atalhos por situação:** "O que está acontecendo?" — cliente reclamou
-  de lentidão, disco cheio, erro no log, serviço caiu, certificado
-  vencendo, site não responde (e mais situações) abrem direto o script
-  certo ou o assistente com a ordem de investigação; favoritos e recentes
-  logo abaixo. Teclado: `/` busca, `N` novo script, `Esc` limpa.
-- **Busca por descrição:** escreva do seu jeito ("ver log", "disco cheio",
-  "atualizar fluig", "usuários ativos", "pedir backup") e o script certo
-  sobe no topo, com sugestões enquanto digita.
-- **Assistente direto:** orbe no canto — descreva o problema ("disco
-  cheio", "réplica", "enviar pro bucket") e ele responde só com o que fazer,
-  em passos numerados na ordem (no máximo 3, com Abrir/Copiar e o selo da
-  aba; aviso de 1 linha só em passo destrutivo). É inteligência local
-  (regras + sinônimos + ranking sobre o próprio cofre), offline, nada sai
-  do aparelho; não é um LLM na nuvem.
+- **Salvar automação:** botão Nova automação → título, o que ela faz, cole o
+  código/comando, linguagem e passo a passo. Buscar, favoritar, copiar em
+  1 clique, baixar como arquivo, duplicar, lixeira e histórico de versões
+  incluídos. Os contadores mostram o que você já tem guardado.
+- **Só Automação:** uma lista única com as **8 automações** (processos do
+  PIMS/pacote automacoes-totvs e tudo que usa bucket). Item pessoal criado
+  por você entra na mesma lista. Na migração de cofres antigos, os itens que
+  não são uma das 8 nem pessoais vão para a lixeira (nada é apagado de vez,
+  dá para restaurar).
+- **Já vem com 8 itens** (pacote automacoes-totvs: download + os 3 scripts;
+  e os 4 de bucket): réplica **via bucket** nas duas direções (primeira
+  pergunta: **"Você está baixando para o bucket ou está enviando?"** — 1 =
+  origem → bucket, 2 = bucket → destino; depois o cadastro nesta ordem:
+  bucket, senha e **endpoint — "Qual a URL do endpoint?" com confirmação,
+  porque a URL pode mudar** — e só então apps/wcmdir/wdk-data; dry-run, log
+  e resumo, sem gravar a senha no servidor) + enviar ou baixar qualquer
+  arquivo/pasta e sync com bucket nas duas direções (mesma pergunta e mesma
+  ordem em tudo que usa bucket). Descrições resumidas em todos. Edite ou
+  apague como quiser; nenhum dado de cliente no seed (só placeholders).
+- **Executáveis baixáveis:** mesmo padrão do pacote automacoes-totvs —
+  comando único de download cria a pasta `automacoesagro` com os scripts já
+  executáveis, e cada card roda simples depois. Os 4 de bucket são arquivos
+  `.sh` de verdade em [`scripts/`](scripts/); o instalador
+  `baixar-automacoes.sh` baixa as 7 automações de uma vez para
+  `automacoesagro/` (os 4 de bucket + os 3 do pacote automacoes-totvs):
+  `curl -fLO https://carlloscabrall.github.io/vault-ops/scripts/baixar-automacoes.sh && bash baixar-automacoes.sh`
+  e depois, por exemplo, `bash automacoesagro/replica-volume-bucket.sh`. Nenhum executável guarda credencial: bucket, senha
+  (invisível, só na memória) e endpoint são perguntados em toda execução,
+  com dry-run e confirmação antes de transferir.
+- **Atalhos por situação:** "O que está acontecendo?" abre direto a
+  automação certa; favoritos e recentes logo abaixo. Teclado: `/` busca,
+  `N` nova automação, `Esc` limpa.
+- **Busca por intenção:** escreva do seu jeito ("réplica", "sync bucket",
+  "certificado", "Multicultivo", "PIMS") e a automação certa sobe no topo,
+  com sugestões enquanto digita.
+- **Assistente direto:** orbe no canto — descreva o que precisa ("réplica",
+  "enviar pro bucket") e ele responde só com o que fazer, em passos
+  numerados na ordem (no máximo 3, com Abrir/Copiar; aviso de 1 linha só em
+  passo destrutivo). São regras locais sobre o próprio cofre, offline, nada
+  sai do aparelho.
 - **Cofre vivo:** chuva Matrix atrás da fumaça (forte no login, discreta
   dentro do cofre), rastro luminoso seguindo mouse/toque sem travar clique
   nem rolagem, terminal digitando comandos do acervo, cards em cascata e
   contadores animados (pausa em aba oculta; movimento reduzido desliga).
-- **Vídeos animados (8):** botão **▶ Vídeo** na barra de ações dos **8
-  itens de Automação**; script pessoal novo não tem vídeo. Terminal simulado digitando o
-  comando/perguntas na ordem real do script (nos de bucket, a direção e o
-  cadastro bucket → senha → endpoint com confirmação; nos scripts Bash, a
-  cena "Como executar" com `vi` → colar → `:wq` → `chmod +x` → `./nome.sh`;
-  nos comandos soltos, a legenda de colar direto no terminal), legenda
-  grande em pt-BR, destaque
-  do que olhar e fechamento "o que você faz com isso"; controles de pausar,
-  repetir, avançar cena e velocidade, tudo dentro do cofre, sem rede e sem
-  tocar nos dados (saídas inventadas, sem cliente/host/senha).
-- **Como executar:** ao abrir um item, script Bash completo mostra o bloco
-  **"Como executar este script"** (`vi nome.sh` → pressione `i`, cole o
-  código, `ESC`, `:wq` → `chmod +x nome.sh` → `./nome.sh`, com botões de
-  copiar e o mesmo nome `.sh` do vídeo); comando solto mostra só "cole
-  direto no terminal e pressione ENTER" (sem `vi`/`chmod`); checklist/texto
+- **Vídeos animados (8):** botão **▶ Vídeo** na barra de ações das **8
+  automações**; automação pessoal nova não tem vídeo. Terminal simulado
+  digitando o comando/perguntas na ordem real (nos de bucket, o download por
+  `curl` e depois a direção e o cadastro bucket → senha → endpoint com
+  confirmação), legenda grande em pt-BR, destaque do que olhar e fechamento
+  "o que você faz com isso"; controles de pausar, repetir, avançar cena e
+  velocidade, tudo dentro do cofre, sem rede e sem tocar nos dados (saídas
+  inventadas, sem cliente/host/senha).
+- **Como executar:** ao abrir um item, comando solto (como os `curl` de
+  download) mostra só "cole direto no terminal e pressione ENTER"; script
+  Bash completo colado por você mostra o bloco **"Como executar esta
+  automação"** (`vi nome.sh` → pressione `i`, cole o código, `ESC`, `:wq` →
+  `chmod +x nome.sh` → `./nome.sh`, com botões de copiar); checklist/texto
   não recebe guia indevido. Vale também para item pessoal novo, pela
-  classificação do conteúdo. O assistente responde "como
-  executo?", "precisa de chmod?" e "como uso o vi?" direto.
+  classificação do conteúdo.
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
 
@@ -93,6 +91,6 @@ design e quem protege é o RLS + a cifra no cliente.
 
 ## Código
 
-`index.html` único e autossuficiente (sem dependências externas), publicado
-também em `/vault-ops/` no GitHub Pages. Repo próprio sugerido para o futuro:
-`vault-ops`.
+`index.html` único e autossuficiente (sem dependências externas) + os
+executáveis em `scripts/`, publicados também em `/vault-ops/` no GitHub
+Pages. Repo próprio sugerido para o futuro: `vault-ops`.
