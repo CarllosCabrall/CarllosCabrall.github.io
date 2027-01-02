@@ -40,6 +40,11 @@ header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backd
 .logo{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:var(--text);font-weight:800;font-size:1.18rem;min-height:44px}
 .logo .ops{color:var(--red2)}
 .logo svg{flex:none;filter:drop-shadow(0 0 8px rgba(225,6,0,.6))}
+/* logo+nome do header animados igual ao hero (CSS puro, discreto) */
+.logo .sn-shield{width:34px;height:34px}
+.logo-name{position:relative;display:inline-flex;gap:.28em;padding-bottom:.22em;white-space:nowrap}
+.logo-name .sn-ch{animation:snWave 6s ease-in-out infinite;animation-delay:calc(var(--i)*80ms)}
+.logo-name .ops{color:var(--red2)}
 .status-pill{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;
   color:var(--green-t);border:1px solid rgba(47,191,113,.5);background:rgba(47,191,113,.1);padding:.42rem .8rem;border-radius:999px}
 .status-pill.alarm{color:var(--red-t);border-color:rgba(255,59,48,.65);background:rgba(225,6,0,.14)}
@@ -300,7 +305,7 @@ html.js .reveal.in{opacity:1;transform:none}
   .hero .telemetry{margin-top:.8rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .sentinela-name .sn-ch,.sn-shield-wrap::after,
+  .sentinela-name .sn-ch,.logo-name .sn-ch,.sn-shield-wrap::after,
   .sn-scan::after,.sn-ecg-run{animation:none !important}
   .sn-ch{opacity:1 !important}
   .sn-ecg-run{stroke-dasharray:none;stroke-dashoffset:0}
@@ -315,8 +320,8 @@ setTimeout(function(){document.querySelectorAll(".reveal").forEach(function(el){
 <header>
   <div class="wrap bar">
     <a class="logo" href="#top" aria-label="Sentinela Ops — voltar ao topo">
-      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 2 27 6v9c0 7-4.6 12.4-11 15C9.6 27.4 5 22 5 15V6Z" fill="none" stroke="#ff3b30" stroke-width="2.4"/><path d="M8 16h5l2.4-5 3.2 9L21 16h3" fill="none" stroke="#ff8a80" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      <span>Sentinela&nbsp;<span class="ops">Ops</span></span>
+      <span class="sn-shield-wrap" aria-hidden="true"><svg class="sn-shield" viewBox="0 0 32 32" focusable="false"><defs><linearGradient id="snShieldGradH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(225,6,0,.28)"/><stop offset="1" stop-color="rgba(225,6,0,.05)"/></linearGradient></defs><path d="M16 2 27 6v9c0 7-4.6 12.4-11 15C9.6 27.4 5 22 5 15V6Z" fill="url(#snShieldGradH)" stroke="#ff3b30" stroke-width="2.4" stroke-linejoin="round"/><path class="sn-ecg-base" d="M8 16h4.6l1.9-4.2 3 7.4 1.9-3.2H24"/><path class="sn-ecg-run" pathLength="100" d="M8 16h4.6l1.9-4.2 3 7.4 1.9-3.2H24"/></svg></span>
+      <span class="logo-name" aria-hidden="true"><span class="sn-word"><span class="sn-ch" style="--i:0">S</span><span class="sn-ch" style="--i:1">e</span><span class="sn-ch" style="--i:2">n</span><span class="sn-ch" style="--i:3">t</span><span class="sn-ch" style="--i:4">i</span><span class="sn-ch" style="--i:5">n</span><span class="sn-ch" style="--i:6">e</span><span class="sn-ch" style="--i:7">l</span><span class="sn-ch" style="--i:8">a</span></span><span class="sn-word ops"><span class="sn-ch" style="--i:9">O</span><span class="sn-ch" style="--i:10">p</span><span class="sn-ch" style="--i:11">s</span></span><span class="sn-scan"></span></span>
     </a>
     <span class="status-pill" id="global-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="global-pill-text">VIGIANDO</span></span>
     <span class="clock" aria-hidden="true">UTC <b id="clock">--:--:--</b></span>
