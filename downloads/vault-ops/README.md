@@ -1,4 +1,4 @@
-# VaultOps — Cofre de Automações
+# AutoMatrix — Cofre de Automações
 
 Cofre pessoal de automações, comandos e passo a passos do Carlos, com cara de
 DevOps: futurista, fundo Matrix animado com fumaça e rastro luminoso onde o
@@ -85,7 +85,7 @@ Limpar os dados do navegador apaga o cofre daqui — por isso o backup.
 A camada para o Supabase free está pronta em [`supabase/`](supabase/):
 `schema.sql` (tabelas + RLS, payload cifrado no cliente) e `GUIA-NUVEM.md`
 com o passo a passo. A conta/projeto só o Carlos pode criar; até lá, o
-VaultOps **não sincroniza** entre aparelhos — backup exportado/importado é o
+AutoMatrix **não sincroniza** entre aparelhos — backup exportado/importado é o
 caminho. Nunca coloque `service_role` no site; a anon key é pública por
 design e quem protege é o RLS + a cifra no cliente.
 
