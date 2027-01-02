@@ -18,8 +18,9 @@ passa, feito para colar e salvar em segundos.
   copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
   versões incluídos. Os contadores mostram o que você já tem guardado.
 - **Duas abas:** **⚙ Automação** (8 itens: processos do PIMS/pacote
-  automacoes-totvs e tudo que usa bucket) e **Script** (vazia, para ir
-  colocando os seus aos poucos), com contador em cada uma (`Alt+1`/`Alt+2`
+  automacoes-totvs e tudo que usa bucket) e **Script** (32 scripts de sustentação
+  DevOps/cloud somente-leitura: consumo de máquina, Java/WildFly, disco,
+  rede/DNS, logs/serviços e certificados), com contador em cada uma (`Alt+1`/`Alt+2`
   trocam). A busca acha nas duas e cada resultado mostra o selo da aba; ao
   criar/editar, o seletor "Onde guardar?" decide onde o item mora.
 - **Já vem com 8 itens em Automação** (pacote automacoes-totvs: download + os 3 scripts; e os 4 de bucket):
@@ -36,7 +37,7 @@ passa, feito para colar e salvar em segundos.
   placeholders). No recomeço em 2 abas, tudo que não é um dos 8 de
   Automação vai para a lixeira do cofre antigo (nada é apagado de vez,
   dá para restaurar; restaurar cai em Script, ou em Automação se for um
-  dos 8) e a aba Script abre vazia para preencher aos poucos.
+  dos 8) e a aba Script traz os 32 scripts de sustentação.
 - **Atalhos por situação:** "O que está acontecendo?" — cliente reclamou
   de lentidão, disco cheio, erro no log, serviço caiu, certificado
   vencendo, site não responde (e mais situações) abrem direto o script
