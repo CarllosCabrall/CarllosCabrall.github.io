@@ -29,11 +29,14 @@ passa, feito para colar e salvar em segundos.
   Java pesado, porta ocupada, certificado, backup…), scripts básicos
   (variáveis, if/else, loops, função, menu) e o acervo do dia a dia Fluig:
   coleta para ticket, usuários/licenças, atualização e reinício do Fluig,
-  réplica produção → dev **via bucket** (pergunta apps/wcmdir/wdk-data,
-  bucket, **endpoint — "Qual a URL do endpoint?" com confirmação, porque a
-  URL pode mudar** — e senha; dry-run, log e resumo, sem gravar a senha no
-  servidor) + enviar qualquer arquivo/pasta para o bucket, sync bucket/rsync
-  (todo script que usa bucket pergunta e confirma o endpoint), acesso à
+  réplica produção → dev **via bucket** nas duas direções (primeira pergunta:
+  **"Você está baixando para o bucket ou está enviando?"** — 1 = origem →
+  bucket, 2 = bucket → destino; depois o cadastro nesta ordem: bucket,
+  senha e **endpoint — "Qual a URL do endpoint?" com confirmação, porque a
+  URL pode mudar** — e só então apps/wcmdir/wdk-data; dry-run, log e resumo,
+  sem gravar a senha no servidor) + baixar para o bucket ou enviar qualquer
+  arquivo/pasta, sync com bucket nas duas direções (mesma pergunta e mesma
+  ordem em tudo que usa bucket; inventariar não tem direção), acesso à
   base, diagnóstico de
   integração, gerador de pedidos — mais 12 checklists de procedimento,
   7 automações orquestradas estilo PIMS (a de réplica virou a via bucket
@@ -67,11 +70,23 @@ passa, feito para colar e salvar em segundos.
   contadores animados (pausa em aba oculta; movimento reduzido desliga).
 - **Vídeos animados (99):** botão **▶ Vídeo** na barra de ações de **todos
   os 99 itens** (59 automações + 40 comandos). Terminal simulado digitando o
-  comando/perguntas na ordem real do script (nos de bucket, inclusive a
-  pergunta e a confirmação do endpoint), legenda grande em pt-BR, destaque
+  comando/perguntas na ordem real do script (nos de bucket, a direção e o
+  cadastro bucket → senha → endpoint com confirmação; nos scripts Bash, a
+  cena "Como executar" com `vi` → colar → `:wq` → `chmod +x` → `./nome.sh`;
+  nos comandos soltos, a legenda de colar direto no terminal), legenda
+  grande em pt-BR, destaque
   do que olhar e fechamento "o que você faz com isso"; controles de pausar,
   repetir, avançar cena e velocidade, tudo dentro do cofre, sem rede e sem
   tocar nos dados (saídas inventadas, sem cliente/host/senha).
+- **Como executar:** ao abrir um item, script Bash completo mostra o bloco
+  **"Como executar este script"** (`vi nome.sh` → pressione `i`, cole o
+  código, `ESC`, `:wq` → `chmod +x nome.sh` → `./nome.sh`, com botões de
+  copiar e o mesmo nome `.sh` do vídeo); comando solto mostra só "cole
+  direto no terminal e pressione ENTER" (sem `vi`/`chmod`); checklist/texto
+  não recebe guia indevido. Vale também para item pessoal novo, pela
+  classificação do conteúdo (52 scripts completos, 35 comandos soltos e 12
+  checklists/texto nos 99 de fábrica). O assistente responde "como
+  executo?", "precisa de chmod?" e "como uso o vi?" direto.
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
 
