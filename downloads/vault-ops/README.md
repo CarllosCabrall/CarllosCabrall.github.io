@@ -17,39 +17,32 @@ passa, feito para colar e salvar em segundos.
   linguagem, categoria, tags e passo a passo. Buscar, filtrar, favoritar,
   copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
   versões incluídos. Os contadores mostram o que você já tem guardado.
-- **Duas abas:** **⚙ Automações** (processos e scripts completos — fluxos
-  guiados, checklists de procedimento e etapas de automação) e
-  **>_ Comandos do dia a dia** (só comandos simples, tipo `df -h`: abriu,
-  copiou, rodou, acabou), com contador em cada uma (`Alt+1`/`Alt+2` trocam).
-  A busca acha
-  nas duas e cada resultado mostra o selo da aba; ao criar/editar, o seletor
+- **Três abas:** **⚙ Automações** (22 processos e scripts completos),
+  **>_ Comandos do dia a dia** (20 comandos simples, tipo `df -h`: abriu,
+  copiou, rodou, acabou) e **$_ Comandos básicos** (98 comandos para quem
+  está começando, com o que faz, exemplo e cuidado na descrição), com
+  contador em cada uma (`Alt+1`/`Alt+2`/`Alt+3` trocam). A busca acha nas
+  três e cada resultado mostra o selo da aba; ao criar/editar, o seletor
   "Onde guardar?" decide onde o item mora.
-- **Já vem com 99 scripts** (59 automações + 40 comandos): pacote automacoes-totvs (download + os 3
-  scripts), diag-servidor.sh, comandos Linux do dia a dia (log, disco,
-  Java pesado, porta ocupada, certificado, backup…), scripts básicos
-  (variáveis, if/else, loops, função, menu) e o acervo do dia a dia Fluig:
-  coleta para ticket, usuários/licenças, atualização e reinício do Fluig,
-  réplica produção → dev **via bucket** nas duas direções (primeira pergunta:
-  **"Você está baixando para o bucket ou está enviando?"** — 1 = origem →
-  bucket, 2 = bucket → destino; depois o cadastro nesta ordem: bucket,
-  senha e **endpoint — "Qual a URL do endpoint?" com confirmação, porque a
-  URL pode mudar** — e só então apps/wcmdir/wdk-data; dry-run, log e resumo,
-  sem gravar a senha no servidor) + baixar para o bucket ou enviar qualquer
-  arquivo/pasta, sync com bucket nas duas direções (mesma pergunta e mesma
-  ordem em tudo que usa bucket; inventariar não tem direção), acesso à
-  base, diagnóstico de
-  integração, gerador de pedidos — mais 12 checklists de procedimento,
-  7 automações orquestradas estilo PIMS (a de réplica virou a via bucket
-  acima) e 18 scripts de etapa de automação
-  (procedimento → automação → etapas, todos em Automações). Descrições resumidas em todos
-  ("o que faz + use quando…"). Edite ou apague como quiser; nenhum dado de
-  cliente no seed (só placeholders). Cofre já criado recebe os scripts
-  novos uma única vez ao desbloquear, sem duplicar, sem ressuscitar
-  excluídos e sem sobrescrever edição sua. Na v4.1, cofre já criado tem os
-  itens seed reclassificados uma única vez ao desbloquear (etapas e scripts
-  completos vão para Automações; só comando simples, tipo `df -h`, fica em
-  Comandos do dia a dia), sem mexer em item pessoal nem no que você moveu
-  manualmente.
+- **Já vem com 140 itens** (22 automações + 20 comandos do dia a dia + 98
+  comandos básicos): pacote automacoes-totvs (download + os 3 scripts),
+  diag-servidor.sh, comandos Linux do dia a dia (log, disco, Java pesado,
+  porta ocupada, certificado, backup…) e o acervo Fluig enxuto: atualização
+  e reinício do Fluig, réplica produção → dev **via bucket** nas duas
+  direções (primeira pergunta: **"Você está baixando para o bucket ou está
+  enviando?"** — 1 = origem → bucket, 2 = bucket → destino; depois o
+  cadastro nesta ordem: bucket, senha e **endpoint — "Qual a URL do
+  endpoint?" com confirmação, porque a URL pode mudar** — e só então
+  apps/wcmdir/wdk-data; dry-run, log e resumo, sem gravar a senha no
+  servidor) + baixar para o bucket ou enviar qualquer arquivo/pasta e sync
+  com bucket nas duas direções (mesma pergunta e mesma ordem em tudo que
+  usa bucket). Descrições resumidas em todos ("o que faz + use quando…").
+  Edite ou apague como quiser; nenhum dado de cliente no seed (só
+  placeholders). Cofre já criado recebe os itens novos (inclusive os 98
+  básicos) uma única vez ao desbloquear, sem duplicar, sem ressuscitar
+  excluídos e sem sobrescrever edição sua; na limpa do acervo, os 57 itens
+  removidos do cofre antigo vão para a lixeira (nada é apagado de vez) e
+  item pessoal/duplicado fica intacto.
 - **Atalhos por situação:** "O que está acontecendo?" — cliente reclamou
   de lentidão, disco cheio, erro no log, serviço caiu, certificado
   vencendo, site não responde (e mais situações) abrem direto o script
@@ -68,8 +61,9 @@ passa, feito para colar e salvar em segundos.
   dentro do cofre), rastro luminoso seguindo mouse/toque sem travar clique
   nem rolagem, terminal digitando comandos do acervo, cards em cascata e
   contadores animados (pausa em aba oculta; movimento reduzido desliga).
-- **Vídeos animados (99):** botão **▶ Vídeo** na barra de ações de **todos
-  os 99 itens** (59 automações + 40 comandos). Terminal simulado digitando o
+- **Vídeos animados (42):** botão **▶ Vídeo** na barra de ações dos **42
+  itens antigos** (22 automações + 20 comandos do dia a dia); os 98
+  comandos básicos não têm vídeo, só descrição/exemplo/cuidado. Terminal simulado digitando o
   comando/perguntas na ordem real do script (nos de bucket, a direção e o
   cadastro bucket → senha → endpoint com confirmação; nos scripts Bash, a
   cena "Como executar" com `vi` → colar → `:wq` → `chmod +x` → `./nome.sh`;
@@ -84,8 +78,7 @@ passa, feito para colar e salvar em segundos.
   copiar e o mesmo nome `.sh` do vídeo); comando solto mostra só "cole
   direto no terminal e pressione ENTER" (sem `vi`/`chmod`); checklist/texto
   não recebe guia indevido. Vale também para item pessoal novo, pela
-  classificação do conteúdo (52 scripts completos, 35 comandos soltos e 12
-  checklists/texto nos 99 de fábrica). O assistente responde "como
+  classificação do conteúdo. O assistente responde "como
   executo?", "precisa de chmod?" e "como uso o vi?" direto.
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
