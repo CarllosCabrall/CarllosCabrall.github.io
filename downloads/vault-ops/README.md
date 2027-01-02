@@ -17,18 +17,13 @@ passa, feito para colar e salvar em segundos.
   linguagem, categoria, tags e passo a passo. Buscar, filtrar, favoritar,
   copiar em 1 clique, baixar como arquivo, duplicar, lixeira e histórico de
   versões incluídos. Os contadores mostram o que você já tem guardado.
-- **Três abas:** **⚙ Automações** (22 processos e scripts completos),
-  **>_ Comandos do dia a dia** (20 comandos simples, tipo `df -h`: abriu,
-  copiou, rodou, acabou) e **$_ Comandos básicos** (98 comandos para quem
-  está começando, com o que faz, exemplo e cuidado na descrição), com
-  contador em cada uma (`Alt+1`/`Alt+2`/`Alt+3` trocam). A busca acha nas
-  três e cada resultado mostra o selo da aba; ao criar/editar, o seletor
-  "Onde guardar?" decide onde o item mora.
-- **Já vem com 140 itens** (22 automações + 20 comandos do dia a dia + 98
-  comandos básicos): pacote automacoes-totvs (download + os 3 scripts),
-  diag-servidor.sh, comandos Linux do dia a dia (log, disco, Java pesado,
-  porta ocupada, certificado, backup…) e o acervo Fluig enxuto: atualização
-  e reinício do Fluig, réplica produção → dev **via bucket** nas duas
+- **Duas abas:** **⚙ Automação** (8 itens: processos do PIMS/pacote
+  automacoes-totvs e tudo que usa bucket) e **Script** (vazia, para ir
+  colocando os seus aos poucos), com contador em cada uma (`Alt+1`/`Alt+2`
+  trocam). A busca acha nas duas e cada resultado mostra o selo da aba; ao
+  criar/editar, o seletor "Onde guardar?" decide onde o item mora.
+- **Já vem com 8 itens em Automação** (pacote automacoes-totvs: download + os 3 scripts; e os 4 de bucket):
+  réplica produção → dev **via bucket** nas duas
   direções (primeira pergunta: **"Você está baixando para o bucket ou está
   enviando?"** — 1 = origem → bucket, 2 = bucket → destino; depois o
   cadastro nesta ordem: bucket, senha e **endpoint — "Qual a URL do
@@ -38,11 +33,10 @@ passa, feito para colar e salvar em segundos.
   com bucket nas duas direções (mesma pergunta e mesma ordem em tudo que
   usa bucket). Descrições resumidas em todos ("o que faz + use quando…").
   Edite ou apague como quiser; nenhum dado de cliente no seed (só
-  placeholders). Cofre já criado recebe os itens novos (inclusive os 98
-  básicos) uma única vez ao desbloquear, sem duplicar, sem ressuscitar
-  excluídos e sem sobrescrever edição sua; na limpa do acervo, os 57 itens
-  removidos do cofre antigo vão para a lixeira (nada é apagado de vez) e
-  item pessoal/duplicado fica intacto.
+  placeholders). No recomeço em 2 abas, tudo que não é um dos 8 de
+  Automação vai para a lixeira do cofre antigo (nada é apagado de vez,
+  dá para restaurar; restaurar cai em Script, ou em Automação se for um
+  dos 8) e a aba Script abre vazia para preencher aos poucos.
 - **Atalhos por situação:** "O que está acontecendo?" — cliente reclamou
   de lentidão, disco cheio, erro no log, serviço caiu, certificado
   vencendo, site não responde (e mais situações) abrem direto o script
@@ -61,9 +55,8 @@ passa, feito para colar e salvar em segundos.
   dentro do cofre), rastro luminoso seguindo mouse/toque sem travar clique
   nem rolagem, terminal digitando comandos do acervo, cards em cascata e
   contadores animados (pausa em aba oculta; movimento reduzido desliga).
-- **Vídeos animados (42):** botão **▶ Vídeo** na barra de ações dos **42
-  itens antigos** (22 automações + 20 comandos do dia a dia); os 98
-  comandos básicos não têm vídeo, só descrição/exemplo/cuidado. Terminal simulado digitando o
+- **Vídeos animados (8):** botão **▶ Vídeo** na barra de ações dos **8
+  itens de Automação**; script pessoal novo não tem vídeo. Terminal simulado digitando o
   comando/perguntas na ordem real do script (nos de bucket, a direção e o
   cadastro bucket → senha → endpoint com confirmação; nos scripts Bash, a
   cena "Como executar" com `vi` → colar → `:wq` → `chmod +x` → `./nome.sh`;
