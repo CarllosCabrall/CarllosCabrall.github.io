@@ -1,48 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo animada NeoVOps: anel de cofre com prompt de automação, V na base e chuva Matrix">
-  <!-- Logo animada standalone (apresentação/LinkedIn/README). No site, usar o sprite
-       inline do prototipo-logo-nome.html ([COPIAR 2/2]) + CSS [COPIAR 1/2].
-       Animação em CSS embutido: roda quando o SVG é aberto ou usado como imagem
-       em navegador atual; como favicon NÃO anima (usar favicon-estatico.svg). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="ndl-logo" role="img" aria-label="Neo DEVOPS">
+  <title>Neo DEVOPS</title>
+  <!-- Logo animada Neo DEVOPS (v8), standalone.
+       Conceito: N branco->ciano dentro do anel de cofre, prompt >_ em espaço
+       negativo na diagonal do N + cursor piscando, chuva Matrix nas bordas e
+       órbita-infinito DevOps (elipse tracejada + nó viajando) atrás do anel.
+       Hierarquia: a 34px lê-se N + anel; chuva/órbita/> são detalhe de 64px.
+       No site: usar como sprite inline (symbol id="logo-v8"), mover este CSS
+       para o <style> da página e controlar intensidade pelas variáveis
+       logo-rain-o / logo-scan-o (hero: .55/.4 · cabeçalho: .34/0).
+       Só transform/opacity/stroke-dashoffset; sem SMIL, para o
+       prefers-reduced-motion desligar tudo de verdade. -->
   <style>
-    .lg-rain{opacity:.55;font-family:ui-monospace,Consolas,monospace;font-size:7px;fill:#22ff88}
-    .lg-col{animation:lg-fall 3.2s linear infinite}
-    .lg-col.c2{animation-duration:2.4s;animation-delay:-.9s;fill:#67e8f9}
-    .lg-col.c3{animation-duration:3.9s;animation-delay:-1.7s}
-    @keyframes lg-fall{from{transform:translateY(-28px)}to{transform:translateY(0)}}
-    .lg-ring-dash{transform-origin:32px 32px;animation:lg-spin 26s linear infinite}
-    @keyframes lg-spin{to{transform:rotate(360deg)}}
-    .lg-pulse{transform-origin:32px 32px;animation:lg-pulse 3.4s ease-in-out infinite}
-    @keyframes lg-pulse{0%,100%{opacity:.14;transform:scale(1)}50%{opacity:.42;transform:scale(1.05)}}
-    .lg-cursor{animation:lg-blink 1.1s steps(1) infinite}
-    @keyframes lg-blink{50%{opacity:.12}}
-    .lg-scan{opacity:.5;animation:lg-scan 5.5s ease-in-out infinite}
-    @keyframes lg-scan{0%,72%{transform:translateY(-70px)}92%,100%{transform:translateY(70px)}}
+    .ndl-logo{--logo-rain-o:.5;--logo-scan-o:.35}
+    .ndl-rain{opacity:var(--logo-rain-o,.5);font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:6.5px;fill:#22ff88}
+    .ndl-col{animation:ndl-fall 3.4s linear infinite}
+    .ndl-col.c2{animation-duration:2.5s;animation-delay:-.9s;fill:#67e8f9}
+    .ndl-col.c3{animation-duration:3s;animation-delay:-1.6s;opacity:.7}
+    .ndl-col.c4{animation-duration:4.1s;animation-delay:-2.3s}
+    @keyframes ndl-fall{from{transform:translateY(-28px)}to{transform:translateY(0)}}
+    .ndl-orbit{opacity:.55;animation:ndl-orbit 4s linear infinite}
+    @keyframes ndl-orbit{to{stroke-dashoffset:-32}}
+    /* nó do ciclo DevOps: base sobre a órbita (estado parado/reduced-motion),
+       keyframes são 8 pontos da elipse rx26 ry11 inclinada -18 graus */
+    .ndl-node{transform:translate(24.7px,-8px);animation:ndl-node 7s linear infinite}
+    @keyframes ndl-node{
+      0%{transform:translate(24.7px,-8px)}12.5%{transform:translate(19.9px,1.7px)}
+      25%{transform:translate(3.4px,10.5px)}37.5%{transform:translate(-15.1px,13.1px)}
+      50%{transform:translate(-24.7px,8px)}62.5%{transform:translate(-19.9px,-1.7px)}
+      75%{transform:translate(-3.4px,-10.5px)}87.5%{transform:translate(15.1px,-13.1px)}
+      100%{transform:translate(24.7px,-8px)}}
+    .ndl-pulse{transform-origin:32px 32px;opacity:.14;animation:ndl-pulse 3.6s ease-in-out infinite}
+    @keyframes ndl-pulse{0%,100%{opacity:.12;transform:scale(1)}50%{opacity:.4;transform:scale(1.05)}}
+    .ndl-bolts{transform-origin:32px 32px;animation:ndl-dial 46s linear infinite}
+    @keyframes ndl-dial{to{transform:rotate(360deg)}}
+    /* fluxo de pipeline descendo a diagonal do N */
+    .ndl-flow{animation:ndl-flow 1.6s linear infinite}
+    @keyframes ndl-flow{to{stroke-dashoffset:-18}}
+    .ndl-cursor{animation:ndl-blink 1.1s steps(1) infinite}
+    @keyframes ndl-blink{50%{opacity:.12}}
+    .ndl-scan{opacity:var(--logo-scan-o,.35);animation:ndl-scan 6s ease-in-out infinite}
+    @keyframes ndl-scan{0%,74%{transform:translateY(-70px)}94%,100%{transform:translateY(70px)}}
     @media (prefers-reduced-motion:reduce){
-      .lg-col,.lg-ring-dash,.lg-pulse,.lg-cursor,.lg-scan{animation:none}
-      .lg-scan{display:none}
+      .ndl-col,.ndl-orbit,.ndl-node,.ndl-pulse,.ndl-bolts,.ndl-flow,.ndl-cursor,.ndl-scan{animation:none!important}
+      .ndl-scan{display:none}
     }
   </style>
   <defs>
-    <linearGradient id="lg-grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22ff88"/><stop offset="1" stop-color="#22d3ee"/>
+    <linearGradient id="ndl-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22ff88"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#22d3ee"/>
     </linearGradient>
-    <clipPath id="lg-clip"><rect width="64" height="64" rx="14"/></clipPath>
+    <clipPath id="ndl-clip"><rect width="64" height="64" rx="14"/></clipPath>
   </defs>
+
   <rect width="64" height="64" rx="14" fill="#04120a"/>
-  <g clip-path="url(#lg-clip)">
-    <g class="lg-rain">
-      <g class="lg-col c1"><text x="9" y="6">1<tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">ア</tspan><tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">1</tspan><tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">ア</tspan><tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">1</tspan><tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">ア</tspan><tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">1</tspan><tspan x="9" dy="7">0</tspan><tspan x="9" dy="7">ア</tspan></text></g>
-      <g class="lg-col c2"><text x="29" y="2">0<tspan x="29" dy="7">タ</tspan><tspan x="29" dy="7">1</tspan><tspan x="29" dy="7">0</tspan><tspan x="29" dy="7">0</tspan><tspan x="29" dy="7">タ</tspan><tspan x="29" dy="7">1</tspan><tspan x="29" dy="7">0</tspan><tspan x="29" dy="7">0</tspan><tspan x="29" dy="7">タ</tspan><tspan x="29" dy="7">1</tspan><tspan x="29" dy="7">0</tspan><tspan x="29" dy="7">0</tspan><tspan x="29" dy="7">タ</tspan><tspan x="29" dy="7">1</tspan></text></g>
-      <g class="lg-col c3"><text x="49" y="9">ア<tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">0</tspan><tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">ア</tspan><tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">0</tspan><tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">ア</tspan><tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">0</tspan><tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">ア</tspan><tspan x="49" dy="7">1</tspan><tspan x="49" dy="7">0</tspan></text></g>
+
+  <g clip-path="url(#ndl-clip)">
+    <!-- chuva Matrix nas bordas: padrão de 4 glifos (28px) = loop sem salto -->
+    <g class="ndl-rain" aria-hidden="true">
+      <g class="ndl-col c1"><text x="7" y="4">1<tspan x="7" dy="7">0</tspan><tspan x="7" dy="7">ア</tspan><tspan x="7" dy="7">0</tspan><tspan x="7" dy="7">1</tspan><tspan x="7" dy="7">0</tspan><tspan x="7" dy="7">ア</tspan><tspan x="7" dy="7">0</tspan><tspan x="7" dy="7">1</tspan><tspan x="7" dy="7">0</tspan><tspan x="7" dy="7">ア</tspan><tspan x="7" dy="7">0</tspan><tspan x="7" dy="7">1</tspan><tspan x="7" dy="7">0</tspan></text></g>
+      <g class="ndl-col c2"><text x="16.5" y="8">タ<tspan x="16.5" dy="7">1</tspan><tspan x="16.5" dy="7">0</tspan><tspan x="16.5" dy="7">1</tspan><tspan x="16.5" dy="7">タ</tspan><tspan x="16.5" dy="7">1</tspan><tspan x="16.5" dy="7">0</tspan><tspan x="16.5" dy="7">1</tspan><tspan x="16.5" dy="7">タ</tspan><tspan x="16.5" dy="7">1</tspan><tspan x="16.5" dy="7">0</tspan><tspan x="16.5" dy="7">1</tspan><tspan x="16.5" dy="7">タ</tspan><tspan x="16.5" dy="7">1</tspan></text></g>
+      <g class="ndl-col c3"><text x="44" y="6">0<tspan x="44" dy="7">ア</tspan><tspan x="44" dy="7">1</tspan><tspan x="44" dy="7">0</tspan><tspan x="44" dy="7">0</tspan><tspan x="44" dy="7">ア</tspan><tspan x="44" dy="7">1</tspan><tspan x="44" dy="7">0</tspan><tspan x="44" dy="7">0</tspan><tspan x="44" dy="7">ア</tspan><tspan x="44" dy="7">1</tspan><tspan x="44" dy="7">0</tspan><tspan x="44" dy="7">0</tspan><tspan x="44" dy="7">ア</tspan></text></g>
+      <g class="ndl-col c4"><text x="53.5" y="10">1<tspan x="53.5" dy="7">タ</tspan><tspan x="53.5" dy="7">0</tspan><tspan x="53.5" dy="7">ア</tspan><tspan x="53.5" dy="7">1</tspan><tspan x="53.5" dy="7">タ</tspan><tspan x="53.5" dy="7">0</tspan><tspan x="53.5" dy="7">ア</tspan><tspan x="53.5" dy="7">1</tspan><tspan x="53.5" dy="7">タ</tspan><tspan x="53.5" dy="7">0</tspan><tspan x="53.5" dy="7">ア</tspan><tspan x="53.5" dy="7">1</tspan><tspan x="53.5" dy="7">タ</tspan></text></g>
     </g>
-    <rect class="lg-scan" x="0" y="30" width="64" height="3" fill="#a7f3d0"/>
+
+    <!-- órbita-infinito DevOps atrás do anel: some atrás do cofre, nó idem -->
+    <ellipse class="ndl-orbit" cx="32" cy="32" rx="26" ry="11" transform="rotate(-18 32 32)"
+             fill="none" stroke="url(#ndl-grad)" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <g class="ndl-node">
+      <circle cx="32" cy="32" r="4" fill="#22ff88" opacity=".22"/>
+      <circle cx="32" cy="32" r="2" fill="#d9ffe9" stroke="#22ff88" stroke-width="1"/>
+    </g>
   </g>
-  <circle class="lg-pulse" cx="32" cy="32" r="20" fill="none" stroke="#22ff88" stroke-width="5"/>
-  <circle class="lg-ring-dash" cx="32" cy="32" r="21" fill="none" stroke="rgba(103,232,249,.65)" stroke-width="2" stroke-dasharray="4 6"/>
-  <circle cx="32" cy="32" r="17.5" fill="rgba(4,18,10,.72)" stroke="url(#lg-grad)" stroke-width="3"/>
-  <path d="M23 23 L33 32 L23 41" fill="none" stroke="url(#lg-grad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect class="lg-cursor" x="36" y="38.5" width="9" height="4.5" rx="2" fill="#22ff88"/>
-  <!-- V do NeoVOps: marca discreta na base do anel do cofre -->
-  <path d="M28.5 49.5 L32 53 L35.5 49.5" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- anel de cofre: pulso de glow + parafusos do dial girando devagar -->
+  <circle class="ndl-pulse" cx="32" cy="32" r="20.5" fill="none" stroke="#22ff88" stroke-width="4"/>
+  <circle cx="32" cy="32" r="18.5" fill="rgba(4,18,10,.8)" stroke="url(#ndl-grad)" stroke-width="3.2"/>
+  <g class="ndl-bolts" fill="#04120a" stroke="#67e8f9" stroke-width="1.1">
+    <circle cx="45.1" cy="18.9" r="1.9"/><circle cx="45.1" cy="45.1" r="1.9"/>
+    <circle cx="18.9" cy="45.1" r="1.9"/><circle cx="18.9" cy="18.9" r="1.9"/>
+  </g>
+
+  <!-- N do Neo: haste branca, diagonal em degradê com fluxo, haste ciano -->
+  <g fill="none" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 38.5 V21.5" stroke="#f4fbff"/>
+    <path d="M23 21.5 L41 38.5" stroke="url(#ndl-grad)"/>
+    <path class="ndl-flow" d="M23 21.5 L41 38.5" stroke="#d9ffe9" stroke-width="1.7" stroke-dasharray="2.5 6.5" opacity=".85"/>
+    <path d="M41 38.5 V21.5" stroke="#22d3ee"/>
+    <!-- prompt > em espaço negativo, talhado na diagonal do N -->
+    <path d="M28.6 25.4 L34.8 30 L28.6 34.6" stroke="#04120a" stroke-width="2.6"/>
+  </g>
+  <!-- cursor _ do terminal -->
+  <rect class="ndl-cursor" x="33.8" y="42.4" width="8.2" height="3.3" rx="1.65" fill="#22ff88"/>
+
+  <!-- varredura de luz (só hero, via variável logo-scan-o) -->
+  <g clip-path="url(#ndl-clip)">
+    <rect class="ndl-scan" x="0" y="30" width="64" height="2.6" fill="#a7f3d0"/>
+  </g>
   <rect width="64" height="64" rx="14" fill="none" stroke="rgba(34,255,136,.35)" stroke-width="1.5"/>
 </svg>
