@@ -1269,6 +1269,155 @@ body.va-paused .va-cursor-canvas{animation-play-state:paused !important}
 .va-passo-item{color:var(--muted);font-size:.8rem;line-height:1.45;margin:.15rem 0 .55rem;overflow-wrap:anywhere}
 .va-passo-item code{font-family:var(--mono);font-size:.92em;
   background:rgba(34,211,238,.14);color:#a5ecfb;padding:.08em .35em;border-radius:5px}
+
+/* ===== videos animados (amostra) ===== */
+/* =====================================================================
+   VaultOps — Player de vídeo animado (prefixo vv-)
+   Usa as variáveis de tema do app (com reserva). Colado no fim do
+   último bloco de estilo do head. Sem fonte/imagem externa (CSP sem rede).
+   ===================================================================== */
+
+/* trava a rolagem do fundo enquanto o vídeo está aberto */
+html.vv-lock{overflow:hidden}
+
+/* barra de ações do card: com o botão Vídeo, pode quebrar em 2 linhas
+   no celular em vez de estourar o card (não muda nada sem o botão) */
+.card-actions{flex-wrap:wrap;row-gap:.45rem}
+.vv-btn-video{
+  border-color:rgba(52,211,153,.55);color:#a7f3d0;
+  background:linear-gradient(92deg,rgba(34,211,238,.16),rgba(52,211,153,.16));
+  box-shadow:0 0 0 1px rgba(52,211,153,.12),0 4px 16px rgba(52,211,153,.14);
+}
+.vv-btn-video:hover{border-color:rgba(52,211,153,.9);color:#d9fbe9}
+
+/* ---- modal ---- */
+dialog.vv-dialog{
+  width:min(780px,94vw);max-height:94dvh;overscroll-behavior:contain;
+  border:1px solid rgba(52,211,153,.35);
+  background:linear-gradient(180deg,#0b141f,#070d14);
+  box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(34,211,238,.1),
+    0 0 44px rgba(52,211,153,.1);
+}
+.vv-caixa{
+  display:flex;flex-direction:column;gap:.75rem;
+  padding:1.1rem 1.15rem 1rem;max-height:94dvh;overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.vv-topo{display:flex;align-items:flex-start;gap:.8rem}
+.vv-tit-wrap{flex:1;min-width:0}
+.vv-selo{
+  display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.14em;
+  color:#a7f3d0;border:1px solid rgba(52,211,153,.5);border-radius:999px;
+  padding:.16rem .55rem;background:rgba(52,211,153,.1);margin-bottom:.4rem;
+}
+.vv-titulo{font-size:1.18rem;line-height:1.3;overflow-wrap:anywhere}
+.vv-fechar{flex:none;width:2.6rem;height:2.6rem;font-size:1.1rem}
+
+/* ---- progresso por cenas ---- */
+.vv-progresso{display:flex;gap:.35rem}
+.vv-seg{
+  flex:1;height:6px;border-radius:999px;overflow:hidden;
+  background:rgba(103,232,249,.14);
+}
+.vv-seg-fill{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(92deg,var(--accent,#22d3ee),var(--accent-2,#34d399));
+  box-shadow:0 0 10px rgba(52,211,153,.55);
+}
+.vv-cena-info{
+  font-size:.8rem;font-weight:700;letter-spacing:.04em;
+  color:var(--faint,#7e97a9);text-transform:uppercase;
+}
+
+/* ---- terminal simulado ---- */
+.vv-terminal{
+  border:1px solid rgba(52,211,153,.3);border-radius:14px;overflow:hidden;
+  background:#04090d;
+  box-shadow:inset 0 0 34px rgba(52,211,153,.06),0 10px 30px rgba(0,0,0,.45);
+}
+.vv-term-topo{
+  display:flex;align-items:center;gap:.42rem;
+  padding:.5rem .8rem;border-bottom:1px solid rgba(103,232,249,.14);
+  background:rgba(15,23,33,.85);
+}
+.vv-dot{width:11px;height:11px;border-radius:50%}
+.vv-dot-r{background:#f87171}.vv-dot-y{background:#fbbf24}.vv-dot-g{background:#34d399}
+.vv-term-nome{
+  margin-left:.45rem;font-family:var(--mono,monospace);font-size:.74rem;
+  color:var(--faint,#7e97a9);letter-spacing:.05em;
+}
+.vv-term-corpo{
+  font-family:var(--mono,monospace);font-size:.86rem;line-height:1.62;
+  color:#c9f2d8;padding:.85rem .95rem;min-height:9.5rem;max-height:38dvh;
+  overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;
+  white-space:pre-wrap;word-break:break-word;
+}
+.vv-linha-cmd{margin-top:.55rem}
+.vv-linha-cmd:first-child{margin-top:0}
+.vv-prompt{color:#67e8f9;font-weight:700}
+.vv-pergunta{color:#fcd34d;font-weight:700}
+.vv-digitado{color:#eafff2;font-weight:700}
+.vv-cursor{color:#34d399;animation:vv-pisca .8s steps(1) infinite}
+@keyframes vv-pisca{50%{opacity:0}}
+.vv-linha-saida{color:#a9d8bc;animation:vv-surge .3s ease both}
+@keyframes vv-surge{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.vv-hl{
+  background:rgba(251,191,36,.28);color:#fff7db;border-radius:4px;
+  padding:0 .18em;box-shadow:0 0 0 1px rgba(251,191,36,.55);
+  animation:vv-pulso 1.6s ease-in-out infinite;
+}
+@keyframes vv-pulso{
+  0%,100%{box-shadow:0 0 0 1px rgba(251,191,36,.55)}
+  50%{box-shadow:0 0 0 2px rgba(251,191,36,.95),0 0 14px rgba(251,191,36,.45)}
+}
+
+/* ---- legenda grande ---- */
+.vv-legenda-wrap{
+  border:1px solid var(--border-soft,rgba(103,232,249,.14));
+  border-left:4px solid var(--accent,#22d3ee);border-radius:12px;
+  background:rgba(10,17,25,.72);padding:.85rem 1rem;
+}
+.vv-resposta{color:#fde68a}
+.vv-destaque-texto{
+  margin-top:.45rem;font-size:.98rem;line-height:1.5;color:#fcd34d;
+}
+.vv-destaque-texto::before{content:'👉 '}
+.vv-legenda{font-size:1.22rem;line-height:1.5;font-weight:600;color:var(--text,#e9f3f9)}
+.vv-legenda-rotulo{
+  font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#a7f3d0;margin-bottom:.4rem;
+}
+.vv-legenda-wrap.vv-final{
+  border-color:rgba(52,211,153,.55);border-left-color:#34d399;
+  background:linear-gradient(120deg,rgba(52,211,153,.14),rgba(34,211,238,.08));
+}
+
+/* ---- controles ---- */
+.vv-controles{
+  display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;
+  position:sticky;bottom:0;padding-top:.35rem;
+  background:linear-gradient(180deg,transparent,#070d14 32%);
+}
+.vv-ctl{min-height:2.75rem;padding:.55rem .85rem;font-size:.92rem}
+.vv-play{flex:1 1 9rem}
+.vv-ctl:disabled{opacity:.45;cursor:default;transform:none}
+.vv-velocidade{font-variant-numeric:tabular-nums;min-width:3.6rem}
+
+/* ---- celular ---- */
+@media (max-width:560px){
+  .vv-caixa{padding:.9rem .8rem .8rem;gap:.6rem}
+  .vv-titulo{font-size:1.05rem}
+  .vv-term-corpo{font-size:.8rem;min-height:8.5rem;max-height:34dvh;padding:.7rem .75rem}
+  .vv-legenda{font-size:1.12rem}
+  .vv-ctl{min-height:2.9rem;padding:.55rem .7rem}
+  .vv-play{flex:1 1 100%;order:-1} /* play/pausar grande, fácil de tocar */
+}
+
+/* ---- movimento reduzido: nada anima (o JS também não digita/avança) - */
+@media (prefers-reduced-motion:reduce){
+  .vv-cursor,.vv-linha-saida,.vv-hl{animation:none}
+  dialog.vv-dialog{animation:none}
+}
 </style>
 </head>
 <body>
@@ -5129,6 +5278,8 @@ function cardFor(item, idx){
     const open = el('button','btn btn-sm','Abrir'); open.type = 'button';
     open.addEventListener('click', function(){ openDetail(item.id); });
     actions.appendChild(copy); actions.appendChild(open);
+    const btnVideo = window.VaultOpsVideo && VaultOpsVideo.botaoVideo(item);
+    if(btnVideo) actions.appendChild(btnVideo);
     actions.appendChild(el('span','spacer'));
     actions.appendChild(iconBtn('⬇','Baixar como arquivo', function(){ downloadItem(item); }));
     actions.appendChild(iconBtn('✎','Editar', function(){ openEditor(item.id); }));
@@ -6884,6 +7035,972 @@ if (typeof module !== 'undefined' && module.exports) {
   };
 }
 
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   VaultOps — Player de vídeo animado (amostra de 3, depois os 99)
+   ---------------------------------------------------------------------
+   Um player só; cada item tem um ROTEIRO em dados (ver
+   03-schema-roteiro.md). Zero rede, zero dependência: usa <dialog>
+   nativo (Esc e clique fora fecham), variáveis de tema do app e
+   textContent em tudo (nenhum innerHTML com dado do roteiro).
+
+   API pública (window.VaultOpsVideo):
+     registrarRoteiros(dados)          -> lote {videos:[...]} (roteiros-videos.js)
+     registrarRoteiro(chave, roteiro)  -> guarda o roteiro da chave
+     chaveDoItem(item)                 -> 'df-h' | 'replica-bucket' |
+                                          'atualizacao-fluig' | null
+     botaoVideo(item)                  -> <button ▶ Vídeo> ou null
+                                          (null = item sem vídeo: NÃO
+                                          renderizar botão nenhum)
+     abrir(chave) / fechar()
+     validarRoteiro(roteiro)           -> lista de problemas ([] = ok)
+
+   Casamento item -> vídeo (amostra): seedId exato; o item do df -h é
+   seed v1 e NÃO tem seedId (seedId null no cofre), então casa pelo
+   título exato normalizado. Título também é reserva dos outros dois
+   (se o Carlos duplicou/editou, a cópia tem seedId null — aí só casa
+   se o título continuar idêntico, sem "(cópia)").
+   ===================================================================== */
+(function (global) {
+  'use strict';
+
+  /* ---------- amostra: os ÚNICOS 3 itens com botão nesta fase ------- */
+  var AMOSTRA = [
+    { chave: 'df-h',
+      seedIds: [],
+      titulos: ['Espaço em disco (df -h)'] },
+    { chave: 'replica-bucket',
+      seedIds: ['v4-replica-volume-bucket'],
+      titulos: ['[Automação] Réplica via bucket: enviar apps, wcmdir e wdk-data do /volume'] },
+    { chave: 'atualizacao-fluig',
+      seedIds: ['v3b-check-atualizacao-fluig'],
+      titulos: ['Checklist: atualização de versão do Fluig (dev → produção)'] }
+  ];
+
+  var ROTEIROS = {};            /* chave -> roteiro (dados) */
+  var VELOCIDADES = [1, 1.5, 2];
+  var TICK_MS = 50;             /* relógio virtual do player */
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function chaveDoItem(item) {
+    if (!item || item.deletedAt) return null;
+    /* fonte principal: os próprios roteiros registrados (seedId/tituloItem
+       vêm nos dados — é assim que os 99 entram sem tocar no player) */
+    var chaves = Object.keys(ROTEIROS);
+    for (var r = 0; r < chaves.length; r++) {
+      var rot = ROTEIROS[chaves[r]];
+      if (item.seedId && rot.seedId && item.seedId === rot.seedId) return chaves[r];
+    }
+    for (var q = 0; q < chaves.length; q++) {
+      var rot2 = ROTEIROS[chaves[q]];
+      if (rot2.tituloItem && norm(item.title) === norm(rot2.tituloItem)) return chaves[q];
+    }
+    for (var i = 0; i < AMOSTRA.length; i++) {
+      var a = AMOSTRA[i];
+      if (item.seedId && a.seedIds.indexOf(item.seedId) !== -1) return a.chave;
+    }
+    var t = norm(item.title);
+    if (!t) return null;
+    for (var j = 0; j < AMOSTRA.length; j++) {
+      var b = AMOSTRA[j];
+      for (var k = 0; k < b.titulos.length; k++) {
+        if (t === norm(b.titulos[k])) return b.chave;
+      }
+    }
+    return null;
+  }
+
+  function registrarRoteiro(chave, roteiro) {
+    if (chave && roteiro) ROTEIROS[chave] = roteiro;
+  }
+  /* Formato do Agente 2: { versao, videos: [ {id, seedId, tituloItem, ...} ] } */
+  function registrarRoteiros(dados) {
+    if (!dados || !Array.isArray(dados.videos)) return 0;
+    dados.videos.forEach(function (v) { if (v && v.id) ROTEIROS[v.id] = v; });
+    return dados.videos.length;
+  }
+
+  /* Normaliza os DOIS formatos: o canônico dos roteiros (roteiros-videos.js:
+     duracaoSeg, prompt booleano, digitar null/"", invisivel, saida em lista,
+     destaque {trecho,texto}) e o simples do 03-schema-roteiro.md. */
+  function cenaNorm(c) {
+    c = c || {};
+    var destaque = [], destaqueTexto = '';
+    if (c.destaque && typeof c.destaque === 'object' && !Array.isArray(c.destaque)) {
+      if (c.destaque.trecho) destaque = [String(c.destaque.trecho)];
+      destaqueTexto = c.destaque.texto ? String(c.destaque.texto) : '';
+    } else if (c.destaque != null) {
+      destaque = (Array.isArray(c.destaque) ? c.destaque : [c.destaque]).map(String);
+    }
+    var digitar = c.digitar !== undefined ? c.digitar : c.comando;
+    return {
+      titulo: c.titulo || '',
+      pergunta: c.pergunta || '',
+      /* null = nada digitado; "" = só ENTER; texto = comando/resposta */
+      digitar: digitar == null ? null : String(digitar),
+      promptNovo: c.prompt === true,
+      invisivel: !!c.invisivel,
+      saida: Array.isArray(c.saida) ? c.saida.join('\n')
+        : (c.saida != null ? String(c.saida)
+        : (c.output != null ? String(c.output) : '')),
+      legenda: c.legenda != null ? String(c.legenda)
+        : (c.texto != null ? String(c.texto) : ''),
+      destaque: destaque,
+      destaqueTexto: destaqueTexto,
+      duracao: typeof c.duracaoSeg === 'number' && c.duracaoSeg > 0
+        ? c.duracaoSeg * 1000
+        : (typeof c.duracao === 'number' && c.duracao > 0 ? c.duracao : 0),
+      tipo: c.tipo || '',
+      ehFinal: c.tipo === 'final' ||
+        norm(c.titulo) === 'o que voce faz com isso'
+    };
+  }
+
+  function validarRoteiro(roteiro) {
+    var problemas = [];
+    if (!roteiro || typeof roteiro !== 'object') return ['roteiro ausente'];
+    if (!roteiro.titulo) problemas.push('sem titulo');
+    if (!Array.isArray(roteiro.cenas) || !roteiro.cenas.length) {
+      problemas.push('sem cenas');
+      return problemas;
+    }
+    var acumulado = '';
+    roteiro.cenas.forEach(function (c, i) {
+      var n = cenaNorm(c);
+      if (!n.legenda) problemas.push('cena ' + (i + 1) + ' sem legenda');
+      if (n.digitar == null && !n.saida && !n.pergunta && !n.invisivel &&
+          !n.destaque.length && !n.ehFinal && i > 0) {
+        problemas.push('cena ' + (i + 1) + ' vazia (só legenda no meio)');
+      }
+      acumulado += '\n' + (n.digitar || '') + '\n' + n.saida;
+      n.destaque.forEach(function (d) {
+        if (d && acumulado.indexOf(d) === -1) {
+          problemas.push('cena ' + (i + 1) + ': destaque "' + d +
+            '" não aparece no terminal até aqui');
+        }
+      });
+    });
+    if (!cenaNorm(roteiro.cenas[roteiro.cenas.length - 1]).ehFinal) {
+      problemas.push('última cena não é a final ("O que você faz com isso")');
+    }
+    return problemas;
+  }
+
+  /* ---------- tempos da cena (ms, em velocidade 1x) ------------------ */
+  function temposDaCena(c) {
+    var digitando = c.invisivel ? 1400
+      : c.digitar == null ? 0
+      : c.digitar === '' ? 700
+      : Math.min(2600, Math.max(500, c.digitar.length * 55));
+    var esperaSaida = c.saida ? 450 : 150;
+    var leitura = Math.min(6500, Math.max(2400, c.legenda.length * 48));
+    var total = digitando + esperaSaida + leitura;
+    if (c.duracao) {                       /* roteiro manda no total */
+      digitando = Math.min(digitando, c.duracao * 0.45);
+      esperaSaida = Math.min(esperaSaida, Math.max(0, c.duracao - digitando) * 0.2);
+      total = c.duracao;
+    }
+    return { digitando: digitando, saidaEm: digitando + esperaSaida, total: total };
+  }
+
+  /* ================= estado do player ================================ */
+  var S = {
+    aberto: false, roteiro: null, cenas: [], tempos: [],
+    cena: 0, decorrido: 0, tocando: false, fim: false,
+    velocidade: 1, reduzido: false, timer: null,
+    focoAnterior: null
+  };
+  var D = null; /* refs do DOM, criadas uma vez */
+
+  function el(tag, cls, texto) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (texto != null) n.textContent = texto;
+    return n;
+  }
+
+  function montarDialogo() {
+    if (D) return D;
+    var dlg = el('dialog', 'vv-dialog');
+    dlg.id = 'dlg-video';
+    dlg.setAttribute('aria-labelledby', 'vv-titulo');
+
+    var caixa = el('div', 'vv-caixa');
+
+    var topo = el('div', 'vv-topo');
+    var titWrap = el('div', 'vv-tit-wrap');
+    var selo = el('span', 'vv-selo', '▶ VÍDEO ANIMADO');
+    var titulo = el('h2', 'vv-titulo'); titulo.id = 'vv-titulo';
+    titWrap.appendChild(selo); titWrap.appendChild(titulo);
+    var btnFechar = el('button', 'icon-btn vv-fechar', '✕');
+    btnFechar.type = 'button';
+    btnFechar.setAttribute('aria-label', 'Fechar vídeo');
+    btnFechar.title = 'Fechar (Esc)';
+    topo.appendChild(titWrap); topo.appendChild(btnFechar);
+
+    var progresso = el('div', 'vv-progresso');
+    progresso.setAttribute('role', 'progressbar');
+    progresso.setAttribute('aria-label', 'Progresso do vídeo');
+
+    var cenaInfo = el('div', 'vv-cena-info');
+
+    var terminal = el('div', 'vv-terminal');
+    terminal.setAttribute('aria-hidden', 'true'); /* legenda narra tudo */
+    var termTopo = el('div', 'vv-term-topo');
+    termTopo.appendChild(el('span', 'vv-dot vv-dot-r'));
+    termTopo.appendChild(el('span', 'vv-dot vv-dot-y'));
+    termTopo.appendChild(el('span', 'vv-dot vv-dot-g'));
+    termTopo.appendChild(el('span', 'vv-term-nome', 'terminal — simulação'));
+    var termCorpo = el('div', 'vv-term-corpo');
+    terminal.appendChild(termTopo); terminal.appendChild(termCorpo);
+
+    var legendaWrap = el('div', 'vv-legenda-wrap');
+    var legendaRotulo = el('div', 'vv-legenda-rotulo', '✅ O que você faz com isso');
+    var legenda = el('p', 'vv-legenda');
+    legenda.setAttribute('aria-live', 'polite');
+    var destaqueTexto = el('p', 'vv-destaque-texto');
+    legendaWrap.appendChild(legendaRotulo); legendaWrap.appendChild(legenda);
+    legendaWrap.appendChild(destaqueTexto);
+
+    var controles = el('div', 'vv-controles');
+    function botao(cls, texto, rotulo) {
+      var b = el('button', 'btn btn-sm vv-ctl ' + cls, texto);
+      b.type = 'button'; b.setAttribute('aria-label', rotulo); b.title = rotulo;
+      controles.appendChild(b); return b;
+    }
+    var btnAnterior = botao('vv-anterior', '⏮', 'Cena anterior');
+    var btnPlay = botao('vv-play btn-primary', '⏸ Pausar', 'Pausar');
+    var btnProxima = botao('vv-proxima', '⏭ Cena', 'Avançar para a próxima cena');
+    var btnRepetir = botao('vv-repetir', '↻ Repetir', 'Repetir do começo');
+    var btnVel = botao('vv-velocidade', '1x', 'Velocidade de reprodução');
+    var btnFechar2 = botao('vv-fechar2', 'Fechar', 'Fechar vídeo');
+
+    caixa.appendChild(topo); caixa.appendChild(progresso);
+    caixa.appendChild(cenaInfo); caixa.appendChild(terminal);
+    caixa.appendChild(legendaWrap); caixa.appendChild(controles);
+    dlg.appendChild(caixa);
+    document.body.appendChild(dlg);
+
+    D = { dlg: dlg, caixa: caixa, titulo: titulo, progresso: progresso,
+      cenaInfo: cenaInfo, termCorpo: termCorpo, legenda: legenda,
+      legendaWrap: legendaWrap, legendaRotulo: legendaRotulo,
+      destaqueTexto: destaqueTexto,
+      btnPlay: btnPlay, btnAnterior: btnAnterior, btnProxima: btnProxima,
+      btnRepetir: btnRepetir, btnVel: btnVel,
+      segmentos: [], linhaDigitando: null, saidaAtual: null };
+
+    btnFechar.addEventListener('click', fechar);
+    btnFechar2.addEventListener('click', fechar);
+    btnPlay.addEventListener('click', alternarPlay);
+    btnProxima.addEventListener('click', proximaCena);
+    btnAnterior.addEventListener('click', cenaAnterior);
+    btnRepetir.addEventListener('click', repetir);
+    btnVel.addEventListener('click', ciclarVelocidade);
+    /* clique fora (no backdrop o alvo é o próprio <dialog>) */
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) fechar(); });
+    /* Esc nativo / qualquer fechamento: limpa timers e destrava rolagem */
+    dlg.addEventListener('close', aoFechar);
+    dlg.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); proximaCena(); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); cenaAnterior(); }
+      else if ((ev.key === ' ' || ev.key === 'Spacebar') &&
+               ev.target === dlg) { ev.preventDefault(); alternarPlay(); }
+    });
+    return D;
+  }
+
+  /* ---------- destaque: <mark> nos trechos, sem innerHTML ----------- */
+  function appendComDestaque(pai, texto, destaques) {
+    var termos = (destaques || []).filter(function (t) { return t; });
+    if (!termos.length) { pai.appendChild(document.createTextNode(texto)); return; }
+    var i = 0;
+    while (i < texto.length) {
+      var melhor = -1, termo = null;
+      termos.forEach(function (t) {
+        var p = texto.indexOf(t, i);
+        if (p !== -1 && (melhor === -1 || p < melhor)) { melhor = p; termo = t; }
+      });
+      if (melhor === -1) {
+        pai.appendChild(document.createTextNode(texto.slice(i))); break;
+      }
+      if (melhor > i) pai.appendChild(document.createTextNode(texto.slice(i, melhor)));
+      pai.appendChild(el('mark', 'vv-hl', termo));
+      i = melhor + termo.length;
+    }
+  }
+
+  /* ---------- renderização ------------------------------------------- */
+  function promptDaCena(c) {
+    if (c.pergunta) return c.pergunta;
+    if (c.promptNovo) return '$ ';
+    return (S.roteiro && typeof S.roteiro.prompt === 'string' && S.roteiro.prompt) ||
+      'usuario@servidor:~$ ';
+  }
+
+  function linhaComando(c, textoDigitado, completa) {
+    var linha = el('div', 'vv-linha vv-linha-cmd');
+    linha.appendChild(el('span', c.pergunta ? 'vv-pergunta' : 'vv-prompt',
+      promptDaCena(c)));
+    var dig = el('span', 'vv-digitado');
+    dig.textContent = textoDigitado;
+    linha.appendChild(dig);
+    if (!completa) linha.appendChild(el('span', 'vv-cursor', '▋'));
+    return { linha: linha, digitado: dig };
+  }
+
+  function blocoSaida(c) {
+    var bloco = el('div', 'vv-saida');
+    c.saida.split('\n').forEach(function (l, i) {
+      var linha = el('div', 'vv-linha vv-linha-saida');
+      linha.style.animationDelay = Math.min(i * 70, 700) + 'ms';
+      if (l) appendComDestaque(linha, l, c.destaque);
+      else linha.textContent = ' ';
+      bloco.appendChild(linha);
+    });
+    return bloco;
+  }
+
+  /* Transcrição acumulada (terminal de verdade): cenas passadas prontas +
+     cena atual parcial. Resposta (digitar sem prompt novo) é digitada no
+     FIM da última linha — a pergunta que o script fez. Senha invisível:
+     só o cursor pisca, nada aparece. Destaque acende a ocorrência mais
+     recente do trecho no terminal acumulado. */
+  function renderTranscricao() {
+    var corpo = D.termCorpo;
+    corpo.textContent = '';
+    D.linhaDigitando = null; D.saidaAtual = null;
+    var linhas = []; /* {el, texto} p/ o passe do destaque */
+    function registrar(elm) {
+      linhas.push({ el: elm, texto: elm.textContent });
+      return elm;
+    }
+    var ultimaLinha = null;
+    for (var i = 0; i <= S.cena && i < S.cenas.length; i++) {
+      var c = S.cenas[i], atual = i === S.cena;
+      var tempos = S.tempos[i];
+      var digitouTudo = !atual || S.reduzido || S.decorrido >= tempos.digitando;
+      if (c.pergunta || c.promptNovo || (c.digitar && !ultimaLinha)) {
+        var texto = c.digitar || '';
+        if (digitouTudo) {
+          ultimaLinha = registrar(linhaComando(c, texto, true).linha);
+          corpo.appendChild(ultimaLinha);
+        } else {
+          var n = Math.floor(texto.length *
+            (tempos.digitando ? S.decorrido / tempos.digitando : 1));
+          var parcial = linhaComando(c, texto.slice(0, n), false);
+          D.linhaDigitando = { cena: c, span: parcial.digitado };
+          ultimaLinha = parcial.linha;
+          corpo.appendChild(ultimaLinha);
+        }
+      } else if (c.digitar != null || c.invisivel) {
+        /* resposta à pergunta / ENTER / senha invisível: fim da linha atual */
+        var alvo = ultimaLinha || registrar(el('div', 'vv-linha'));
+        if (!ultimaLinha) corpo.appendChild(alvo);
+        var resp = el('span', 'vv-digitado vv-resposta');
+        if (c.invisivel) {
+          resp.textContent = '';
+          if (atual && !digitouTudo) resp.appendChild(el('span', 'vv-cursor', '▋'));
+        } else if (digitouTudo) {
+          resp.textContent = c.digitar;
+        } else {
+          var m = Math.floor(c.digitar.length *
+            (tempos.digitando ? S.decorrido / tempos.digitando : 1));
+          resp.textContent = c.digitar.slice(0, m);
+          D.linhaDigitando = { cena: c, span: resp };
+          resp.appendChild(el('span', 'vv-cursor', '▋'));
+        }
+        alvo.appendChild(resp);
+        var reg = linhas.filter(function (l) { return l.el === alvo; })[0];
+        if (reg) reg.texto = alvo.textContent;
+        ultimaLinha = alvo;
+      }
+      if (c.saida && (!atual || S.reduzido || S.decorrido >= tempos.saidaEm)) {
+        var bloco = blocoSaida(c);
+        if (atual) D.saidaAtual = bloco;
+        Array.prototype.forEach.call(bloco.children, function (linha) {
+          registrar(linha); ultimaLinha = linha;
+        });
+        corpo.appendChild(bloco);
+      }
+    }
+    /* destaque da cena atual: ocorrência mais recente p/ trás */
+    var atualCena = S.cenas[S.cena];
+    (atualCena ? atualCena.destaque : []).forEach(function (trecho) {
+      for (var j = linhas.length - 1; j >= 0; j--) {
+        if (linhas[j].texto.indexOf(trecho) !== -1) {
+          var elm = linhas[j].el, textoLinha = linhas[j].texto;
+          elm.textContent = '';
+          appendComDestaque(elm, textoLinha, [trecho]);
+          break;
+        }
+      }
+    });
+    corpo.scrollTop = corpo.scrollHeight;
+  }
+
+  function renderCena() {
+    var c = S.cenas[S.cena];
+    D.cenaInfo.textContent = 'Cena ' + (S.cena + 1) + ' de ' + S.cenas.length +
+      (c.titulo ? ' · ' + c.titulo : '');
+    D.legenda.textContent = c.legenda;
+    var ehFinal = c.ehFinal;
+    D.destaqueTexto.textContent = c.destaqueTexto || '';
+    D.destaqueTexto.style.display = c.destaqueTexto ? '' : 'none';
+    D.legendaWrap.className = 'vv-legenda-wrap' + (ehFinal ? ' vv-final' : '');
+    D.legendaRotulo.style.display = ehFinal ? '' : 'none';
+    D.btnAnterior.disabled = S.cena === 0;
+    D.btnProxima.disabled = S.fim || S.cena >= S.cenas.length - 1;
+    renderTranscricao();
+    renderProgresso();
+    renderPlay();
+  }
+
+  function renderProgresso() {
+    D.segmentos.forEach(function (seg, i) {
+      var pct = i < S.cena || S.fim ? 100
+        : i > S.cena ? 0
+        : S.reduzido ? 100
+        : Math.min(100, (S.decorrido / S.tempos[i].total) * 100);
+      seg.fill.style.width = pct + '%';
+    });
+    var total = S.tempos.reduce(function (a, t) { return a + t.total; }, 0);
+    var feito = S.tempos.slice(0, S.cena)
+      .reduce(function (a, t) { return a + t.total; }, 0) +
+      (S.fim ? S.tempos[S.cena].total : Math.min(S.decorrido, S.tempos[S.cena].total));
+    D.progresso.setAttribute('aria-valuemin', '0');
+    D.progresso.setAttribute('aria-valuemax', '100');
+    D.progresso.setAttribute('aria-valuenow',
+      String(total ? Math.round((feito / total) * 100) : 0));
+  }
+
+  function renderPlay() {
+    if (S.reduzido) {
+      D.btnPlay.textContent = '▶ Automático desligado';
+      D.btnPlay.setAttribute('aria-label',
+        'Movimento reduzido: avance pelas cenas com os botões');
+      D.btnPlay.disabled = true;
+      return;
+    }
+    D.btnPlay.disabled = false;
+    var rotulo = S.fim ? '↻ Assistir de novo' : S.tocando ? '⏸ Pausar' : '▶ Continuar';
+    D.btnPlay.textContent = rotulo;
+    D.btnPlay.setAttribute('aria-label', rotulo);
+  }
+
+  /* ---------- relógio virtual ----------------------------------------- */
+  function pararTimer() {
+    if (S.timer !== null) { clearInterval(S.timer); S.timer = null; }
+  }
+  function ligarTimer() {
+    pararTimer();
+    S.timer = setInterval(tick, TICK_MS);
+  }
+  function tick() {
+    if (!S.aberto || !S.tocando || S.reduzido) return;
+    S.decorrido += TICK_MS * S.velocidade;
+    var tempos = S.tempos[S.cena];
+    if (S.decorrido >= tempos.total) {
+      if (S.cena >= S.cenas.length - 1) { /* acabou: fica na cena final */
+        S.decorrido = tempos.total; S.fim = true; S.tocando = false;
+        pararTimer(); renderCena(); return;
+      }
+      S.cena++; S.decorrido = 0; renderCena(); return;
+    }
+    /* durante a digitação/saída, redesenha só o necessário */
+    var c = S.cenas[S.cena];
+    if (D.linhaDigitando && c.digitar && S.decorrido < tempos.digitando) {
+      var n = Math.floor(c.digitar.length * (S.decorrido / tempos.digitando));
+      var cursor = D.linhaDigitando.span.children[0];
+      D.linhaDigitando.span.textContent = c.digitar.slice(0, n);
+      if (cursor) D.linhaDigitando.span.appendChild(cursor);
+    } else if ((D.linhaDigitando && S.decorrido >= tempos.digitando) ||
+               (!D.saidaAtual && c.saida && S.decorrido >= tempos.saidaEm)) {
+      renderTranscricao();
+    }
+    renderProgresso();
+  }
+
+  /* ---------- controles ------------------------------------------------ */
+  function tocar() {
+    if (S.reduzido || S.fim) return;
+    S.tocando = true; ligarTimer(); renderPlay();
+  }
+  function pausar() {
+    S.tocando = false; pararTimer(); if (D) renderPlay();
+  }
+  function alternarPlay() {
+    if (S.reduzido) return;
+    if (S.fim) { repetir(); return; }
+    if (S.tocando) pausar(); else tocar();
+  }
+  function irParaCena(i, manterTocando) {
+    S.cena = Math.max(0, Math.min(i, S.cenas.length - 1));
+    S.decorrido = S.reduzido ? S.tempos[S.cena].total : 0;
+    S.fim = false;
+    renderCena();
+    if (manterTocando && !S.reduzido) tocar();
+  }
+  function proximaCena() {
+    if (S.cena >= S.cenas.length - 1) {
+      S.fim = true; S.decorrido = S.tempos[S.cena].total;
+      pausar(); renderCena(); return;
+    }
+    irParaCena(S.cena + 1, S.tocando);
+  }
+  function cenaAnterior() { irParaCena(S.cena - 1, S.tocando); }
+  function repetir() {
+    S.velocidade = S.velocidade; /* mantém a velocidade escolhida */
+    irParaCena(0, true);
+    if (S.reduzido) { S.tocando = false; pararTimer(); renderCena(); }
+  }
+  function definirVelocidade(v) {
+    if (VELOCIDADES.indexOf(v) === -1) return;
+    S.velocidade = v;
+    if (D) D.btnVel.textContent = String(v).replace('.', ',') + 'x';
+  }
+  function ciclarVelocidade() {
+    var i = VELOCIDADES.indexOf(S.velocidade);
+    definirVelocidade(VELOCIDADES[(i + 1) % VELOCIDADES.length]);
+  }
+
+  function aoVisibilidade() {
+    if (document.hidden && S.aberto && S.tocando) pausar();
+  }
+
+  /* ---------- abrir / fechar ------------------------------------------- */
+  function abrir(chave) {
+    var roteiro = typeof chave === 'string' ? ROTEIROS[chave] : chave;
+    if (!roteiro || !Array.isArray(roteiro.cenas) || !roteiro.cenas.length) {
+      return false;
+    }
+    montarDialogo();
+    S.roteiro = roteiro;
+    S.cenas = roteiro.cenas.map(cenaNorm);
+    S.tempos = S.cenas.map(temposDaCena);
+    S.cena = 0; S.fim = false; S.velocidade = 1;
+    S.reduzido = !!(global.matchMedia &&
+      global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    S.decorrido = S.reduzido ? S.tempos[0].total : 0;
+    S.focoAnterior = document.activeElement || null;
+
+    D.titulo.textContent = roteiro.titulo || 'Vídeo animado';
+    D.btnVel.textContent = '1x';
+    D.progresso.textContent = '';
+    D.segmentos = S.cenas.map(function () {
+      var seg = el('span', 'vv-seg');
+      var fill = el('span', 'vv-seg-fill');
+      seg.appendChild(fill); D.progresso.appendChild(seg);
+      return { seg: seg, fill: fill };
+    });
+
+    S.aberto = true;
+    document.documentElement.classList.add('vv-lock');
+    document.addEventListener('visibilitychange', aoVisibilidade);
+    if (!D.dlg.open) {
+      if (typeof D.dlg.showModal === 'function') D.dlg.showModal();
+      else D.dlg.setAttribute('open', '');
+    }
+    renderCena();
+    if (S.reduzido) { S.tocando = false; pararTimer(); renderPlay(); }
+    else tocar();
+    if (D.btnPlay.focus) D.btnPlay.focus();
+    return true;
+  }
+
+  function fechar() {
+    if (!D) return;
+    pausar();
+    if (D.dlg.open) D.dlg.close();   /* dispara 'close' -> aoFechar */
+    else aoFechar();
+  }
+
+  function aoFechar() {
+    pararTimer();
+    S.tocando = false; S.aberto = false;
+    document.removeEventListener('visibilitychange', aoVisibilidade);
+    document.documentElement.classList.remove('vv-lock');
+    if (S.focoAnterior && S.focoAnterior.focus) S.focoAnterior.focus();
+    S.focoAnterior = null;
+  }
+
+  /* ---------- botão do card --------------------------------------------- */
+  function botaoVideo(item) {
+    var chave = chaveDoItem(item);
+    if (!chave || !ROTEIROS[chave]) return null; /* sem roteiro, sem botão */
+    var b = el('button', 'btn btn-sm vv-btn-video', '▶ Vídeo');
+    b.type = 'button';
+    b.title = 'Assistir ao vídeo animado deste item';
+    b.setAttribute('aria-label',
+      'Assistir ao vídeo animado: ' + (item.title || ''));
+    b.addEventListener('click', function () { abrir(chave); });
+    return b;
+  }
+
+  var api = {
+    AMOSTRA: AMOSTRA,
+    registrarRoteiro: registrarRoteiro,
+    registrarRoteiros: registrarRoteiros,
+    chaveDoItem: chaveDoItem,
+    botaoVideo: botaoVideo,
+    abrir: abrir, fechar: fechar,
+    alternarPlay: alternarPlay, pausar: pausar,
+    proximaCena: proximaCena, cenaAnterior: cenaAnterior,
+    repetir: repetir, definirVelocidade: definirVelocidade,
+    validarRoteiro: validarRoteiro,
+    /* só p/ teste/QA */
+    _estado: function () {
+      return { aberto: S.aberto, cena: S.cena, totalCenas: S.cenas.length,
+        tocando: S.tocando, fim: S.fim, velocidade: S.velocidade,
+        reduzido: S.reduzido, timerAtivo: S.timer !== null,
+        decorrido: S.decorrido };
+    },
+    _tempos: function () { return S.tempos; },
+    _roteiro: function (chave) { return ROTEIROS[chave] || null; }
+  };
+
+  global.VaultOpsVideo = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+/* ============================================================================
+   VaultOps — Roteiros dos vídeos animados (amostra de 3; formato p/ os 99)
+   ============================================================================
+   Dados que o player genérico (02-player-video.js) consome. Para gerar o
+   vídeo de outro item, basta registrar outro roteiro neste formato e ligar a
+   chave ao item (seedId/título) — o player não muda. Schema completo também
+   em 03-schema-roteiro.md.
+
+   SCHEMA
+   ------
+   VaultOpsVideo.registrarRoteiro(chave, {
+     titulo: string,   // título do modal
+     prompt: string,   // opcional; aqui '$ ' (sem usuário/host inventado)
+     cenas: [ Cena ]   // na ordem de exibição; terminal ACUMULATIVO
+   });
+
+   Cena = {
+     titulo:   string,        // nome curto da cena ("Cena 2 de 5 · …")
+     pergunta: string,        // opcional: pergunta do script impressa antes da
+                              //   resposta (sem ela, o player usa o prompt)
+     digitar:  string,        // opcional: comando/resposta digitado letra a
+                              //   letra. '' = só ENTER (ou senha invisível:
+                              //   nada aparece, como no read -s de verdade)
+     saida:    string,        // opcional: saída depois de digitar, linhas
+                              //   separadas por \n
+     legenda:  string,        // OBRIGATÓRIA: legenda grande em pt-BR, curta e
+                              //   direta — só o que fazer/olhar nesta cena
+     destaque: [string],      // opcional: trecho(s) EXATOS da saida/digitar
+                              //   desta cena para realçar ("olhe aqui")
+     duracao:  number,        // opcional: duração da cena em ms
+     tipo:     'final'        // só na última cena: cartão "O que você faz
+                              //   com isso" (a legenda é só o conteúdo)
+   }
+
+   REGRAS DE CONTEÚDO (valem para os 99)
+   -------------------------------------
+   - Fidelidade: só o que o script/processo do item realmente faz, na ordem
+     real (perguntas, confirmações, travas, mensagens). Mensagens do script
+     aparecem como ele imprime; a legenda explica em pt-BR com acentos.
+   - Saídas realistas mas INVENTADAS e genéricas: nenhum cliente, host, IP,
+     usuário, bucket real ou senha. Senha sempre invisível (nem bolinhas:
+     no terminal de verdade, com read -s, não aparece nada).
+   - Duração: comando fácil ~20-30s; automação/processo ~40-60s.
+   - Última cena sempre tipo:'final' — "o que você faz com isso".
+   ============================================================================ */
+
+/* --------------------------------------------------------------------------
+   1. COMANDO FÁCIL — Espaço em disco (df -h) · 26s, 5 cenas
+   Item do cofre: "Espaço em disco (df -h)" (seed v1, sem seedId; código
+   `df -h`). Passos do item: olhar Use% e Avail; df -i para inodes;
+   montagem cheia -> du para achar a pasta que pesa.
+   Cenas 2-3 repetem a linha do /volume (zoom de leitura, sem novo comando).
+   -------------------------------------------------------------------------- */
+VaultOpsVideo.registrarRoteiro('df-h', {
+  titulo: 'Espaço em disco (df -h)',
+  prompt: '$ ',
+  cenas: [
+    {
+      titulo: 'Rode o comando',
+      digitar: 'df -h',
+      saida: 'Filesystem      Size  Used Avail Use% Mounted on\n' +
+             '/dev/sda2       100G   65G   35G  65% /\n' +
+             'tmpfs           7.8G   12M  7.8G   1% /dev/shm\n' +
+             '/dev/sdb1       200G  184G   16G  92% /volume',
+      destaque: ['92%', '/volume'],
+      legenda: 'Digite df -h e aperte ENTER. Uma linha para cada disco.',
+      duracao: 5000
+    },
+    {
+      titulo: 'Ache a montagem',
+      saida: 'Filesystem      Size  Used Avail Use% Mounted on\n' +
+             '/dev/sdb1       200G  184G   16G  92% /volume',
+      destaque: ['Mounted on', '/volume'],
+      legenda: 'A última coluna diz onde o disco está montado. Olhe a linha do /volume.',
+      duracao: 5000
+    },
+    {
+      titulo: 'Leia o uso e o livre',
+      saida: '/dev/sdb1       200G  184G   16G  92% /volume',
+      destaque: ['92%', '16G'],
+      legenda: 'Use% é o quanto já encheu: 92% pede atenção. Avail é o livre: só 16G.',
+      duracao: 6000
+    },
+    {
+      titulo: 'E se for arquivo pequeno?',
+      digitar: 'df -i',
+      saida: 'Filesystem      Inodes IUsed IFree IUse% Mounted on\n' +
+             '/dev/sdb1          13M  2.1M   11M   17% /volume',
+      destaque: ['IUse%'],
+      legenda: 'Muitos arquivos pequenos também lotam: df -i mostra os inodes.',
+      duracao: 5000
+    },
+    {
+      titulo: 'O que você faz com isso',
+      tipo: 'final',
+      legenda: 'Montagem cheia? Use o du do cofre para achar qual pasta está pesando, antes de apagar qualquer coisa.',
+      duracao: 5000
+    }
+  ]
+});
+
+/* --------------------------------------------------------------------------
+   2. AUTOMAÇÃO — Réplica via bucket · 58s, 13 cenas
+   Item do cofre: "[Automação] Réplica via bucket: enviar apps, wcmdir e
+   wdk-data do /volume" (seedId v4-replica-volume-bucket; código do item
+   idêntico a partes-v4/replica-volume-bucket.sh, conferido).
+   Ordem real do script: pergunta apps/wcmdir/wdk-data uma a uma (s/N,
+   ENTER = não), confirma o caminho de cada escolhida (ENTER aceita o
+   padrão), pede bucket, pede senha invisível, mostra resumo, faz dry-run,
+   pede "Enviar agora?", envia uma pasta por vez e fecha com total,
+   duração e log datado. Exemplo do vídeo: envia apps + wcmdir e deixa a
+   wdk-data de fora (ensina que ENTER = não e só vai o que marcar s).
+   -------------------------------------------------------------------------- */
+VaultOpsVideo.registrarRoteiro('replica-bucket', {
+  titulo: 'Réplica via bucket',
+  prompt: '$ ',
+  cenas: [
+    {
+      titulo: 'Rode o script',
+      digitar: 'bash replica-volume-bucket.sh',
+      saida: '=== Réplica via bucket ===',
+      destaque: ['Réplica via bucket'],
+      legenda: 'Rode o script e responda só o que ele perguntar.',
+      duracao: 4000
+    },
+    {
+      titulo: 'Apps: sim',
+      pergunta: 'Quer enviar a apps? (s/N) ',
+      digitar: 's',
+      legenda: 'Quer enviar a apps? Digite s. ENTER sozinho seria não.',
+      duracao: 3000
+    },
+    {
+      titulo: 'Confirme o caminho',
+      pergunta: 'Confirme o caminho da apps [/volume/apps]: ',
+      digitar: '',
+      legenda: 'Caminho certo? Só ENTER aceita o que está entre colchetes.',
+      duracao: 4000
+    },
+    {
+      titulo: 'Wcmdir: sim',
+      pergunta: 'Quer enviar a wcmdir? (s/N) ',
+      digitar: 's',
+      legenda: 'Mesma coisa na wcmdir: s para enviar.',
+      duracao: 3000
+    },
+    {
+      titulo: 'Confirme o caminho',
+      pergunta: 'Confirme o caminho da wcmdir [/volume/wcmdir]: ',
+      digitar: '',
+      legenda: 'ENTER de novo para aceitar o caminho da wcmdir.',
+      duracao: 3000
+    },
+    {
+      titulo: 'Wdk-data: não',
+      pergunta: 'Quer enviar a wdk-data? (s/N) ',
+      digitar: '',
+      legenda: 'Não quer a wdk-data? Só ENTER: ela fica de fora.',
+      duracao: 4000
+    },
+    {
+      titulo: 'Informe o bucket',
+      pergunta: 'Qual o bucket? ',
+      digitar: 'bucket-temporario',
+      destaque: ['bucket-temporario'],
+      legenda: 'Digite o bucket temporário que você recebeu. Este nome é só exemplo.',
+      duracao: 4000
+    },
+    {
+      titulo: 'Senha invisível',
+      pergunta: 'Qual a senha do bucket? ',
+      digitar: '',
+      legenda: 'Digite a senha: ela não aparece na tela, e não fica gravada no servidor.',
+      duracao: 5000
+    },
+    {
+      titulo: 'Confira o resumo',
+      saida: 'Resumo do envio:\n' +
+             '  apps     /volume/apps  (12.4 GB)  ->  s3://bucket-temporario/apps/\n' +
+             '  wcmdir   /volume/wcmdir  (3.1 GB)  ->  s3://bucket-temporario/wcmdir/\n' +
+             '  Total: 15.5 GB\n' +
+             '  Nada é apagado no destino: o sync só adiciona/atualiza, sem apagar nada.',
+      destaque: ['Total: 15.5 GB'],
+      legenda: 'Confira pastas, tamanhos e destino. Só entrou o que você marcou s.',
+      duracao: 6000
+    },
+    {
+      titulo: 'Dry-run: simulação',
+      saida: 'Dry-run (simulação, nada é enviado ainda):\n' +
+             '--- apps -> s3://bucket-temporario/apps/\n' +
+             '(dryrun) upload: /volume/apps/arquivo-exemplo.txt to s3://bucket-temporario/apps/arquivo-exemplo.txt\n' +
+             '--- wcmdir -> s3://bucket-temporario/wcmdir/\n' +
+             '(dryrun) upload: /volume/wcmdir/arquivo-exemplo.txt to s3://bucket-temporario/wcmdir/arquivo-exemplo.txt',
+      destaque: ['nada é enviado ainda'],
+      legenda: 'Dry-run: ele simula e mostra o que iria. Confira a lista.',
+      duracao: 6000
+    },
+    {
+      titulo: 'Confirme o envio',
+      pergunta: 'Enviar agora? (s/N) ',
+      digitar: 's',
+      saida: 'Enviando apps (/volume/apps) -> s3://bucket-temporario/apps/ ...\n' +
+             'upload: /volume/apps/arquivo-exemplo.txt to s3://bucket-temporario/apps/arquivo-exemplo.txt\n' +
+             'Enviando wcmdir (/volume/wcmdir) -> s3://bucket-temporario/wcmdir/ ...\n' +
+             'upload: /volume/wcmdir/arquivo-exemplo.txt to s3://bucket-temporario/wcmdir/arquivo-exemplo.txt',
+      destaque: ['Enviando apps', 'Enviando wcmdir'],
+      legenda: 'Só agora, com o seu s, o envio começa. Uma pasta por vez.',
+      duracao: 5000
+    },
+    {
+      titulo: 'Concluído',
+      saida: '=== Concluído ===\n' +
+             '  apps     12.4 GB  ->  s3://bucket-temporario/apps/\n' +
+             '  wcmdir   3.1 GB  ->  s3://bucket-temporario/wcmdir/\n' +
+             '  Total: 15.5 GB em 00:04:37\n' +
+             '  Log: replica-volume-bucket-20270101-143000.log',
+      destaque: ['=== Concluído ===', 'Log:'],
+      legenda: 'No fim ele mostra total, tempo de envio e o log datado, sem a senha.',
+      duracao: 5000
+    },
+    {
+      titulo: 'O que você faz com isso',
+      tipo: 'final',
+      legenda: 'Sem a tela de concluído, confira o log. Deu erro no meio? Rode de novo: ele só manda o que falta.',
+      duracao: 6000
+    }
+  ]
+});
+
+/* --------------------------------------------------------------------------
+   3. PROCESSO — Atualização do Fluig (checklist) · 57s, 9 cenas
+   Item do cofre: "Checklist: atualização de versão do Fluig (dev →
+   produção)" (seedId v3b-check-atualizacao-fluig).
+   Ordem real do checklist: antes da janela (versão validada em dev, janela
+   combinada, backup do banco com outro time confirmado por escrito, disco
+   + mídia), na janela (avisar indisponibilidade, parar aplicação/
+   indexador/realtime e confirmar, backup da aplicação, limpar só
+   data/log/tmp, atualizador Java, correção de permissões/links, subir e
+   acompanhar o log até o marcador), validação e fecho no ticket.
+   É checklist manual: o vídeo marca as caixas, nada roda sozinho. Versões
+   como no item (<versão-atual> -> <versão-alvo>), sem cliente inventado.
+   -------------------------------------------------------------------------- */
+VaultOpsVideo.registrarRoteiro('atualizacao-fluig', {
+  titulo: 'Atualização do Fluig',
+  prompt: '$ ',
+  cenas: [
+    {
+      titulo: 'Antes da janela: dev primeiro',
+      saida: 'ANTES DA JANELA\n' +
+             '- [x] Confirmar ambiente e versão: <versão-atual> -> <versão-alvo>\n' +
+             '- [x] Validar a versão alvo primeiro em DEV\n' +
+             '- [x] [TRAVA] Dev validado e aprovado?',
+      destaque: ['DEV', '[TRAVA]'],
+      legenda: 'Primeiro em dev. Sem dev aprovado, não marca janela em produção.',
+      duracao: 6000
+    },
+    {
+      titulo: 'Janela e backup do banco',
+      saida: '- [x] Combinar janela com o cliente\n' +
+             '- [x] [OUTRO TIME] Pedir backup do banco e aguardar confirmação\n' +
+             '- [x] [TRAVA] Backup do banco confirmado por escrito no ticket?',
+      destaque: ['[OUTRO TIME]'],
+      legenda: 'Backup do banco é com outro time: peça cedo e aguarde por escrito.',
+      duracao: 7000
+    },
+    {
+      titulo: 'Disco e mídia',
+      saida: '- [x] Conferir espaço em disco p/ mídia + backup da aplicação\n' +
+             '- [x] Baixar a mídia da versão alvo',
+      destaque: ['espaço em disco'],
+      legenda: 'Confira o disco e baixe a mídia certa. Mídia errada quebra a atualização.',
+      duracao: 5000
+    },
+    {
+      titulo: 'Na janela: pare os 3 serviços',
+      saida: 'NA JANELA\n' +
+             '- [x] Avisar início da indisponibilidade no ticket\n' +
+             '- [x] Parar na ordem: aplicação, indexador e realtime\n' +
+             '- [x] Confirmar que os 3 pararam de verdade (processo/porta)',
+      destaque: ['aplicação, indexador e realtime'],
+      legenda: 'Avise no ticket e pare os 3 serviços, nessa ordem. Confirme que pararam.',
+      duracao: 7000
+    },
+    {
+      titulo: 'Backup da aplicação',
+      saida: '- [x] Backup da pasta da aplicação (tar)\n' +
+             '- [x] [TRAVA] Backup concluído e tamanho conferido? É o seu rollback',
+      destaque: ['rollback'],
+      legenda: 'Backup da aplicação antes de tocar em qualquer arquivo. Confira o tamanho.',
+      duracao: 6000
+    },
+    {
+      titulo: 'Limpe e atualize',
+      saida: '- [x] Limpar temporários: data, log e tmp (somente essas pastas)\n' +
+             '- [x] Rodar o atualizador (Java) da versão alvo até o fim\n' +
+             '- [x] Rodar o script de correção de permissões/links',
+      destaque: ['somente essas pastas'],
+      legenda: 'Limpe só data, log e tmp, conferindo o caminho. Depois rode o atualizador até o fim.',
+      duracao: 7000
+    },
+    {
+      titulo: 'Suba e acompanhe o log',
+      saida: '- [x] Subir os serviços\n' +
+             '- [x] Acompanhar o log de subida (tail -f) até o marcador de subida OK',
+      destaque: ['marcador de subida OK'],
+      legenda: 'Suba os serviços e acompanhe o log até o marcador OK. Erro: não fique reiniciando.',
+      duracao: 7000
+    },
+    {
+      titulo: 'Valide',
+      saida: 'VALIDAÇÃO E FECHO\n' +
+             '- [x] Testar login e o processo principal do cliente\n' +
+             '- [x] Conferir versão exibida = <versão-alvo>\n' +
+             '- [x] Pedir validação do cliente, se o procedimento exigir',
+      destaque: ['<versão-alvo>'],
+      legenda: 'Teste login e processo principal. A versão exibida tem que ser a alvo.',
+      duracao: 6000
+    },
+    {
+      titulo: 'O que você faz com isso',
+      tipo: 'final',
+      saida: '- [x] Registrar no ticket: versões, horários, backup feito e log de subida\n' +
+             '- [x] Avisar fim da janela / ambiente liberado\n' +
+             'Rollback: restaurar backup da aplicação (+ banco via outro time)',
+      destaque: ['Registrar no ticket'],
+      legenda: 'Registre tudo no ticket e avise o fim da janela. Precisou voltar? Backup da aplicação + banco via outro time.',
+      duracao: 6000
+    }
+  ]
+});
 </script>
 </body>
 </html>

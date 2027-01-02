@@ -63,6 +63,14 @@ passa, feito para colar e salvar em segundos.
   dentro do cofre), rastro luminoso seguindo mouse/toque sem travar clique
   nem rolagem, terminal digitando comandos do acervo, cards em cascata e
   contadores animados (pausa em aba oculta; movimento reduzido desliga).
+- **Vídeos animados (amostra):** botão **▶ Vídeo** na barra de ações de 3
+  itens — **Espaço em disco (df -h)** (Comandos do dia a dia), **Réplica via
+  bucket** e **Checklist: atualização de versão do Fluig** (Automações).
+  Terminal simulado digitando o comando/perguntas, legenda grande em pt-BR,
+  destaque do que olhar e fechamento "o que você faz com isso"; controles de
+  pausar, repetir, avançar cena e velocidade, tudo dentro do cofre, sem
+  rede e sem tocar nos dados (saídas inventadas, sem cliente/host/senha).
+  Amostra para aprovar o estilo antes de gerar os demais.
 - **Backup:** Ajuda / backup → Exportar (arquivo continua cifrado, abre com a
   mesma senha) e Importar para restaurar ou trocar de aparelho.
 
