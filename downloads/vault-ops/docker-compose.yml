@@ -1,0 +1,47 @@
+# Neo DEVOPS — subir com Docker Compose
+#
+# Uso (de dentro da pasta onde estão Dockerfile + index.html):
+#   docker compose up -d --build
+#   abre http://localhost:8080
+#
+# Trocar a porta (host e container juntos):
+#   PORT=9000 docker compose up -d --build
+# Porta precisa ser >= 1024 (o nginx roda sem root dentro do container).
+
+services:
+  neo-devops:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: neo-devops:latest
+    container_name: neo-devops
+    restart: unless-stopped
+    environment:
+      PORT: "${PORT:-8080}"
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    # Filesystem do container somente leitura. Os dois tmpfs são o que o
+    # nginx-unprivileged precisa escrever: /tmp (pid e arquivos temporários)
+    # e /etc/nginx/conf.d (onde o entrypoint gera o default.conf a partir
+    # do template). Se na sua versão o container não subir com read_only,
+    # apague as linhas read_only + tmpfs e suba de novo.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # $$ = o shell de dentro do container expande a PORT dele.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${PORT:-8080}/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

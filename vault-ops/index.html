@@ -1614,6 +1614,25 @@ body.va-paused .nd-line,
     .nd-lt{opacity:1;transform:none;filter:none}
   }
 </style>
+<style id="neo-bugfix-cards">
+/* ===== bugfix cards somem/piscam (video 02/01/2027) =====
+   Causa: grade multi-coluna (columns:305px) + transform permanente e
+   backdrop-filter:blur em todos os cards sobre canvas Matrix/fumaca
+   animados = repaint/re-borrado a cada quadro; o compositor derrubava
+   tiles e uma coluna inteira sumia mostrando a chuva atras.
+   Correcao mantendo o visual: grade CSS grid, card sem blur (fundo
+   .93, igual ao mobile) e sem transform parado (tilt so no hover). */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(305px,100%),1fr));gap:1rem;align-items:start;columns:auto}
+.grid .card{break-inside:auto;margin-bottom:0;width:auto}
+.card,.stat{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(15,23,33,.93)}
+.card{transform:none}
+@media (hover:hover) and (pointer:fine){
+  .card:hover,.card.va-tilting{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px))}
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3035,6 +3054,7 @@ body.va-paused .nd-line,
   var rafMouse = null;
   var ultimoEvento = null;
   var cardAtual = null;
+  var ultimoGlowX = -1, ultimoGlowY = -1; /* bugfix cards: cache do glow */
   var rectCard = null;
 
   function limparTilt() {
@@ -3052,8 +3072,12 @@ body.va-paused .nd-line,
     if (!ev || document.hidden) return;
     var app = document.getElementById('view-app');
     if (app && app.classList.contains('active')) {
-      app.style.setProperty('--mx', (ev.clientX / window.innerWidth * 100).toFixed(2) + '%');
-      app.style.setProperty('--my', (ev.clientY / window.innerHeight * 100).toFixed(2) + '%');
+      /* bugfix cards: glow quantizado (2%) e so escreve quando muda;
+         antes cada pixel do mouse invalidava o estilo da grade toda */
+      var glowX = Math.round(ev.clientX / window.innerWidth * 50) * 2;
+      var glowY = Math.round(ev.clientY / window.innerHeight * 50) * 2;
+      if (glowX !== ultimoGlowX) { ultimoGlowX = glowX; app.style.setProperty('--mx', glowX + '%'); }
+      if (glowY !== ultimoGlowY) { ultimoGlowY = glowY; app.style.setProperty('--my', glowY + '%'); }
     }
     var alvo = ev.target && ev.target.closest ? ev.target.closest('#grid .card') : null;
     if (alvo !== cardAtual) {

@@ -1,0 +1,13 @@
+# Contexto de build enxuto: só entra o que a imagem usa.
+# (A pasta downloads/vault-ops/ tem outras coisas — supabase/, vídeos,
+# docs — que não precisam ir para o build.)
+*
+!index.html
+!Dockerfile
+!default.conf.template
+!docker-compose.yml
+!.dockerignore
+# Descomente junto com o "COPY scripts/" do Dockerfile se quiser
+# servir a pasta scripts/ pelo container:
+# !scripts/
+# !scripts/**
